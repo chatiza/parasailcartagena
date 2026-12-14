@@ -25,3 +25,13 @@
 ## El brand book
 
 `/marca`, `/marca/aplicaciones` y `/marca/redes` se publican junto con el sitio, pero no se indexan (`noindex` + `Disallow: /marca`). Si se quiere que solo el equipo pueda verlas, activar **Vercel Authentication** o mover el brand book a un proyecto aparte con protección por contraseña.
+
+
+## Manual de marca protegido (/marca)
+El manual de marca no es público. Para verlo en el dominio:
+1. Vercel → proyecto parasailcartagena → Settings → Environment Variables.
+2. Agregar `MARCA_CLAVE` (entorno Production) con la contraseña que quieras.
+3. Redeploy (Deployments → ⋯ → Redeploy).
+4. Abrir parasailcartagena.com/marca: el navegador pide usuario (cualquiera) y contraseña.
+
+Sin `MARCA_CLAVE`, /marca responde 404 en producción. En local (`npm run dev`) se ve normal.
