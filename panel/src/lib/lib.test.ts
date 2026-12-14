@@ -95,9 +95,9 @@ describe('horarios', () => {
     expect(formatTime('12:30', 'en')).toBe('12:30 PM')
     expect(formatTime('00:15', 'en')).toBe('12:15 AM')
   })
-  it('catálogo real: Parasail aún sin horarios publicados (se cargan cuando estén confirmados)', () => {
+  it('catálogo real: Parasail sale a las 9:00, 11:00, 14:00 y 16:00', () => {
     expect(experiences.map((e) => e.id)).toEqual(['parasail'])
-    expect(experiences[0]!.slots).toEqual([])
+    expect(experiences[0]!.slots.map((s) => s.startTime)).toEqual(['09:00', '11:00', '14:00', '16:00'])
   })
 })
 

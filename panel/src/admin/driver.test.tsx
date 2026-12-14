@@ -8,7 +8,7 @@ import { MAX_WAYPOINTS, destinationFor, dueKind, fillMessage, templateFor, onWay
 
 /* Panel del CONDUCTOR (ruta de recogidas) y su pantalla en el administrador, contra una API simulada. */
 
-// Los horarios del parasail están PENDIENTES (slots: []): para probar la hora de recogida que trae la web, el catálogo de prueba le da un
+// Los horarios reales del parasail no tienen recogida: para probar la hora de recogida que trae la web, el catálogo de prueba le da un
 // horario con su recogida propia (6:15 p. m. → recoge 5:30 p. m.).
 vi.mock('../config/experiences', async (importOriginal) => {
   const mod = await importOriginal<typeof import('../config/experiences')>()

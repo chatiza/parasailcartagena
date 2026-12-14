@@ -5,7 +5,7 @@ export const en: Dict = {
     title: 'Parasail Cartagena | See Cartagena from the sky',
     description: 'Parasail in Cartagena de Indias. Fly over the Colombian Caribbean and see the city from an extraordinary perspective.',
   },
-  slots: { morning: 'Morning', morning_0530: 'Morning', morning_0630: 'Morning', afternoon: 'Afternoon', afternoon_1600: 'Afternoon', afternoon_1730: 'Afternoon', sunset: 'Sunset', night: 'Night' },
+  slots: { morning: 'Morning', morning_0530: 'Morning', morning_0630: 'Morning', morning_0900: 'Morning', morning_1100: 'Morning', afternoon: 'Afternoon', afternoon_1400: 'Afternoon', afternoon_1600: 'Afternoon', afternoon_1730: 'Afternoon', sunset: 'Sunset', night: 'Night' },
   experiences: {
     parasail: {
       title: 'Parasail',

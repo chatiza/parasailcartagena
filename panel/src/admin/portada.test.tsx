@@ -6,7 +6,7 @@ import { addDays, todayIso } from './format'
 import { bogotaMinutes, clockText, greetingFor, minutesOf, progressOf, stopsOf, untilText, type Item } from './home/model'
 import { SLOT_TIME } from './labels'
 
-// Los horarios de la web de Parasail están PENDIENTES (SLOT_TIME.parasail vacío): las pruebas ponen una lista y dejan la real al final.
+// Para no depender de los horarios reales de Parasail (SLOT_TIME.parasail): las pruebas ponen una lista y dejan la real al final.
 const REAL_SLOTS = SLOT_TIME.parasail!
 beforeEach(() => {
   SLOT_TIME.parasail = { morning_0530: '5:30 a. m.', afternoon_1600: '4:00 p. m.', afternoon_1730: '5:30 p. m.', night: '6:15 p. m. (recogida 5:30 p. m.)' }

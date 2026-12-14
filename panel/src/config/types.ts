@@ -4,7 +4,7 @@ export type Money = number | null
 /** Parasail Cartagena vende un solo producto: el vuelo en parasail (proveedor: Marine Parasail). */
 export type ExperienceId = 'parasail'
 /** Los horarios extra de una misma franja llevan la hora en el id (p. ej. morning_0530); morning y afternoon son los originales (5:00 a. m. y 5:00 p. m.). */
-export type SlotId = 'morning' | 'morning_0530' | 'morning_0630' | 'afternoon' | 'afternoon_1600' | 'afternoon_1730' | 'sunset' | 'night'
+export type SlotId = 'morning' | 'morning_0530' | 'morning_0630' | 'morning_0900' | 'morning_1100' | 'afternoon' | 'afternoon_1400' | 'afternoon_1600' | 'afternoon_1730' | 'sunset' | 'night'
 export type Lang = 'es' | 'en'
 
 export interface Rates {

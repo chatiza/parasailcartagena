@@ -3,7 +3,7 @@ export const es = {
     title: 'Parasail Cartagena | Cartagena se vive desde el cielo',
     description: 'Parasail en Cartagena de Indias. Vuela sobre el Caribe colombiano y descubre la ciudad desde una perspectiva extraordinaria.',
   },
-  slots: { morning: 'Mañana', morning_0530: 'Mañana', morning_0630: 'Mañana', afternoon: 'Tarde', afternoon_1600: 'Tarde', afternoon_1730: 'Tarde', sunset: 'Atardecer', night: 'Noche' },
+  slots: { morning: 'Mañana', morning_0530: 'Mañana', morning_0630: 'Mañana', morning_0900: 'Mañana', morning_1100: 'Mañana', afternoon: 'Tarde', afternoon_1400: 'Tarde', afternoon_1600: 'Tarde', afternoon_1730: 'Tarde', sunset: 'Atardecer', night: 'Noche' },
   experiences: {
     parasail: {
       /** Único producto. Opera Marine Parasail. */

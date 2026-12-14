@@ -86,10 +86,10 @@ export const EXPERIENCES: Record<string, string> = { parasail: 'Parasail' }
 export const MANUAL_EXPERIENCES: Record<string, string> = { otro: 'Otros planes (venta manual)', hotel: 'Hotel' }
 export const SALE_CHANNEL: Record<string, string> = { web: 'Web', whatsapp: 'WhatsApp', call: 'Llamada' }
 export const expLabel = (id: string, plan?: string | null, hotel?: string | null): string => (plan || hotel ? [plan, hotel].filter(Boolean).join(' · ') : (EXPERIENCES[id] ?? MANUAL_EXPERIENCES[id] ?? id))
-export const SLOTS: Record<string, string> = { morning: 'Mañana', morning_0530: 'Mañana', morning_0630: 'Mañana', afternoon: 'Tarde', afternoon_1600: 'Tarde', afternoon_1730: 'Tarde', sunset: 'Atardecer', night: 'Noche' }
-/** Horarios de la web por experiencia (id → hora). PENDIENTE: los horarios de Parasail aún no están confirmados; mientras tanto, cada venta lleva su hora escrita. */
+export const SLOTS: Record<string, string> = { morning: 'Mañana', morning_0530: 'Mañana', morning_0630: 'Mañana', morning_0900: 'Mañana', morning_1100: 'Mañana', afternoon: 'Tarde', afternoon_1400: 'Tarde', afternoon_1600: 'Tarde', afternoon_1730: 'Tarde', sunset: 'Atardecer', night: 'Noche' }
+/** Horarios de la web por experiencia (id → hora). Iguales a src/config/experiences.ts y a la base (valid_slot, inventory_slot_time). */
 export const SLOT_TIME: Record<string, Record<string, string>> = {
-  parasail: {},
+  parasail: { morning_0900: '9:00 a. m.', morning_1100: '11:00 a. m.', afternoon_1400: '2:00 p. m.', afternoon_1600: '4:00 p. m.' },
 }
 /** Horarios que se pueden elegir para una experiencia de la web: [id, texto]. */
 /** Salidas que hoy se pueden elegir (SLOT_TIME conserva también las antiguas para mostrar bien las reservas ya hechas). */

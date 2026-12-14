@@ -20,8 +20,8 @@ const NAMES: Record<Lang, Record<string, string>> = {
   en: { parasail: 'Parasail in Cartagena' },
 }
 const SLOTS: Record<Lang, Record<string, string>> = {
-  es: { morning: 'Mañana', morning_0530: 'Mañana', morning_0630: 'Mañana', afternoon: 'Tarde', afternoon_1600: 'Tarde', afternoon_1730: 'Tarde', sunset: 'Atardecer', night: 'Noche' },
-  en: { morning: 'Morning', morning_0530: 'Morning', morning_0630: 'Morning', afternoon: 'Afternoon', afternoon_1600: 'Afternoon', afternoon_1730: 'Afternoon', sunset: 'Sunset', night: 'Night' },
+  es: { morning: 'Mañana', morning_0530: 'Mañana', morning_0630: 'Mañana', morning_0900: 'Mañana', morning_1100: 'Mañana', afternoon: 'Tarde', afternoon_1400: 'Tarde', afternoon_1600: 'Tarde', afternoon_1730: 'Tarde', sunset: 'Atardecer', night: 'Noche' },
+  en: { morning: 'Morning', morning_0530: 'Morning', morning_0630: 'Morning', morning_0900: 'Morning', morning_1100: 'Morning', afternoon: 'Afternoon', afternoon_1400: 'Afternoon', afternoon_1600: 'Afternoon', afternoon_1730: 'Afternoon', sunset: 'Sunset', night: 'Night' },
 }
 
 const COPY = {

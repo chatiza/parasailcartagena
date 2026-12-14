@@ -92,7 +92,7 @@ describe('Reservas: una reprogramada sigue «Confirmada» y la marca va junto a 
   })
 
   it('la hora sale junto a la fecha también en las reservas de la web (no solo en las ventas manuales)', async () => {
-    // Los horarios de la web de Parasail están PENDIENTES (SLOT_TIME.parasail vacío): la prueba pone uno y deja el real al final.
+    // Para no depender de los horarios reales de Parasail (SLOT_TIME.parasail): la prueba pone uno y deja el real al final.
     const real = SLOT_TIME.parasail!
     SLOT_TIME.parasail = { afternoon: '5:00 p. m.' }
     try {

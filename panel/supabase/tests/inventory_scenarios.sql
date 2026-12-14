@@ -130,6 +130,8 @@ select pg_temp.ok(pg_temp.svc($$select public_availability('parasail', current_d
 select pg_temp.q(:'adm', format($$select admin_cancel_booking(%L, 'prueba sin control')::text$$, :'sin_control'));
 
 -- ---------- Configuración de capacidad (solo administrador, auditada) ----------
+-- La base trae las 4 salidas reales de Parasail (9:00, 11:00, 14:00 y 16:00, sin cupo); este escenario arma las suyas.
+delete from inventory_turns where experience_id = 'parasail';
 select pg_temp.ok(pg_temp.err(:'ase', $$select admin_save_inventory_turn('parasail', '17:30', 20, true)$$) like '%forbidden%', 'C1. un asesor no cambia la capacidad');
 select pg_temp.ok(pg_temp.err(:'oscar', $$select admin_save_inventory_turn('parasail', '17:30', 20, true)$$) like '%forbidden%', 'C1b. un usuario de disponibilidad tampoco');
 select pg_temp.q(:'adm', $$select admin_save_inventory_turn('parasail', '17:30', 20, true)::text$$);

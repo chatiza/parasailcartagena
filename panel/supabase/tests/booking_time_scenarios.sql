@@ -73,16 +73,18 @@ select pg_temp.q(:'adm', $$select create_manual_sale('whatsapp', 'Mario', 'HT', 
 select pg_temp.ok((select booking_status from bookings where id = :'w1') = 'confirmed' and (select source from bookings where id = :'m1') = 'manual', 'H0. fixtures: reservas web confirmadas y una venta manual');
 
 -- ---------- La lista de horarios válidos de la base coincide con la de la web: lo comprueba una prueba de la aplicación (src/config/experiences) ----------
--- Los horarios web de Parasail están PENDIENTES (slots: [] en src/config/experiences.ts): la base todavía no acepta ninguno.
+-- Horarios web de Parasail: 9:00 a. m., 11:00 a. m., 2:00 p. m. y 4:00 p. m. (src/config/experiences.ts). Ningún otro se acepta.
+select pg_temp.ok(public.valid_slot('parasail', 'morning_0900') and public.valid_slot('parasail', 'morning_1100') and public.valid_slot('parasail', 'afternoon_1400')
+                  and public.valid_slot('parasail', 'afternoon_1600'), 'H29. horarios válidos de Parasail: 9:00, 11:00, 14:00 y 16:00');
 select pg_temp.ok(not public.valid_slot('parasail', 'morning') and not public.valid_slot('parasail', 'afternoon_1730') and not public.valid_slot('parasail', 'night')
-                  and not public.valid_slot('otro', 'morning'), 'H29. horarios válidos por experiencia: Parasail aún no tiene horarios web');
-select pg_temp.ok(pg_temp.err(:'adm', format($$select admin_update_booking(%L, '{"slot_id":"afternoon_1730"}'::jsonb, 'Sin horarios web todavía')::text$$, :'w1')) like '%invalid_slot%', 'H29b. mientras no haya horarios web, cambiar el horario de una reserva de la web se rechaza');
-select pg_temp.ok(pg_temp.err(:'asesor', format($$select report_change(%L, 'client_reschedule', 'Sin horarios web todavía', null, null, null, null, 'afternoon_1730', null)::text$$, :'w2')) like '%invalid_slot%', 'H29c. tampoco por solicitud');
+                  and not public.valid_slot('otro', 'morning_0900'), 'H29a. ningún otro horario (ni otra experiencia) es válido');
+select pg_temp.ok(pg_temp.err(:'adm', format($$select admin_update_booking(%L, '{"slot_id":"afternoon_1730"}'::jsonb, 'Horario que no existe')::text$$, :'w1')) like '%invalid_slot%', 'H29b. cambiar una reserva de la web a un horario que no es de Parasail se rechaza');
+select pg_temp.ok(pg_temp.err(:'asesor', format($$select report_change(%L, 'client_reschedule', 'Horario que no existe', null, null, null, null, 'afternoon_1730', null)::text$$, :'w2')) like '%invalid_slot%', 'H29c. tampoco por solicitud');
 select pg_temp.ok((select slot_id from bookings where id = :'w1') = 'morning' and (select reschedule_count from bookings where id = :'w1') = 0
                   and (select booking_status from bookings where id = :'w2') = 'confirmed' and (select count(*) from booking_changes where booking_id in (:'w1', :'w2')) = 0, 'H29d. los rechazos no dejan cambios ni historial');
 
--- Catálogo de PRUEBA (como el catálogo simulado de las pruebas de la aplicación): cuando se confirmen las salidas de Parasail, valid_slot
--- las tendrá. Con estos horarios de ejemplo se prueba el camino completo del cambio de horario de una reserva de la web (la lógica real de
+-- Catálogo de PRUEBA (como el catálogo simulado de las pruebas de la aplicación), para no depender de las salidas reales de Parasail.
+-- Con estos horarios de ejemplo se prueba el camino completo del cambio de horario de una reserva de la web (la lógica real de
 -- check_booking_time, admin_update_booking, report_change y decide_change). «night» NO es un horario de Parasail.
 create or replace function public.valid_slot(p_experience text, p_slot text) returns boolean
 language sql immutable as
