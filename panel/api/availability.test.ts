@@ -70,7 +70,7 @@ beforeEach(() => {
   matrixTable = 'ok'
   for (const [k, v] of Object.entries({
     SITE_URL: 'https://parasailcartagena.com', SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'k', SUPABASE_ANON_KEY: 'anon',
-    BOLD_API_KEY: 'bold', BOLD_SECRET_KEY: 'secreto', RATE_LIMIT_SALT: 'sal', ADVISOR_WHATSAPP: '+573101112233',
+    BOLD_API_KEY: 'bold', BOLD_SECRET_KEY: 'secreto', WEB_CHECKOUT: 'on', RATE_LIMIT_SALT: 'sal', ADVISOR_WHATSAPP: '+573101112233',
     SUPERCHAT_API_KEY: 'sc', SUPERCHAT_CHANNEL_ID: 'mc_1', SUPERCHAT_TPL_PAID_ADVISOR: 'tn_paid_adv', SUPERCHAT_TPL_PENDING_ADVISOR: 'tn_pend_adv',
   }))
     vi.stubEnv(k, v)
