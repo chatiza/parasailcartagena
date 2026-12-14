@@ -13,6 +13,7 @@ Identidad de marca, brand book digital y sitio oficial de **Parasail Cartagena**
 | `/marca` | Brand book digital: 16 secciones, de concepto a estilo de comunicación. | No (`noindex` y bloqueada en robots) |
 | `/marca/aplicaciones` | Uniformes, camisetas, gorras, toallas, botellas, stickers, embarcación, parasail, chalecos, papelería, publicidad, señalización y portadas de redes. | No |
 | `/marca/redes` | Sistema de Instagram: posts, carrusel, stories, reels, destacados, anuncios y campaña de lanzamiento. | No |
+| `/admin`, `/cot/…`, `/pagar/…`, `/reseña`, `/api/…` | **Panel de reservas** (`panel/`): ventas, cotizaciones, operación y liquidación con Marine Parasail. Se publica en este mismo proyecto de Vercel; ver `panel/README.md`. | No (bloqueadas en robots) |
 
 ## Modo de publicación (espera / completo)
 
@@ -28,11 +29,17 @@ Haz commit y push a `main`; Vercel publica solo. El brand book (`/marca`) funcio
 
 ## Arranque rápido
 
-Necesitas Node 20 o superior.
+Necesitas Node 22 o superior.
 
 ```bash
 npm install
 ```
+
+```bash
+npm run panel:install
+```
+
+La segunda instala las dependencias del panel de reservas (`panel/`): la web también compila sus funciones de API.
 
 ```bash
 npm run dev

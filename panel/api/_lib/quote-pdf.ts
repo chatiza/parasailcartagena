@@ -380,7 +380,7 @@ const company = (): { brand: string; tagline: string; phone: string; web: string
   return {
     brand: 'PARASAIL CARTAGENA',
     tagline: 'Cartagena se vive desde el cielo.',
-    phone: env.contactPhoneDisplay() ?? '+57 315 324 9802',
+    phone: env.contactPhoneDisplay() ?? '+57 300 132 5957',
     web: 'parasailcartagena.com',
     instagram: ig ? `Instagram @${ig}` : null,
     legal: legalName && nit ? `${legalName} · NIT ${nit}` : legalName ?? null,

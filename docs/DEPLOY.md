@@ -2,11 +2,19 @@
 
 ## Vercel
 
-1. En Vercel, **Add New → Project** e importa el repositorio `chatiza/parasailcartagena`. El framework se detecta solo (Next.js); no hace falta cambiar comandos.
+1. En Vercel, **Add New → Project** e importa el repositorio `chatiza/parasailcartagena`. El framework se detecta solo (Next.js). La instalación y el build los fija `vercel.json` (web + panel de reservas); no hace falta cambiar comandos en el panel de Vercel.
 2. En **Settings → Environment Variables** agrega, si ya existen:
    - `NEXT_PUBLIC_META_PIXEL_ID`
    - `NEXT_PUBLIC_GA4_ID`
 3. Cada push a `main` publica en producción; cada rama genera una vista previa.
+
+## Panel de reservas (mismo proyecto)
+
+El panel (`panel/`) se publica con la web: `https://parasailcartagena.com/admin`. No lleva proyecto ni dominio aparte. Cómo encaja: `panel/README.md`, «Un solo proyecto en Vercel».
+
+1. **Settings → Environment Variables** (Production): `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (secreta, márcala *Sensitive*), `SITE_URL=https://parasailcartagena.com`, `VITE_SITE_URL=https://parasailcartagena.com`, `VITE_WHATSAPP_NUMBER=573001325957` y `CRON_SECRET` (clave larga y aleatoria). El resto (Superchat, Bold, Wompi, Resend…) en `panel/.env.example`, a medida que existan.
+2. **Redeploy** después de cambiar variables: las `VITE_*` se leen al construir.
+3. Las tareas programadas del panel están en `vercel.json` (deben ser las mismas de `panel/vercel.json`; el build lo revisa).
 
 ## Dominio
 

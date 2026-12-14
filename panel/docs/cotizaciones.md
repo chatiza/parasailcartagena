@@ -78,8 +78,8 @@ Tampoco cuenta cuando el enlace se abre **desde la red del equipo que trabajó e
 
 ## Enlaces (cortos y de marca)
 
-- Cotización en línea: `https://reservas.parasailcartagena.com/cot/k7p2qx9m` («cot» de cotizada: sin la palabra completa, más corto; en minúscula, más fácil de leer)
-- PDF: `https://reservas.parasailcartagena.com/cot/k7p2qx9m.pdf`
+- Cotización en línea: `https://parasailcartagena.com/cot/k7p2qx9m` («cot» de cotizada: sin la palabra completa, más corto; en minúscula, más fácil de leer)
+- PDF: `https://parasailcartagena.com/cot/k7p2qx9m.pdf`
 - El código se guarda en mayúscula y se lee sin importar mayúsculas o minúsculas: `/cot/K7P2QX9M` abre lo mismo.
 - Los enlaces que ya se enviaron siguen abriendo: `/cotizacion/<código>` (8 o 10 caracteres) y `/q/<64 caracteres>`.
 
@@ -98,7 +98,7 @@ El código tiene 8 caracteres al azar (sin 0/O ni 1/I, para dictarlo sin confusi
 
 - Cada producto del catálogo tiene su foto (*Proveedores → Productos* → **Subir foto** / **Cambiar foto** / quitar). Solo el administrador.
 - El navegador la achica (lado mayor 1.200 px) y la convierte a JPG antes de subirla; acepta JPG, PNG o WebP del celular o el computador.
-- Se guarda en Supabase Storage (bucket público `product-photos`) y se muestra desde nuestro dominio: `https://reservas.parasailcartagena.com/fotos/<archivo>.jpg` (regla en `vercel.json`).
+- Se guarda en Supabase Storage (bucket público `product-photos`) y se muestra desde nuestro dominio: `https://parasailcartagena.com/fotos/<archivo>.jpg` (regla en `vercel.json`).
 - Parasail arrancan con las fotos de la web (`public/photos/*-700.jpg`).
 - Sale en el enlace del cliente y en el PDF como **foto a la izquierda** de cada producto. En el PDF la foto es cuadrada, con las esquinas redondeadas como las tarjetas, y su tamaño se ajusta al espacio: con pocos productos hasta 76 pt de lado (más grande se come la tarjeta y no combina; se probó 112) y con muchos vuelve a la miniatura de siempre (62 pt), para que la cotización quepa en una hoja.
 - **Foto propia al cotizar (asesor o administrador):** en *Cotizar*, cada producto tiene «Foto (opcional)». Un producto **libre** (hotel, traslado, paquete) puede llevar la suya; uno del **catálogo** usa la del catálogo o una propia **solo en esa cotización** (p. ej. la habitación exacta), con «Usar la del catálogo» para volver. Se sube como `/fotos/q-….jpg` y no se borra al cambiarla (una cotización ya enviada la sigue mostrando).
@@ -110,7 +110,7 @@ El código tiene 8 caracteres al azar (sin 0/O ni 1/I, para dictarlo sin confusi
 - **Hoja ordenada:** si sobra espacio, las tarjetas se separan un poco más (hasta 16 pt) y el contacto de la empresa va abajo, al pie de la hoja, como un membrete. Nada queda amontonado arriba con la hoja vacía.
 - **Pago seguro:** debajo del botón «Ver y pagar en línea», un candado con «Pago 100 % seguro en línea: tarjeta, PSE o Nequi» (sin nombrar la pasarela: vale para Bold y Wompi).
 - **Así confirmas tu reserva** (solo si la cotización está abierta y tiene su enlace): 1. *Paga el abono* (o *Paga el total*, *Paga la reserva* en «Solo comisión», *Confirma tu asistencia* en «Todo en la actividad»), 2. *Recibe tu confirmación* por WhatsApp, 3. *Vive Cartagena*.
-- **Quién la emite:** Parasail Cartagena (razón social y NIT solo si se configuran LEGAL_NAME y LEGAL_NIT), con el WhatsApp comercial (+57 315 324 9802), la web y el Instagram (la cuenta de INSTAGRAM_HANDLE). Se cambian en `COMPANY` de `api/_lib/quote-pdf.ts`.
+- **Quién la emite:** Parasail Cartagena (razón social y NIT solo si se configuran LEGAL_NAME y LEGAL_NIT), con el WhatsApp comercial (+57 300 132 5957), la web y el Instagram (la cuenta de INSTAGRAM_HANDLE). Se cambian en `COMPANY` de `api/_lib/quote-pdf.ts`.
 - Los dos van solo si caben en la última hoja: nunca agregan una hoja. Primero el contacto, después los pasos.
 - **Descuento:** debajo del precio del producto, una ficha verde **AHORRAS $40.000** (en el PDF y en el enlace del cliente).
 
@@ -250,7 +250,7 @@ cuánto paga el cliente para reservar. Se elige en el cotizador («Vigencia y pa
    la manda a Meta y deja su ID puesto). Sin la plantilla, o mientras Meta no la aprueba, sale «¿Prefieres pagar desde la web o te ayudo
    por aquí?». En «Todo en la actividad» no hay 4.º mensaje.
 
-- **En línea**: botón de enlace a `https://reservas.parasailcartagena.com/pagar/{{1}}` ({{1}} = el código de la cotización). Abre el pago en línea
+- **En línea**: botón de enlace a `https://parasailcartagena.com/pagar/{{1}}` ({{1}} = el código de la cotización). Abre el pago en línea
   (Bold o Wompi, la pasarela activa) por el valor exacto; si la cotización ya no se puede pagar, abre su página.
 - **Transferencia**: botón de respuesta rápida. El cliente recibe, en orden, uno después de que WhatsApp confirme el anterior:
   - **Con cuentas en Finanzas → Cuentas para recibir** (al menos una prendida): un mensaje con el saludo y los datos de todas las cuentas

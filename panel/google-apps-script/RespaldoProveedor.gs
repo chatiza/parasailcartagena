@@ -24,7 +24,7 @@
  */
 // Solo para el paso 3 de la instalación: pon la clave, ejecuta `configurar` y luego vuelve a dejarla vacía ('').
 var CLAVE_INICIAL = '';
-var DEFAULT_API_URL = 'https://reservas.parasailcartagena.com/api/provider-sheet';
+var DEFAULT_API_URL = 'https://parasailcartagena.com/api/provider-sheet';
 var DEFAULT_PRODUCT = 'parasail';
 
 var TIMEZONE = 'America/Bogota';

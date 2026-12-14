@@ -1,0 +1,35 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm ci && npm ci --prefix panel",
+  "buildCommand": "npm run build",
+  "crons": [
+    {
+      "path": "/api/expire-bookings",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/leads-sync",
+      "schedule": "5 * * * *"
+    },
+    {
+      "path": "/api/ads-report",
+      "schedule": "15 * * * *"
+    },
+    {
+      "path": "/api/campaigns?task=send",
+      "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/campaigns?task=sync",
+      "schedule": "3-59/10 * * * *"
+    },
+    {
+      "path": "/api/campaigns?task=auto",
+      "schedule": "7-59/15 * * * *"
+    },
+    {
+      "path": "/api/chat-radar",
+      "schedule": "11-59/15 * * * *"
+    }
+  ]
+}

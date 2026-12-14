@@ -38,7 +38,7 @@ export const env = {
   legalNit: () => read('LEGAL_NIT'),
   /** Instagram oficial (sin @). Pendiente: sin él no se muestra. */
   instagramHandle: () => read('INSTAGRAM_HANDLE'),
-  /** WhatsApp comercial para mostrar en documentos («+57 315 324 9802»). */
+  /** WhatsApp comercial para mostrar en documentos («+57 300 132 5957»). */
   contactPhoneDisplay: () => read('CONTACT_PHONE_DISPLAY'),
   /** Superchat: atributos de contacto «Origen del Lead» e «ID_ANUNCIO» (ca_…) y la primera conversación de la línea (cv_…, opcional). */
   superchatAttrLeadOrigin: () => read('SUPERCHAT_ATTR_LEAD_ORIGIN'),

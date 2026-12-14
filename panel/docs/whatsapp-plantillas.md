@@ -45,7 +45,7 @@ Botón de enlace **dinámico**: `Completar pago` → `https://checkout.bold.co/p
 ### 2b. `pago_pendiente_web` — el mismo «completa tu pago», para cobros de **Wompi**
 El checkout de Wompi no tiene una dirección fija a la que apunte el botón, así que esta versión lleva al cliente a **nuestra web**, que le muestra «Continuar mi pago» con su link vigente. Mismo texto y mismas 4 variables del cuerpo que `pago_pendiente`. Variable del botón (posición 5): **el id de la reserva**.
 
-Botón de enlace **dinámico**: `Completar pago` → `https://reservas.parasailcartagena.com/?reserva={{1}}`
+Botón de enlace **dinámico**: `Completar pago` → `https://parasailcartagena.com/?reserva={{1}}`
 
 **Se crea desde el panel:** Finanzas → En línea → «Crear plantilla en Superchat» (la crea en Superchat con el mismo texto de `pago_pendiente`, la manda a Meta y guarda su ID: se usa sola apenas Meta la apruebe; la pantalla muestra su estado). También se puede crear a mano y poner su ID en `SUPERCHAT_TPL_PENDING_CUSTOMER_SITE`, que manda sobre la del panel. Sin ella, a los clientes que pagan con Wompi no les llega el recordatorio (el asesor sí recibe su aviso). Sirve también para Bold, pero Bold sigue usando `pago_pendiente`.
 
@@ -69,7 +69,7 @@ Notificación automática generada por el sistema de reservas en línea.
 ```
 Llega, por ejemplo: `Cliente: Ana Pérez · +57 3001234567` / `Detalle: Parasail · vie 30 oct · 2 adultos · Anticipo $78.000`
 
-Botón de enlace **dinámico**: `Abrir chat` → base `https://reservas.parasailcartagena.com/c/` (ejemplo `573001234567`).
+Botón de enlace **dinámico**: `Abrir chat` → base `https://parasailcartagena.com/c/` (ejemplo `573001234567`).
 
 ### 3b. `recordatorio_pago` (al cliente que dejó sus datos y no pagó)
 > **En uso:** `recordatorio_pago` (ID `tn_…`, Marketing, encabezado de imagen) en `SUPERCHAT_TPL_LEAD_CUSTOMER`. Cuerpo: «Hola! {{1}}, Vimos que estabas reservando {{2}} en Parasail Cartagena y no alcanzaste a terminar tu reserva.» Botones: respuestas rápidas «Terminar mi reserva» y «Tengo una duda» + enlace fijo «Reservar en la web». La versión de abajo (`recordatorio_reserva`) fue el diseño original.
@@ -88,7 +88,7 @@ Si tuviste algún problema o quieres cambiar algo, responde este mensaje y un as
 Botones (en este orden; Meta pide agrupar las respuestas rápidas):
 1. Respuesta rápida: `Quiero terminar mi reserva`
 2. Respuesta rápida: `Tengo una duda`
-3. Enlace **estático**: `Reservar en la web` → `https://reservas.parasailcartagena.com/#experiencias` (sin variable).
+3. Enlace **estático**: `Reservar en la web` → `https://parasailcartagena.com/#experiencias` (sin variable).
 
 Al tocar una respuesta rápida, el cliente escribe en el chat (queda en el buzón web) y el asesor recibe el mensaje para atenderlo.
 
@@ -117,7 +117,7 @@ Hola {{1}} 👋 Te recordamos que tu cotización de {{2}} vence {{3}}.
 
 Si quieres asegurar tu cupo, puedes verla y pagarla aquí 👇
 ```
-Botón **Visitar sitio web** («Ver cotización»), URL dinámica: `https://reservas.parasailcartagena.com/cot/{{1}}`.
+Botón **Visitar sitio web** («Ver cotización»), URL dinámica: `https://parasailcartagena.com/cot/{{1}}`.
 
 Variable de entorno: `SUPERCHAT_TPL_QUOTE_EXPIRY` (o el campo *Cotización por vencer* en Comunicación → WhatsApp → Plantillas).
 
@@ -133,7 +133,7 @@ Hola {{1}} 🪂 ¡Gracias por vivir {{2}} con Parasail Cartagena!
 
 ¿Cómo te fue? Califícanos en un toque: tu opinión nos ayuda a mejorar 👇
 ```
-Botón **Visitar sitio web** («Calificar»), URL dinámica: `https://reservas.parasailcartagena.com/opina/{{1}}`.
+Botón **Visitar sitio web** («Calificar»), URL dinámica: `https://parasailcartagena.com/opina/{{1}}`.
 
 Variable de entorno: `SUPERCHAT_TPL_REVIEW_REQUEST` (o el campo *Encuesta después de la experiencia* en Comunicación → WhatsApp → Plantillas).
 
@@ -205,7 +205,7 @@ Llega, por ejemplo: `Detalle: Parasail · vie 30 oct · 5:00 a. m. · 2 adultos 
 
 También se envía al registrar una **venta manual** en el panel; el detalle empieza por el canal: `Venta manual por llamada · Parasail · vie 30 oct · 5:00 a. m. · 2 adultos · Sin abono · Resta $300.000`.
 
-Botón de enlace **dinámico**: `Abrir chat con el cliente` → base `https://reservas.parasailcartagena.com/c/` (ejemplo `573001234567`). *No se puede usar `wa.me` en un botón: la web redirige (`api/chat.ts`).*
+Botón de enlace **dinámico**: `Abrir chat con el cliente` → base `https://parasailcartagena.com/c/` (ejemplo `573001234567`). *No se puede usar `wa.me` en un botón: la web redirige (`api/chat.ts`).*
 
 ### 4b. `alerta_reserva_cerrada` — al equipo, cuando se registra el último pago
 
@@ -215,7 +215,7 @@ números que «Venta pagada» (*Avisos WhatsApp*). Sale una sola vez por reserva
 
 Variables del cuerpo (2): 1 cliente y WhatsApp · 2 detalle del cierre. **Sin botones** (la creada en Superchat, `tn_…`,
 no los lleva). El código se adapta: si una versión futura trae el botón `Abrir chat con el cliente` (posición 3, número del cliente solo
-dígitos, base `https://reservas.parasailcartagena.com/c/`), también se lo manda.
+dígitos, base `https://parasailcartagena.com/c/`), también se lo manda.
 ```
 🔒 Reserva cerrada
 
@@ -298,8 +298,8 @@ Hola {{1}}, tu reserva de {{2}} aún no está confirmada.
 Los cupos se asignan en orden de confirmación. Asegura el tuyo con un abono de {{3}} hoy mismo.
 ```
 Botones: **Confirmar mi reserva** (enlace con variable) y **Hablar con un asesor** (respuesta rápida). Al enviar, el sistema lee en Superchat
-la URL base del enlace y manda lo que le falta para llegar a la cotización: base `https://reservas.parasailcartagena.com/cot/` → `k7p2qx9m`; base
-`https://reservas.parasailcartagena.com/` → `cot/k7p2qx9m`. Si la base no lleva a la cotización (otro dominio), **no se envía** y la ficha dice a
+la URL base del enlace y manda lo que le falta para llegar a la cotización: base `https://parasailcartagena.com/cot/` → `k7p2qx9m`; base
+`https://parasailcartagena.com/` → `cot/k7p2qx9m`. Si la base no lleva a la cotización (otro dominio), **no se envía** y la ficha dice a
 dónde apunta el botón para corregirlo. Solo con la plantilla **aprobada**. Requiere `supabase/migrations/20270208000000_confirm_reminder.sql`
 (copia: `docs/dashboard/aplicar-recordatorio-confirmacion.sql`) **antes de publicar**.
 
@@ -312,7 +312,7 @@ Hola {{1}}, aquí tienes tu cotización de {{2}}.
 
 En el documento encuentras el detalle, los precios y las condiciones.
 ```
-Botón de enlace **dinámico**: `Ver mi cotización` → base `https://reservas.parasailcartagena.com/cot/` (ejemplo de la variable: `k7p2qx9m`). El
+Botón de enlace **dinámico**: `Ver mi cotización` → base `https://parasailcartagena.com/cot/` (ejemplo de la variable: `k7p2qx9m`). El
 sistema lee la base en Superchat y manda lo que le falta para llegar a la cotización; si no lleva a ella, no se envía y la ficha dice a
 dónde apunta. Sin botón también funciona (se mandan solo las 2 del cuerpo). ID en **Comunicación → WhatsApp → Plantillas → Cotización
 con plantilla (PDF)** (o `SUPERCHAT_TPL_QUOTE_PDF`). Requiere `supabase/migrations/20270209000000_quote_pdf_template.sql` (copia:

@@ -37,11 +37,11 @@ export const site = {
 
   contact: {
     /** Formato visible */
-    phoneDisplay: "+57 315 324 9802",
+    phoneDisplay: "+57 300 132 5957",
     /** Formato internacional E.164 */
-    phoneE164: "+573153249802",
+    phoneE164: "+573001325957",
     /** Número para wa.me (sin + ni espacios) */
-    whatsapp: "573153249802",
+    whatsapp: "573001325957",
     email: "reservas@parasailcartagena.com",
   },
 
