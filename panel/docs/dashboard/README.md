@@ -14,12 +14,14 @@ Panel web (`https://<dominio>/#/admin`) para administrar reservas, pagos, provee
 
 ## 1. Puesta en marcha (en este orden)
 
-1. **Aplicar las migraciones** en el proyecto NUEVO de Supabase de Parasail Cartagena: **todas** las de `supabase/migrations/`, en orden
-   (`supabase link --project-ref <ref>` y `supabase db push`). La última (`20270309000000_parasail_seed.sql`) crea el proveedor Marine Parasail
+1. **Aplicar las migraciones** en el proyecto de Supabase de Parasail Cartagena (`qatsjosazvpsjzmgkhdw`, us-east-1): **todas** las de
+   `supabase/migrations/`, en orden. Hecho el 14 de diciembre de 2026, hasta `20270311000000`, con su historial; las nuevas se suben con
+   `supabase link --project-ref qatsjosazvpsjzmgkhdw` y `supabase db push`. `20270309000000_parasail_seed.sql` crea el proveedor Marine Parasail
    y el producto Parasail (inactivo, precio 0 hasta poner la tarifa real). Después, `supabase/verificacion.sql` en el SQL Editor: 8 filas «OK».
 2. **Variables de entorno** (Vercel → Environment Variables, solo servidor): `SUPABASE_URL`, `SUPABASE_ANON_KEY` (llave *anon/publishable*),
    `SUPABASE_SERVICE_ROLE_KEY` y `SITE_URL` (la API compara el `Origin` con ella). Lista completa en `.env.example`.
-3. **Crear el primer administrador** (no hay registro público). En Supabase → Authentication → Users → *Add user* (correo + contraseña, "auto confirm"), y luego en el SQL Editor:
+3. **Crear el primer administrador.** El panel no tiene registro público, pero Supabase sí lo permite por defecto: en Authentication →
+   Sign In / Providers desactiva *Allow new users to sign up*. Luego en Authentication → Users → *Add user* (correo + contraseña, "auto confirm"), y en el SQL Editor:
    ```sql
    insert into public.staff (user_id, role, full_name)
    select id, 'admin', 'Jaider Sánchez' from auth.users where email = 'TU_CORREO';
