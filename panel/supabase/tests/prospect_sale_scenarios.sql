@@ -44,13 +44,15 @@ insert into auth.users (id, email) values (:'adm', 'ps-admin@x.co'), (:'asesor',
 insert into providers (id, name) values (:'prov', 'Proveedor PS');
 insert into staff (user_id, role, full_name) values (:'adm', 'admin', 'Admin PS'), (:'asesor', 'advisor', 'Laura Asesora'), (:'otro', 'advisor', 'Otro Asesor');
 insert into staff (user_id, role, full_name, provider_id) values (:'provuser', 'provider', 'Prov PS', :'prov');
-select id as cab from sale_products where experience_id = 'cabalgata' limit 1 \gset
+-- El producto Parasail lo siembra la base inactivo y sin precio (la tarifa real la pone el administrador): para la prueba se activa con un precio.
+select id as cab from sale_products where experience_id = 'parasail' limit 1 \gset
+update sale_products set active = true, price_cop = 130000, times = '{05:00,17:00}' where id = :'cab';
 
 -- Potenciales de Superchat. Luis no tiene celular (solo usuario de WhatsApp): el cierre por celular de siempre nunca lo encontraría.
-select (upsert_superchat_prospect('ct_ps1', 'Luis Gómez', '', '@luisg', 'Cabalgata', current_date + 20, 3, null, null)->>'id') as p1 \gset
-select (upsert_superchat_prospect('ct_ps2', 'Ana Pérez', '+573001112233', null, 'Cabalgata', current_date + 15, 2, null, null)->>'id') as p2 \gset
-select (upsert_superchat_prospect('ct_ps3', 'Eva Ruiz', '+573004445566', null, 'Cabalgata', current_date + 15, 2, null, null)->>'id') as p3 \gset
-select (upsert_superchat_prospect('ct_ps4', 'Mia Toro', '+573007778899', null, 'Cabalgata', current_date + 15, 2, null, null)->>'id') as p4 \gset
+select (upsert_superchat_prospect('ct_ps1', 'Luis Gómez', '', '@luisg', 'Parasail', current_date + 20, 3, null, null)->>'id') as p1 \gset
+select (upsert_superchat_prospect('ct_ps2', 'Ana Pérez', '+573001112233', null, 'Parasail', current_date + 15, 2, null, null)->>'id') as p2 \gset
+select (upsert_superchat_prospect('ct_ps3', 'Eva Ruiz', '+573004445566', null, 'Parasail', current_date + 15, 2, null, null)->>'id') as p3 \gset
+select (upsert_superchat_prospect('ct_ps4', 'Mia Toro', '+573007778899', null, 'Parasail', current_date + 15, 2, null, null)->>'id') as p4 \gset
 -- (Superchat se los asignó a la asesora: el asesor solo atiende los suyos.)
 update prospects set owner_id = :'asesor' where id in (:'p1', :'p2', :'p3', :'p4');
 

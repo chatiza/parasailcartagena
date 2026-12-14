@@ -39,14 +39,16 @@ end $$;
 \set pedro 'b2000000-0000-0000-0000-000000000003'
 insert into auth.users (id, email) values (:'adm', 'ct-admin@x.co'), (:'laura', 'ct-laura@x.co'), (:'pedro', 'ct-pedro@x.co');
 insert into staff (user_id, role, full_name) values (:'adm', 'admin', 'Admin CT'), (:'laura', 'advisor', 'Laura Asesora'), (:'pedro', 'advisor', 'Pedro Asesor');
-select id as cab from sale_products where experience_id = 'cabalgata' limit 1 \gset
+-- El producto Parasail lo siembra la base inactivo y sin precio (la tarifa real la pone el administrador): para la prueba se activa con un precio.
+select id as cab from sale_products where experience_id = 'parasail' limit 1 \gset
+update sale_products set active = true, price_cop = 130000, times = '{17:00}' where id = :'cab';
 
-select (upsert_superchat_prospect('ct_ct1', 'Ana Ruiz', '+573002000001', null, 'Cabalgata', current_date + 10, 2, null, null)->>'id') as p1 \gset
-select (upsert_superchat_prospect('ct_ct2', 'Luis Paz', '+573002000002', null, 'Velero', current_date + 12, 2, null, null)->>'id') as p2 \gset
-select (upsert_superchat_prospect('ct_ct3', 'Sol Mar', '+573002000003', null, 'Paddle', current_date + 15, 2, null, null)->>'id') as p3 \gset
-select (upsert_superchat_prospect('ct_ct4', 'Mia Toro', '+573002000004', null, 'Cabalgata', current_date + 5, 1, null, null)->>'id') as p4 \gset
-select (upsert_superchat_prospect('ct_ct5', 'Leo Gil', '+573002000005', null, 'Cabalgata', current_date + 6, 1, null, null)->>'id') as p5 \gset
-select (upsert_superchat_prospect('ct_ct6', 'Eva Sur', '+573002000006', null, 'Velero', current_date + 9, 2, null, null)->>'id') as p6 \gset
+select (upsert_superchat_prospect('ct_ct1', 'Ana Ruiz', '+573002000001', null, 'Parasail', current_date + 10, 2, null, null)->>'id') as p1 \gset
+select (upsert_superchat_prospect('ct_ct2', 'Luis Paz', '+573002000002', null, 'Parasail', current_date + 12, 2, null, null)->>'id') as p2 \gset
+select (upsert_superchat_prospect('ct_ct3', 'Sol Mar', '+573002000003', null, 'Parasail', current_date + 15, 2, null, null)->>'id') as p3 \gset
+select (upsert_superchat_prospect('ct_ct4', 'Mia Toro', '+573002000004', null, 'Parasail', current_date + 5, 1, null, null)->>'id') as p4 \gset
+select (upsert_superchat_prospect('ct_ct5', 'Leo Gil', '+573002000005', null, 'Parasail', current_date + 6, 1, null, null)->>'id') as p5 \gset
+select (upsert_superchat_prospect('ct_ct6', 'Eva Sur', '+573002000006', null, 'Parasail', current_date + 9, 2, null, null)->>'id') as p6 \gset
 
 -- ---------- Dueño: lo asigna Superchat o el administrador; el asesor (vendedor) solo atiende los suyos ----------
 select pg_temp.ok((select count(*) from prospects where owner_id is not null) = 0, 'D1. lo que llega de Superchat no tiene dueño');
@@ -69,7 +71,7 @@ select pg_temp.q(:'pedro', format('select link_prospect(%L, %L)::text', :'p3', :
 select pg_temp.ok((select owner_id = :'pedro' from prospects where id = :'p3') and (select prospect_id = :'p3' from quotes where id = :'qs'), 'D6. le cotiza desde su potencial');
 select pg_temp.q(:'pedro', format($$select create_manual_sale('whatsapp', 'Mia', 'Toro', '3002000004', %L, null, current_date + 5, '17:00', null, null, 1, 130000, 0, 0, null, null, 'us', 1, 0)::text$$, :'cab'));
 select pg_temp.ok((select status = 'won' and owner_id = :'pedro' from prospects where id = :'p4'), 'D7. si su venta es de un celular con potencial, el sistema lo cierra igual (y queda de quien vendió)');
-select upsert_superchat_prospect('ct_ct5', 'Leo Gil', '+573002000005', null, 'Cabalgata', current_date + 6, 1, current_date + 3, null) is not null as x \gset
+select upsert_superchat_prospect('ct_ct5', 'Leo Gil', '+573002000005', null, 'Parasail', current_date + 6, 1, current_date + 3, null) is not null as x \gset
 select pg_temp.ok((select owner_id is null from prospects where id = :'p5'), 'D8. un cambio que llega de Superchat (sin sesión) no asigna dueño');
 
 -- ---------- Tomar y reasignar ----------
@@ -134,7 +136,7 @@ update quotes set views = 1, first_viewed_at = now() - interval '2 hours', last_
 select pg_temp.ok(pg_temp.err(:'laura', 'select claim_hot_quotes()') like 'permission denied%', 'H1. el reclamo es solo del servidor');
 select claim_hot_quotes()::text as hot \gset
 select pg_temp.ok(jsonb_array_length(:'hot'::jsonb) = 1 and (:'hot'::jsonb -> 0 ->> 'id') = :'qhot' and (:'hot'::jsonb -> 0 ->> 'advisor_whatsapp') = '+573001112233'
-                  and (:'hot'::jsonb -> 0 ->> 'advisor_name') = 'Laura Asesora' and (:'hot'::jsonb -> 0 -> 'items' -> 0 ->> 'experience_id') = 'cabalgata',
+                  and (:'hot'::jsonb -> 0 ->> 'advisor_name') = 'Laura Asesora' and (:'hot'::jsonb -> 0 -> 'items' -> 0 ->> 'experience_id') = 'parasail',
                   'H2. la que el cliente acaba de abrir, con el WhatsApp de quien la hizo (la abierta hace 2 horas ya no se avisa)');
 select pg_temp.ok(jsonb_array_length(claim_hot_quotes()) = 0, 'H3. un aviso por visita');
 update quotes set last_viewed_at = now(), views = 2 where id = :'qhot';
@@ -147,8 +149,8 @@ update quotes set online_paid_cop = null, hot_alerted_at = now() - interval '1 m
 
 -- ---------- «Hoy» ----------
 insert into booking_leads (id, created_at, items, holder_name, holder_email, holder_phone, summary, total_cop)
-values (gen_random_uuid(), now() - interval '20 minutes', '[{"x":1}]', 'Web Nueva', 'w@x.co', '3209990011', 'Cabalgata', 130000),
-       (gen_random_uuid(), now() - interval '5 days', '[{"x":1}]', 'Web Vieja', 'v@x.co', '3209990012', 'Velero', 150000);
+values (gen_random_uuid(), now() - interval '20 minutes', '[{"x":1}]', 'Web Nueva', 'w@x.co', '3209990011', 'Parasail', 130000),
+       (gen_random_uuid(), now() - interval '5 days', '[{"x":1}]', 'Web Vieja', 'v@x.co', '3209990012', 'Parasail', 150000);
 -- Un seguimiento atrasado de Laura (Ana ya es suya y es para hoy). Eva se la asigna el administrador.
 select pg_temp.q(:'adm', format('select assign_prospect(%L, %L)::text', :'p6', :'laura'));
 update prospects set followup_date = current_date - 2 where id = :'p6';

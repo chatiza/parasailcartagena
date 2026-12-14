@@ -46,8 +46,9 @@ $$ insert into bookings (experience_id, date, slot_id, duration_id, adults, tota
 \set pedro 'b5000000-0000-0000-0000-000000000003'
 insert into auth.users (id, email) values (:'adm', 'mc-admin@x.co'), (:'laura', 'mc-laura@x.co'), (:'pedro', 'mc-pedro@x.co');
 insert into staff (user_id, role, full_name) values (:'adm', 'admin', 'Admin MC'), (:'laura', 'advisor', 'Laura Asesora'), (:'pedro', 'advisor', 'Pedro Asesor');
-select id as cab from sale_products where experience_id = 'cabalgata' limit 1 \gset
-select id as vel from sale_products where experience_id = 'velero' limit 1 \gset
+-- Dos productos: Parasail (lo siembra la base) y un producto «Otro» que no es de la web.
+select id as cab from sale_products where experience_id = 'parasail' limit 1 \gset
+insert into sale_products (name, price_cop, experience_id, active) values ('Tour en bote', 300000, null, true) returning id as vel \gset
 select date_trunc('month', bogota_date(now()))::date as mes \gset
 select (date_trunc('month', bogota_date(now())) - interval '1 month')::date as antes \gset
 
@@ -82,9 +83,9 @@ select pg_temp.q(:'adm', format('select team_month(%L)::text', :'mes')) as t \gs
 select pg_temp.ok((select x ->> 'name' = 'Laura Asesora' and (x ->> 'rank')::int = 1 and (x ->> 'sales_count')::int = 2 and (x ->> 'sales_cop')::bigint = 540000
                           and (x ->> 'commission_cop')::bigint = 48800 and (x ->> 'goal_cop')::bigint = 1000000 and (x ->> 'projection_cop')::bigint >= 540000
                      from jsonb_array_elements(:'t'::jsonb -> 'team') x where x ->> 'advisor_id' = :'laura'),
-                  'T1. Laura: 2 ventas (sin la anulada) por $540.000 netos, comisión $48.800 (8 % la cabalgata y 10 % su velero) y primera');
+                  'T1. Laura: 2 ventas (sin la anulada) por $540.000 netos, comisión $48.800 (8 % el parasail y 10 % su tour en bote) y primera');
 select pg_temp.ok((select (x ->> 'commission_cop')::bigint = 10400 and (x ->> 'rank')::int = 2 from jsonb_array_elements(:'t'::jsonb -> 'team') x where x ->> 'advisor_id' = :'pedro'),
-                  'T2. Pedro: su cabalgata al 8 %, segundo');
+                  'T2. Pedro: su parasail al 8 %, segundo');
 select pg_temp.ok((select count(*) from jsonb_array_elements(:'t'::jsonb -> 'team') x where (x ->> 'sales_cop')::bigint = 999000) = 0, 'T3. la venta de la web no es de nadie');
 select pg_temp.ok((:'t'::jsonb ->> 'closed')::boolean = false and (:'t'::jsonb ->> 'can_close')::boolean = false and :'t'::jsonb -> 'settings' ->> 'default_percent' = '5.00',
                   'T4. el mes en curso no se puede cerrar; trae los ajustes');

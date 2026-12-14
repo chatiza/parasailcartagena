@@ -1,5 +1,5 @@
 -- Pruebas de «¿quién recibió el dinero?»: Parasail Cartagena (us) o Marine Parasail (provider). En Parasail no hay un dueño aparte que
--- reciba pagos (en Mr. Crab era la dueña del velero): 'owner' se rechaza por cualquier camino (owner_only_parasail) y us / provider
+-- reciba pagos (antes existía la dueña del velero): 'owner' se rechaza por cualquier camino (owner_only_parasail) y us / provider
 -- siguen funcionando, también en el cruce con el proveedor y en el pago total con mensaje opcional (payment_closes_sale y
 -- claim_payment_received con p_any_date). Contra Postgres real.
 \set ON_ERROR_STOP on

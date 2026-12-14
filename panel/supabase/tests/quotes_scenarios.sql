@@ -43,11 +43,14 @@ insert into auth.users (id, email) values (:'adm', 'q-admin@x.co'), (:'asesor', 
 insert into providers (id, name) values (:'prov', 'Proveedor Q');
 insert into staff (user_id, role, full_name) values (:'adm', 'admin', 'Admin Q'), (:'asesor', 'advisor', 'Laura Asesora');
 insert into staff (user_id, role, full_name, provider_id) values (:'provuser', 'provider', 'Prov Q', :'prov');
-select id as cab from sale_products where experience_id = 'cabalgata' limit 1 \gset
-select id as vel from sale_products where experience_id = 'velero' limit 1 \gset
+-- Dos productos del catálogo: Parasail (lo siembra la base inactivo y sin precio; para la prueba se activa con un precio) y un producto
+-- «Otro» que no es de la web (tour en bote), con una foto que subió el administrador.
+select id as cab from sale_products where experience_id = 'parasail' limit 1 \gset
+update sale_products set active = true, price_cop = 130000, times = '{17:00}' where id = :'cab';
+insert into sale_products (name, price_cop, experience_id, active, photo_url) values ('Tour en bote', 150000, null, true, '/fotos/bote-0a1b2c3d4e5f.jpg') returning id as vel \gset
 
 -- ---------- Crear ----------
--- Cotización del asesor: cabalgata del catálogo (2 adultos + 1 niño, con descuento) + un producto LIBRE a precio fijo (hotel).
+-- Cotización del asesor: parasail del catálogo (2 adultos + 1 niño, con descuento) + un producto LIBRE a precio fijo (hotel).
 select pg_temp.q(:'asesor', format($q$select save_quote(null, %L::jsonb)$q$, jsonb_build_object(
   'channel', 'whatsapp', 'first_name', 'Ana', 'last_name', 'Cotiza', 'phone', '+57 300 111 2233', 'document', '1.020.304',
   'email', 'Ana@Correo.co', 'hotel', 'Hotel Sol', 'message', 'Incluye recogida en el hotel', 'notes', 'Cliente de pauta',
@@ -60,7 +63,7 @@ select pg_temp.ok((select total_cop from quotes where id = :'q1') = 130000 * 3 -
 select pg_temp.ok((select deposit_cop from quotes where id = :'q1') = (select total_cop from quotes where id = :'q1'), 'Q2. sin «abono para confirmar», el cliente paga el total');
 select pg_temp.ok((select count(*) from quote_items where quote_id = :'q1') = 2, 'Q3. guarda los 2 productos');
 select pg_temp.ok((select name from quote_items where quote_id = :'q1' and position = 1) = (select name from sale_products where id = :'cab'), 'Q4. un producto del catálogo toma su nombre');
-select pg_temp.ok((select experience_id from quote_items where quote_id = :'q1' and position = 1) = 'cabalgata' and (select experience_id from quote_items where quote_id = :'q1' and position = 2) is null, 'Q5. el del catálogo lleva su experiencia; el libre no');
+select pg_temp.ok((select experience_id from quote_items where quote_id = :'q1' and position = 1) = 'parasail' and (select experience_id from quote_items where quote_id = :'q1' and position = 2) is null, 'Q5. el del catálogo lleva su experiencia; el libre no');
 select pg_temp.ok((select created_by from quotes where id = :'q1') = :'asesor'::uuid and (select status from quotes where id = :'q1') = 'open', 'Q6. queda abierta y a nombre del asesor');
 select pg_temp.ok((select document from quotes where id = :'q1') = '1020304' and (select email from quotes where id = :'q1') = 'ana@correo.co' and (select phone from quotes where id = :'q1') = '+573001112233', 'Q7. documento, correo y celular normalizados');
 select pg_temp.ok((select token from quotes where id = :'q1') ~ '^[0-9a-f]{64}$', 'Q8. enlace privado de 64 caracteres al azar');
@@ -97,7 +100,7 @@ select pg_temp.q(:'adm', format($q$select save_quote(%L, %L::jsonb)$q$, :'q1', j
     jsonb_build_object('name', 'Hotel Sol 2 noches', 'description', 'Habitación doble con desayuno', 'date', (current_date + 10)::text, 'adults', 2, 'per_person', false, 'unit_price_cop', 600000),
     jsonb_build_object('product_id', :'vel', 'date', (current_date + 11)::text, 'start_time', '05:00', 'adults', 2, 'unit_price_cop', 150000)
   )))) \gset
-select pg_temp.ok((select count(*) from quote_items where quote_id = :'q1') = 3 and (select total_cop from quotes where id = :'q1') = 970000 + 300000, 'E1. al editar se agrega otro producto (velero) y el total se recalcula');
+select pg_temp.ok((select count(*) from quote_items where quote_id = :'q1') = 3 and (select total_cop from quotes where id = :'q1') = 970000 + 300000, 'E1. al editar se agrega otro producto (tour en bote) y el total se recalcula');
 select pg_temp.ok((select deposit_cop from quotes where id = :'q1') = 200000, 'E2. abono para confirmar: 200.000');
 select pg_temp.ok((select created_by from quotes where id = :'q1') = :'asesor'::uuid, 'E3. editar no cambia quién la creó');
 
@@ -132,7 +135,7 @@ select pg_temp.ok((select bool_and(p.status = 'pending_verification') from payme
 select pg_temp.ok((select bool_and(source = 'manual' and booking_status = 'confirmed' and advisor_id = :'asesor'::uuid and sale_channel = 'whatsapp' and holder_name = 'Ana Cotiza' and lodging = 'Hotel Sol' and holder_document = '1020304') from bookings where group_id = :'b1'), 'C8. reservas confirmadas, del asesor que cotizó, con los datos del cliente');
 select pg_temp.ok((select b.total_cop - b.discount_cop from bookings b join quote_items i on i.booking_id = b.id where i.quote_id = :'q1' and i.position = 1) = 370000
               and (select b.adults || '/' || b.children || '/' || b.infants from bookings b join quote_items i on i.booking_id = b.id where i.quote_id = :'q1' and i.position = 1) = '2/1/1'
-              and (select b.experience_id from bookings b join quote_items i on i.booking_id = b.id where i.quote_id = :'q1' and i.position = 1) = 'cabalgata', 'C9. la cabalgata: valor 370.000, 2 adultos, 1 niño, 1 infante');
+              and (select b.experience_id from bookings b join quote_items i on i.booking_id = b.id where i.quote_id = :'q1' and i.position = 1) = 'parasail', 'C9. el parasail: valor 370.000, 2 adultos, 1 niño, 1 infante');
 select pg_temp.ok((select b.experience_id || '|' || b.plan_name || '|' || (b.total_cop - b.discount_cop) from bookings b join quote_items i on i.booking_id = b.id where i.quote_id = :'q1' and i.position = 2) = 'otro|Hotel Sol 2 noches|600000', 'C10. el producto libre queda como «otro», con su nombre y su precio fijo');
 select pg_temp.ok((select b.notes from bookings b join quote_items i on i.booking_id = b.id where i.quote_id = :'q1' and i.position = 2) like 'COT-%Habitación doble con desayuno%', 'C11. la reserva dice de qué cotización viene');
 select pg_temp.ok((select count(*) from admin_bookings where id in (select booking_id from quote_items where quote_id = :'q1') and is_sale) = 3, 'C12. las 3 reservas cuentan como venta en el panel');
@@ -160,7 +163,7 @@ select quote_paid_online(:'q3', 100000, 'PAY-Q3') as r3b \gset
 select pg_temp.ok((:'r3b'::jsonb->>'status') = 'already_sold' and (select count(*) from payments p join quote_items i on i.booking_id = p.booking_id where i.quote_id = :'q3') = 1, 'O4. un aviso repetido no crea otra venta ni otro pago');
 
 -- Pago en línea que NO se puede convertir (no hay cupo): el pago queda guardado y el asesor la convierte después.
-insert into inventory_turns (experience_id, turn, capacity) values ('cabalgata', '17:00', 2) on conflict (experience_id, turn) do update set capacity = 2, active = true;
+insert into inventory_turns (experience_id, turn, capacity) values ('parasail', '17:00', 2) on conflict (experience_id, turn) do update set capacity = 2, active = true;
 select pg_temp.q(:'asesor', format($q$select save_quote(null, %L::jsonb)$q$, jsonb_build_object('first_name', 'Dani', 'phone', '3004445566', 'valid_until', (current_date + 3)::text,
   'items', jsonb_build_array(jsonb_build_object('product_id', :'cab', 'unit_price_cop', 130000, 'adults', 4, 'date', (current_date + 20)::text, 'start_time', '17:00'))))) as q4 \gset
 select quote_paid_online(:'q4', 520000, 'PAY-Q4') as r4 \gset
@@ -169,7 +172,7 @@ select pg_temp.ok((select online_paid_cop from quotes where id = :'q4') = 520000
 select pg_temp.ok((quote_by_token((select token from quotes where id = :'q4'), false)->>'state') = 'paid', 'O7. el cliente ve que su pago llegó');
 select pg_temp.ok(pg_temp.err(:'asesor', format('select cancel_quote(%L, %L)', :'q4', 'ya no hay cupo')) = 'quote_paid_online', 'O8. una cotización pagada no se anula');
 select pg_temp.ok(pg_temp.err(:'asesor', format($q$select save_quote(%L, '{}'::jsonb)$q$, :'q4')) = 'quote_paid_online', 'O9. ni se edita: primero se resuelve el pago');
-update inventory_turns set capacity = 10 where experience_id = 'cabalgata' and turn = '17:00';
+update inventory_turns set capacity = 10 where experience_id = 'parasail' and turn = '17:00';
 select pg_temp.q(:'asesor', format('select convert_quote(%L, 1, %L)', :'q4', 'efectivo')) as b4 \gset
 select pg_temp.ok((select status from quotes where id = :'q4') = 'sold' and (select convert_error from quotes where id = :'q4') is null, 'O10. con cupo, el asesor la convierte');
 select pg_temp.ok((select kind || '|' || status || '|' || amount_cop || '|' || provider_txn_id from payments where booking_id = :'b4') = 'online|approved|520000|PAY-Q4', 'O11. usa el pago en línea (no el que escribió el asesor)');
@@ -198,8 +201,8 @@ select pg_temp.ok((select count(distinct c) from (select regexp_split_to_table(s
 update quotes set slug = quote_new_slug() where id = :'q3';
 
 -- ---------- Fotos de los productos (migración 20270104000000_product_photos.sql) ----------
-select pg_temp.ok((select photo_url from sale_products where id = :'cab') = '/photos/cabalgata-700.jpg' and (select photo_url from sale_products where id = :'vel') = '/photos/velero-700.jpg', 'F1. cabalgata y velero arrancan con la foto de la web (JPG)');
-select pg_temp.ok((select (quote_by_token(token, false)->'items'->0->>'photo') from quotes where id = :'q3') = '/photos/velero-700.jpg', 'F2. el cliente ve la foto del producto del catálogo');
+select pg_temp.ok((select photo_url from sale_products where id = :'cab') = '/photos/parasail-700.jpg' and (select photo_url from sale_products where id = :'vel') = '/fotos/bote-0a1b2c3d4e5f.jpg', 'F1. el parasail arranca con la foto de la web (JPG); el producto «Otro», con la que se subió');
+select pg_temp.ok((select (quote_by_token(token, false)->'items'->0->>'photo') from quotes where id = :'q3') = '/fotos/bote-0a1b2c3d4e5f.jpg', 'F2. el cliente ve la foto del producto del catálogo');
 select pg_temp.ok((select (quote_by_token(token, false)->'items'->0->'photo') from quotes where id = :'q5') = 'null'::jsonb, 'F3. un producto libre no trae foto');
 select pg_temp.ok(pg_temp.err(:'asesor', format('select admin_set_product_photo(%L, %L)', :'vel', '/fotos/x.jpg')) is not null, 'F4. el asesor no cambia fotos');
 select pg_temp.ok(pg_temp.err(:'adm', format('select admin_set_product_photo(%L, %L)', :'vel', 'https://otro-sitio.com/x.jpg')) = 'invalid_photo', 'F5. no se guardan fotos de otros sitios');
@@ -210,7 +213,7 @@ select pg_temp.q(:'adm', format('select admin_set_product_photo(%L, null)::text'
 select pg_temp.ok((select photo_url from sale_products where id = :'vel') is null, 'F8. y la puede quitar');
 
 -- ---------- Foto propia de cada producto (migración 20270106000000_quote_item_photos.sql) ----------
-select pg_temp.q(:'adm', format('select admin_set_product_photo(%L, %L)::text', :'vel', '/photos/velero-700.jpg')) \gset
+select pg_temp.q(:'adm', format('select admin_set_product_photo(%L, %L)::text', :'vel', '/fotos/bote-0a1b2c3d4e5f.jpg')) \gset
 select pg_temp.q(:'asesor', format($q$select save_quote(null, %L::jsonb)$q$, jsonb_build_object('first_name', 'Gina', 'phone', '3006667788', 'valid_until', (current_date + 3)::text,
   'items', jsonb_build_array(
     jsonb_build_object('name', 'Hotel Decameron 3 noches', 'per_person', false, 'unit_price_cop', 900000, 'photo_url', '/fotos/q-0a1b2c3d4e5f.jpg'),
@@ -220,12 +223,12 @@ select pg_temp.q(:'asesor', format($q$select save_quote(null, %L::jsonb)$q$, jso
 select quote_by_token((select slug from quotes where id = :'q6'), false) as pub6 \gset
 select pg_temp.ok((:'pub6'::jsonb->'items'->0->>'photo') = '/fotos/q-0a1b2c3d4e5f.jpg', 'P6a. un producto LIBRE muestra su foto propia');
 select pg_temp.ok((:'pub6'::jsonb->'items'->1->>'photo') = '/fotos/q-ffffeeee0000.jpg', 'P6b. uno del catálogo con foto propia muestra la suya, no la del catálogo');
-select pg_temp.ok((:'pub6'::jsonb->'items'->2->>'photo') = '/photos/velero-700.jpg', 'P6c. uno del catálogo sin foto propia usa la del catálogo');
+select pg_temp.ok((:'pub6'::jsonb->'items'->2->>'photo') = '/fotos/bote-0a1b2c3d4e5f.jpg', 'P6c. uno del catálogo sin foto propia usa la del catálogo');
 select pg_temp.ok((:'pub6'::jsonb->'items'->3->'photo') = 'null'::jsonb, 'P6d. uno libre sin foto, sin foto');
 select pg_temp.ok(pg_temp.err(:'asesor', format($q$select save_quote(null, %L::jsonb)$q$, jsonb_build_object('first_name', 'Gina', 'phone', '3006667788', 'valid_until', (current_date + 3)::text,
   'items', jsonb_build_array(jsonb_build_object('name', 'Hotel', 'unit_price_cop', 1000, 'photo_url', 'https://otro-sitio.com/x.jpg'))))) = 'invalid_photo', 'P6e. no se aceptan fotos de otros sitios');
 select pg_temp.ok(pg_temp.err(:'asesor', format($q$select save_quote(null, %L::jsonb)$q$, jsonb_build_object('first_name', 'Gina', 'phone', '3006667788', 'valid_until', (current_date + 3)::text,
-  'items', jsonb_build_array(jsonb_build_object('name', 'Hotel', 'unit_price_cop', 1000, 'photo_url', '/photos/velero-700.jpg'))))) = 'invalid_photo', 'P6f. la foto propia es una subida (/fotos/), no una de la web');
+  'items', jsonb_build_array(jsonb_build_object('name', 'Hotel', 'unit_price_cop', 1000, 'photo_url', '/photos/parasail-700.jpg'))))) = 'invalid_photo', 'P6f. la foto propia es una subida (/fotos/), no una de la web');
 -- Editar sin mandar la foto la quita (el panel siempre manda la que quiere conservar).
 select pg_temp.q(:'asesor', format($q$select save_quote(%L, %L::jsonb)$q$, :'q6', jsonb_build_object('first_name', 'Gina', 'phone', '3006667788', 'valid_until', (current_date + 3)::text,
   'items', jsonb_build_array(jsonb_build_object('name', 'Hotel Decameron 3 noches', 'per_person', false, 'unit_price_cop', 900000))))) \gset

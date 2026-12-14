@@ -42,7 +42,9 @@ insert into auth.users (id, email) values (:'adm', 'cu-admin@x.co'), (:'asesor',
 insert into providers (id, name) values (:'prov', 'Proveedor CU');
 insert into staff (user_id, role, full_name) values (:'adm', 'admin', 'Admin CU'), (:'asesor', 'advisor', 'Laura Asesora');
 insert into staff (user_id, role, full_name, provider_id) values (:'provuser', 'provider', 'Prov CU', :'prov');
-select id as cab from sale_products where experience_id = 'cabalgata' limit 1 \gset
+-- El producto Parasail lo siembra la base inactivo y sin precio (la tarifa real la pone el administrador): para la prueba se activa con un precio.
+select id as cab from sale_products where experience_id = 'parasail' limit 1 \gset
+update sale_products set active = true, price_cop = 130000, times = '{05:00,17:00}' where id = :'cab';
 
 -- ---------- Normalización ----------
 select pg_temp.ok(phone_key('+57 300 111 2233') = '3001112233' and phone_key('3001112233') = '3001112233' and phone_key('12') is null, 'N1. un celular con o sin +57 es la misma llave; uno muy corto no tiene llave');
@@ -52,12 +54,12 @@ select pg_temp.ok(prospect_real_name('anap_wa', '', 'anap_wa') = '' and prospect
 
 -- ---------- Se crea solo ----------
 -- 1) Potencial de Superchat (nombre del perfil de WhatsApp: débil).
-select upsert_superchat_prospect('ct_cu1', 'Anita WA', '+573001112233', null, 'Cabalgata', current_date + 20, 2, null, null) \gset
+select upsert_superchat_prospect('ct_cu1', 'Anita WA', '+573001112233', null, 'Parasail', current_date + 20, 2, null, null) \gset
 select pg_temp.ok((select name = 'Anita WA' and not name_strong and phone_key = '3001112233' from customers where phone_key = '3001112233'), 'C1. un potencial crea la ficha (con el nombre de Superchat)');
 -- Un potencial sin celular no entra; uno con «Sin nombre» entra sin nombre.
-select upsert_superchat_prospect('ct_cu2', 'Luis', '', '@luis', 'Velero', null, null, null, null) \gset
-select upsert_superchat_prospect('ct_cu3', 'Sin nombre', '+573115550000', null, 'Velero', null, null, null, null) \gset
-select upsert_superchat_prospect('ct_cu4', 'carlos_wa', '+573125550000', 'carlos_wa', 'Velero', null, null, null, null) \gset
+select upsert_superchat_prospect('ct_cu2', 'Luis', '', '@luis', 'Parasail', null, null, null, null) \gset
+select upsert_superchat_prospect('ct_cu3', 'Sin nombre', '+573115550000', null, 'Parasail', null, null, null, null) \gset
+select upsert_superchat_prospect('ct_cu4', 'carlos_wa', '+573125550000', 'carlos_wa', 'Parasail', null, null, null, null) \gset
 select pg_temp.ok((select count(*) from customers) = 3 and (select name from customers where phone_key = '3115550000') = '' and (select name from customers where phone_key = '3125550000') = '', 'C2. sin celular no hay ficha; «Sin nombre» o el usuario de WhatsApp no se guardan como nombre');
 
 -- 2) Cotización con el celular escrito de otra forma: la MISMA ficha; el nombre escrito gana al de Superchat; correo y hotel.
@@ -67,7 +69,7 @@ select pg_temp.q(:'asesor', format($q$select save_quote(null, %L::jsonb)$q$, jso
 select pg_temp.ok((select count(*) from customers where phone_key = '3001112233') = 1, 'C3. +57 300… y 300… son el mismo cliente');
 select pg_temp.ok((select name = 'Ana Pérez' and name_strong and email = 'ana@correo.co' and hotel = 'Hotel Sol' from customers where phone_key = '3001112233'), 'C4. el nombre escrito gana al de Superchat; correo y hotel');
 -- Superchat vuelve a avisar con otro nombre: no pisa el escrito.
-select upsert_superchat_prospect('ct_cu1', 'Anita Nueva', '+573001112233', null, 'Cabalgata', current_date + 20, 2, null, null) \gset
+select upsert_superchat_prospect('ct_cu1', 'Anita Nueva', '+573001112233', null, 'Parasail', current_date + 20, 2, null, null) \gset
 select pg_temp.ok((select name from customers where phone_key = '3001112233') = 'Ana Pérez', 'C5. un nombre de Superchat nunca pisa uno escrito');
 
 -- 3) Venta manual (sin correo): el nombre más reciente gana; el correo y el hotel de antes se conservan.
@@ -77,7 +79,7 @@ select pg_temp.ok((select count(*) from customers) = 3, 'C7. sigue habiendo un s
 
 -- 4) «Sin pagar» de la web: otro cliente, con su correo y alojamiento.
 insert into booking_leads (id, items, holder_name, holder_email, holder_phone, lodging, summary, total_cop)
-values (gen_random_uuid(), '[{"x":1}]', 'Eva Ruiz', 'eva@x.co', '3209998877', 'Hostal Mar', 'Cabalgata', 130000);
+values (gen_random_uuid(), '[{"x":1}]', 'Eva Ruiz', 'eva@x.co', '3209998877', 'Hostal Mar', 'Parasail', 130000);
 select pg_temp.ok((select name = 'Eva Ruiz' and email = 'eva@x.co' and hotel = 'Hostal Mar' and name_strong from customers where phone_key = '3209998877'), 'C8. un cliente «Sin pagar» de la web también entra');
 
 -- ---------- Cifras de la ficha (el administrador ve todo) ----------

@@ -39,15 +39,17 @@ end $$;
 \set pedro 'b1000000-0000-0000-0000-000000000003'
 insert into auth.users (id, email) values (:'adm', 'cf-admin@x.co'), (:'laura', 'cf-laura@x.co'), (:'pedro', 'cf-pedro@x.co');
 insert into staff (user_id, role, full_name) values (:'adm', 'admin', 'Admin CF'), (:'laura', 'advisor', 'Laura Asesora'), (:'pedro', 'advisor', 'Pedro Asesor');
-select id as cab from sale_products where experience_id = 'cabalgata' limit 1 \gset
+-- El producto Parasail lo siembra la base inactivo y sin precio (la tarifa real la pone el administrador): para la prueba se activa con un precio.
+select id as cab from sale_products where experience_id = 'parasail' limit 1 \gset
+update sale_products set active = true, price_cop = 130000, times = '{17:00}' where id = :'cab';
 select current_date as hoy \gset
 
 -- ---------- Potenciales del periodo ----------
-select (upsert_superchat_prospect('ct_cf1', 'Ana Ruiz', '+573001000001', null, 'Cabalgata', current_date + 10, 2, null, null)->>'id') as p1 \gset
-select (upsert_superchat_prospect('ct_cf2', 'Luis Paz', '+573001000002', null, 'Velero', current_date + 12, 2, null, null)->>'id') as p2 \gset
-select (upsert_superchat_prospect('ct_cf3', 'Sol Mar', '+573001000003', null, 'Paddle', current_date + 15, 2, null, null)->>'id') as p3 \gset
-select (upsert_superchat_prospect('ct_cf4', 'Mia Toro', '+573001000004', null, 'Cabalgata', current_date + 5, 1, null, null)->>'id') as p4 \gset
-select (upsert_superchat_prospect('ct_cf5', 'Leo Gil', '+573001000005', null, 'Cabalgata', current_date + 5, 1, null, null)->>'id') as p5 \gset
+select (upsert_superchat_prospect('ct_cf1', 'Ana Ruiz', '+573001000001', null, 'Parasail', current_date + 10, 2, null, null)->>'id') as p1 \gset
+select (upsert_superchat_prospect('ct_cf2', 'Luis Paz', '+573001000002', null, 'Parasail', current_date + 12, 2, null, null)->>'id') as p2 \gset
+select (upsert_superchat_prospect('ct_cf3', 'Sol Mar', '+573001000003', null, 'Parasail', current_date + 15, 2, null, null)->>'id') as p3 \gset
+select (upsert_superchat_prospect('ct_cf4', 'Mia Toro', '+573001000004', null, 'Parasail', current_date + 5, 1, null, null)->>'id') as p4 \gset
+select (upsert_superchat_prospect('ct_cf5', 'Leo Gil', '+573001000005', null, 'Parasail', current_date + 5, 1, null, null)->>'id') as p5 \gset
 -- (Superchat los reparte: Ana y Sol son de Laura; Luis, Mia y Leo de Pedro. El asesor solo atiende los suyos.)
 update prospects set owner_id = :'laura', owner_at = now() where id in (:'p1', :'p3');
 update prospects set owner_id = :'pedro', owner_at = now() where id in (:'p2', :'p4', :'p5');
@@ -80,9 +82,9 @@ select pg_temp.q(:'pedro', format($$select cancel_quote(%L, 'el cliente desisti�
 
 -- ---------- «Sin pagar» de la web (solo el administrador): contacta a uno 30 minutos después de que llegó ----------
 insert into booking_leads (id, created_at, items, holder_name, holder_email, holder_phone, summary, total_cop)
-values (gen_random_uuid(), now() - interval '30 minutes', '[{"x":1}]', 'Eva Web', 'eva@x.co', '3209990001', 'Cabalgata', 130000) returning id as l1 \gset
+values (gen_random_uuid(), now() - interval '30 minutes', '[{"x":1}]', 'Eva Web', 'eva@x.co', '3209990001', 'Parasail', 130000) returning id as l1 \gset
 insert into booking_leads (id, items, holder_name, holder_email, holder_phone, summary, total_cop)
-values (gen_random_uuid(), '[{"x":1}]', 'Max Web', 'max@x.co', '3209990002', 'Velero', 150000);
+values (gen_random_uuid(), '[{"x":1}]', 'Max Web', 'max@x.co', '3209990002', 'Parasail', 150000);
 select pg_temp.q(:'adm', format($$select set_lead_status(%L, 'contacted')::text$$, :'l1'));
 
 -- ---------- Venta cruzada automática: una campaña con un mensaje enviado ayer y el cliente compró hoy ----------

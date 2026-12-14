@@ -42,13 +42,15 @@ insert into auth.users (id, email) values (:'adm', 'ct-admin@x.co'), (:'asesor',
 insert into providers (id, name) values (:'prov', 'Proveedor CT');
 insert into staff (user_id, role, full_name) values (:'adm', 'admin', 'Admin CT'), (:'asesor', 'advisor', 'Laura Asesora');
 insert into staff (user_id, role, full_name, provider_id) values (:'provuser', 'provider', 'Prov CT', :'prov');
-select id as cab from sale_products where experience_id = 'cabalgata' limit 1 \gset
+-- El producto Parasail lo siembra la base inactivo y sin precio (la tarifa real la pone el administrador): para la prueba se activa con un precio.
+select id as cab from sale_products where experience_id = 'parasail' limit 1 \gset
+update sale_products set active = true, price_cop = 130000, times = '{17:00}' where id = :'cab';
 select current_date as hoy \gset
 
 create or replace function pg_temp.sale(uid uuid, phone text, d date) returns uuid language plpgsql as $$
 declare v text;
 begin
-  v := pg_temp.q(uid, format($s$select create_manual_sale('whatsapp', 'Ana', 'Pérez', %L, (select id from sale_products where experience_id = 'cabalgata' limit 1), null, %L::date, '17:00', null, null, 1, 130000, 0, 0, null, null, 'us', 1, 0)::text$s$, phone, d));
+  v := pg_temp.q(uid, format($s$select create_manual_sale('whatsapp', 'Ana', 'Pérez', %L, (select id from sale_products where experience_id = 'parasail' limit 1), null, %L::date, '17:00', null, null, 1, 130000, 0, 0, null, null, 'us', 1, 0)::text$s$, phone, d));
   return v::uuid;
 end $$;
 create or replace function pg_temp.stay(k text) returns text language sql as $$ select coalesce(stay_from::text, '-') || '/' || coalesce(stay_until::text, '-') from customers where phone_key = k $$;
@@ -62,7 +64,7 @@ select pg_temp.ok(e164_phone('3001112233') = '+573001112233' and e164_phone('+57
 select pg_temp.sale(:'asesor', '3001112233', :'hoy'::date + 3) as s1 \gset
 select pg_temp.ok(pg_temp.stay('3001112233') = (:'hoy'::date + 3)::text || '/-', 'E1. una compra fija la llegada (día de la actividad), sin salida');
 -- El potencial dice que llega antes: manda su llegada.
-select upsert_superchat_prospect('ct_ct1', 'Ana Pérez', '+573001112233', null, 'Cabalgata', :'hoy'::date + 1, 2, null, null) \gset
+select upsert_superchat_prospect('ct_ct1', 'Ana Pérez', '+573001112233', null, 'Parasail', :'hoy'::date + 1, 2, null, null) \gset
 select pg_temp.ok(pg_temp.stay('3001112233') = (:'hoy'::date + 1)::text || '/-', 'E2. la llegada del potencial manda en el mismo viaje');
 -- El asesor escribe la salida.
 select pg_temp.q(:'asesor', format($$select set_customer_stay('300 111 2233', null, %L)::text$$, :'hoy'::date + 6));
@@ -95,7 +97,7 @@ select pg_temp.q(:'asesor', format($$select set_customer_stay('3209998877', null
 select pg_temp.sale(:'asesor', '3201110000', :'hoy'::date - 1) as s6 \gset
 select pg_temp.sale(:'asesor', '3201110000', :'hoy'::date + 1) as s7 \gset
 -- Sol llega en 3 días (potencial) y no ha comprado.
-select upsert_superchat_prospect('ct_ct2', 'Sol Mar', '+573124445566', null, 'Velero', :'hoy'::date + 3, 2, null, null) \gset
+select upsert_superchat_prospect('ct_ct2', 'Sol Mar', '+573124445566', null, 'Parasail', :'hoy'::date + 3, 2, null, null) \gset
 -- Rita compró hace 120 días.
 select pg_temp.sale(:'adm', '3135556677', :'hoy'::date - 120) as s8 \gset
 -- Leo tiene una cotización vencida.
