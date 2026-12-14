@@ -5,15 +5,16 @@ potenciales de Superchat, operación del día, liquidación con el proveedor, an
 
 - **Único producto:** Parasail. **Proveedor (operador):** Marine Parasail.
 - Es una réplica del panel de Mr. Crab: se quitó todo lo de San Andrés (productos, hoteles, textos), las visitas al club (rol
-  Recepción), la carta, la landing y la web de reservas públicas. La web de marca vive aparte, en la raíz de este repositorio (Next.js).
+  Recepción), la carta, la landing y la web de reservas públicas. La web de marca vive en la raíz de este repositorio (Next.js) y **sirve también este panel**: un solo proyecto de Vercel
+  (ver «Un solo proyecto en Vercel»).
 - **Nada se inventa:** precio, duración, horarios, punto de encuentro, valor neto del proveedor, Instagram y datos legales están
   PENDIENTES. El panel funciona sin ellos y los omite hasta que se configuren.
 
-React 19 · TypeScript · Tailwind 4 · Vite · funciones de Vercel (`api/`) · Supabase (Postgres con RLS) · Superchat (WhatsApp) · Bold / Wompi.
+React 19 · TypeScript · Tailwind 4 · Vite · funciones de API (`api/`, servidas por la web en Next) · Supabase (Postgres con RLS) · Superchat (WhatsApp) · Bold / Wompi.
 
 ## Comandos
 ```bash
-npm ci            # dependencias (en Vercel corre con Node 26: «engines» de package.json)
+npm ci            # dependencias (Node 22 o superior)
 npm run dev       # panel en http://localhost:5173/admin
 npm test          # pruebas (vitest)
 npm run typecheck # tipos del panel y de la API
@@ -32,21 +33,42 @@ PGHOST=/tmp PGPORT=5432 PGUSER=postgres supabase/tests/run.sh
 | `/r/<token>` | Reporte a la medida para un aliado |
 | `/opina/<código>` · `/reseña` | Encuesta de postventa y enlace a la reseña de Google |
 
-`/` redirige a `/admin`.
+`/` es la web de marca; el panel entra por `/admin`. Todas estas rutas están cerradas a buscadores (`src/app/robots.ts` de la web).
 
 ## Puesta en marcha
 1. **Supabase:** crear un proyecto nuevo y aplicar **todas** las migraciones de `supabase/migrations/` en orden
    (`supabase link --project-ref <ref>` y `supabase db push`). Luego pegar `supabase/verificacion.sql` en el SQL Editor:
    las 8 filas deben decir **OK**.
-2. **Vercel:** proyecto nuevo apuntando a este repositorio con **Root Directory = `panel`** (framework: Vite). Dominio sugerido:
-   `reservas.parasailcartagena.com`.
-3. **Variables de entorno:** las de `.env.example` (Supabase, `SITE_URL`, `CRON_SECRET`, Superchat, pasarelas de pago…).
+2. **Vercel:** no hay proyecto aparte. El proyecto **parasailcartagena** (el de la web, dominio `parasailcartagena.com`) construye la web
+   y el panel juntos: el panel queda en `https://parasailcartagena.com/admin`.
+3. **Variables de entorno** en ese proyecto: las de `.env.example` (Supabase, `SITE_URL=https://parasailcartagena.com`, `CRON_SECRET`,
+   Superchat, pasarelas de pago…). Las `VITE_*` se leen al construir: después de cambiarlas hay que volver a desplegar.
    Los IDs de Superchat de Parasail se ponen ahí, nunca en el código: `GET /api/whatsapp-check?list=1` (con `CRON_SECRET`)
    lista los canales y las plantillas y sugiere cada variable.
 4. **Primer administrador:** crear el usuario en Supabase → Authentication y darle el rol en `staff`
    (ver `docs/dashboard/README.md` §1).
 5. **Producto:** en *Proveedores → Productos* poner la tarifa real de Parasail, la duración y los horarios, y activarlo. En
    *Proveedores* completar el contacto de Marine Parasail y su valor neto por persona.
+
+## Un solo proyecto en Vercel
+La web (Next.js, raíz del repositorio) publica el panel; este directorio sigue siendo una app Vite con sus propias dependencias y pruebas.
+
+| Pieza | Cómo entra a la web |
+|---|---|
+| Funciones `api/<nombre>.ts` | `src/app/api/<nombre>/route.ts` de la web las reexporta tal cual, con `maxDuration` 60 s, a través de `src/lib/panel-route.ts` |
+| Rutas cortas (`/admin`, `/cot/…`, `/pagar/…`, `/c/…`, `/fotos/…`, `/reseña`, `/api/admin/…`) | Se definen **solo** en `panel/vercel.json` (`rewrites`); `next.config.ts` las lee de ahí. En Next, una API reescrita ve la URL original: `panel-route.ts` le vuelve a poner los parámetros (`?phone=`, `?t=`, `?route=`…) |
+| Cabeceras de seguridad (CSP estricta, HSTS…) | También de `panel/vercel.json`, aplicadas solo a las rutas del panel, nunca a la web |
+| Tareas programadas | Vercel solo lee el `vercel.json` de la raíz: sus `crons` deben ser los mismos de `panel/vercel.json` (el build se detiene si no) |
+| Páginas y archivos (`dist/`) | `scripts/panel-build.mjs` construye el panel (tipos + Vite) y copia `dist/` a `public/` de la web, sin pisar archivos de la web y sin versionarlos (`.gitignore`) |
+
+* **Instalación y build en Vercel:** `vercel.json` de la raíz (`npm ci && npm ci --prefix panel`, luego `npm run build`).
+* **webpack, no Turbopack:** el código del panel importa sus `.ts` con extensión `.js` (estilo Node); Turbopack no lo resuelve, por eso la
+  web usa `next dev --webpack` y `next build --webpack` con un `extensionAlias` en `next.config.ts`.
+* **Lo que no aplica dentro de la web:** `redirects` (en la web `/` es la portada) y `functions` (el límite de 60 s va en cada `route.ts`).
+* **Nueva función:** `panel/api/<nombre>.ts` + `src/app/api/<nombre>/route.ts` (copia uno existente). **Nueva ruta corta:** en
+  `panel/vercel.json` y, si es privada, en `src/app/robots.ts`.
+* **Probar todo junto en local** (desde la raíz): `npm ci && npm run panel:install`, luego `npm run build && npm start` →
+  `http://localhost:3000/admin`.
 
 ## Dónde se configura
 | Qué | Dónde |

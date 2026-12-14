@@ -149,7 +149,7 @@ Cada 5 min (paso 1h) ─▶ summary.ts: resumen de la mañana y cierre del día 
    2. guarda el @ del bot;
    3. registra el aviso con su secreto (solo mensajes y botones);
    4. carga los comandos del menú;
-   5. comprueba que la dirección del aviso no redirige (Telegram no sigue redirecciones: `SITE_URL` debe ser `https://reservas.parasailcartagena.com`, sin www);
+   5. comprueba que la dirección del aviso no redirige (Telegram no sigue redirecciones: `SITE_URL` debe ser `https://parasailcartagena.com`, sin www);
    6. prueba que el servidor puede abrir y cerrar una sesión como el panel.
 5. **Encender** y elegir las horas de los resúmenes en la misma sección → «Guardar».
 6. **Cada persona** se vincula: Copiloto → avión de papel («Copiloto en Telegram y WhatsApp») → «Vincular mi Telegram» → «Abrir Telegram y vincular» → «Iniciar». Para comprobar,

@@ -18,8 +18,9 @@ Panel web (`https://<dominio>/#/admin`) para administrar reservas, pagos, provee
    `supabase/migrations/`, en orden. Hecho el 14 de diciembre de 2026, hasta `20270311000000`, con su historial; las nuevas se suben con
    `supabase link --project-ref qatsjosazvpsjzmgkhdw` y `supabase db push`. `20270309000000_parasail_seed.sql` crea el proveedor Marine Parasail
    y el producto Parasail (inactivo, precio 0 hasta poner la tarifa real). Después, `supabase/verificacion.sql` en el SQL Editor: 8 filas «OK».
-2. **Variables de entorno** (Vercel → Environment Variables, solo servidor): `SUPABASE_URL`, `SUPABASE_ANON_KEY` (llave *anon/publishable*),
-   `SUPABASE_SERVICE_ROLE_KEY` y `SITE_URL` (la API compara el `Origin` con ella). Lista completa en `.env.example`.
+2. **Variables de entorno** (Vercel → proyecto **parasailcartagena**, el mismo de la web → Settings → Environment Variables, solo servidor):
+   `SUPABASE_URL`, `SUPABASE_ANON_KEY` (llave *anon/publishable*), `SUPABASE_SERVICE_ROLE_KEY` y `SITE_URL=https://parasailcartagena.com`
+   (la API compara el `Origin` con ella). Lista completa en `.env.example`. El panel no tiene proyecto ni dominio propios (ver `README.md`).
 3. **Crear el primer administrador.** El panel no tiene registro público, pero Supabase sí lo permite por defecto: en Authentication →
    Sign In / Providers desactiva *Allow new users to sign up*. Luego en Authentication → Users → *Add user* (correo + contraseña, "auto confirm"), y en el SQL Editor:
    ```sql
@@ -30,7 +31,7 @@ Panel web (`https://<dominio>/#/admin`) para administrar reservas, pagos, provee
 4. **Google Apps Script**: pega el `google-apps-script/Code.gs` actualizado y *Implementar → Administrar implementaciones → Nueva versión* (la URL no cambia).
    Solo agrega la acción de **lectura** `export` para conciliar saldos (ver §5). No cambia el respaldo existente.
 5. **Proveedores y reglas**: en *Proveedores* crea cada proveedor y su regla de comisión; en *Reservas* asigna proveedor a las reservas (o edita desde la ficha).
-6. Abre **`https://<dominio>/admin`** e inicia sesión. Ese es el enlace para compartir (WhatsApp muestra su propia tarjeta «Administración de reservas · Parasail Cartagena»); en el celular se puede *Añadir a pantalla de inicio* y se abre como app. `/#/admin` sigue funcionando.
+6. Abre **`https://parasailcartagena.com/admin`** e inicia sesión. Ese es el enlace para compartir (WhatsApp muestra su propia tarjeta «Administración de reservas · Parasail Cartagena»); en el celular se puede *Añadir a pantalla de inicio* y se abre como app. `/#/admin` sigue funcionando.
 
 ## 2. Roles (la base los hace cumplir, no solo la pantalla)
 
@@ -311,7 +312,7 @@ Inspirada en el «Dashboard de Meta Ads × reservas pagadas» de Jaider (aplicac
 
 La conexión es de **solo lectura** y vive en el servidor; el navegador nunca ve la llave.
 1. En Meta → *Business Settings* → *Usuarios del sistema*: crea (o usa) un usuario del sistema con acceso a la cuenta publicitaria y **genera un token con el permiso `ads_read`** (nada de escritura).
-2. En Vercel (equipo **Chatiza** → proyecto del **panel de Parasail** → *Settings* → *Environment Variables*) agrega, marcadas como **Sensitive**: `META_ACCESS_TOKEN` (ese token) y `META_AD_ACCOUNT_ID` (el `act_…` de la cuenta, o solo sus dígitos).
+2. En Vercel (equipo **Chatiza** → proyecto **parasailcartagena** (web y panel) → *Settings* → *Environment Variables*) agrega, marcadas como **Sensitive**: `META_ACCESS_TOKEN` (ese token) y `META_AD_ACCOUNT_ID` (el `act_…` de la cuenta, o solo sus dígitos).
 3. **Vuelve a desplegar el commit más reciente de `master`** (o promueve ese despliegue): las variables nuevas solo aplican a despliegues nuevos, y volver a desplegar uno **viejo** deja el código viejo.
 4. Abre «Anuncios». Mientras falten las variables, la tarjeta de Meta dice «Falta conectar Meta» y **el resto de la pantalla funciona igual** (cada fuente falla sola). Si Meta rechaza la llave (venció o sin permiso) o pide esperar, la tarjeta lo dice con «Reintentar».
 
@@ -1178,8 +1179,8 @@ nombre, apellido, celular, fecha, actividad (lista de la web + «Otra»), adulto
 ## 8f. Google (SEO)
 
 - Nombre público: **Parasail Cartagena** (título, nombre del sitio, datos estructurados, correos y vista previa).
-- Páginas estáticas por experiencia generadas al compilar (`src/config/landing.ts`): `/parasail`, `/parasail-nocturno`, `/parasail`. Cada una trae título, descripción, canonical, tarifa real y datos estructurados (TouristTrip + BreadcrumbList), y entran al `sitemap.xml`. La web enlaza a ellas desde el pie y desde el contenido sin JavaScript.
-- Pendiente del dueño: verificar el dominio en Google Search Console (propiedad «Dominio», registro TXT en el DNS), enviar `https://reservas.parasailcartagena.com/sitemap.xml`, pedir indexar las 4 URL, y crear el Perfil de Negocio de Google (Maps) con fotos, horario y enlace de reserva.
+- El panel no publica páginas para buscadores: lo indexable es la web de marca (raíz del repositorio), que cierra las rutas del panel en su `robots.txt`.
+- Pendiente del dueño: verificar el dominio en Google Search Console (propiedad «Dominio», registro TXT en el DNS), enviar `https://parasailcartagena.com/sitemap.xml` y crear el Perfil de Negocio de Google (Maps) con fotos, horario y enlace de reserva.
 
 ## 8zm. Copiloto te manda el reporte de cada venta
 

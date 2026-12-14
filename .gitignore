@@ -8,3 +8,22 @@ next-env.d.ts
 .env
 .DS_Store
 /qa
+
+# Panel de reservas: scripts/panel-build.mjs copia panel/dist a public/ en cada build (no se versiona)
+/public/assets/
+/public/photos/
+/public/admin.html
+/public/cotizacion.html
+/public/opina.html
+/public/reporte.html
+/public/resena.html
+/public/admin.webmanifest
+/public/apple-touch-icon.png
+/public/favicon.png
+/public/favicon-96x96.png
+/public/icon-192.png
+/public/icon-512.png
+/public/og-parasail-*.jpg
+/public/brand/parasail-cartagena-*
+/public/brand/parasail-paracaidas-96.webp
+/public/brand/sheet-logo-white.png
