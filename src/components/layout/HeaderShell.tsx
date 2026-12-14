@@ -7,7 +7,18 @@ import { WhatsAppLink } from "@/components/ui/WhatsAppLink";
 
 export type NavItem = { href: string; label: string };
 
-export function HeaderShell({ logo, nav, ctaLabel = "Reservar" }: { logo: ReactNode; nav: NavItem[]; ctaLabel?: string }) {
+export function HeaderShell({
+  logo,
+  nav,
+  ctaLabel = "Reservar",
+  logoAfterScroll = false,
+}: {
+  logo: ReactNode;
+  nav: NavItem[];
+  ctaLabel?: string;
+  /** En páginas cuyo hero ya muestra el logo grande, el del header aparece al hacer scroll. */
+  logoAfterScroll?: boolean;
+}) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -35,7 +46,13 @@ export function HeaderShell({ logo, nav, ctaLabel = "Reservar" }: { logo: ReactN
         Saltar al contenido
       </a>
       <div className="container-pc flex items-center justify-between gap-6">
-        <Link href="/" aria-label="Parasail Cartagena — inicio" className="shrink-0" onClick={() => setOpen(false)}>
+        <Link
+          href="/"
+          aria-label="Parasail Cartagena — inicio"
+          className={`shrink-0 transition-opacity duration-500 ${logoAfterScroll && !scrolled && !open ? "pointer-events-none opacity-0" : "opacity-100"}`}
+          tabIndex={logoAfterScroll && !scrolled && !open ? -1 : undefined}
+          onClick={() => setOpen(false)}
+        >
           {logo}
         </Link>
 

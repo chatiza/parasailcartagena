@@ -38,7 +38,7 @@ const CASTILLO: Array<[number, number, number]> = [
 
 const PAL = {
   day: {
-    sky: ["#0B5EAF", "#3C9AD6", "#BFE3F2"],
+    sky: ["#015CA2", "#3C9AD6", "#BFE3F2"],
     sea: ["#0B4F96", "#1676B8", "#2AA5C9"],
     city: "#8DBEDD",
     cityDeep: "#6FA7CF",
@@ -46,7 +46,7 @@ const PAL = {
     cloud: 0.55,
   },
   golden: {
-    sky: ["#1B3A8C", "#4E7FC2", "#F7DA92"],
+    sky: ["#2E3257", "#4E7FC2", "#F7DA92"],
     sea: ["#21458F", "#2C5FA5", "#3E86BF"],
     city: "#2C4F94",
     cityDeep: "#223F7E",
@@ -54,10 +54,10 @@ const PAL = {
     cloud: 0.25,
   },
   dusk: {
-    sky: ["#06112B", "#1B3A8C", "#5E8FC8"],
-    sea: ["#0A1A3F", "#12286A", "#1B3A8C"],
+    sky: ["#001F35", "#2E3257", "#5E8FC8"],
+    sea: ["#00365A", "#12286A", "#2E3257"],
     city: "#0E2152",
-    cityDeep: "#0A1A3F",
+    cityDeep: "#00365A",
     sun: { x: 520, r: 92 },
     cloud: 0.12,
   },
@@ -71,7 +71,7 @@ const MONO = {
 };
 
 function Canopy({ x, y, s, flyers = 2, tone, uid }: { x: number; y: number; s: number; flyers?: number; tone: "color" | "mono"; uid: string }) {
-  const gores = ["#0B5EAF", "#8DC63F", "#5EC7A5", "#36B5D2", "#1B3A8C", "#36B5D2", "#5EC7A5", "#8DC63F", "#0B5EAF"];
+  const gores = ["#015CA2", "#9DCE3C", "#6FC2A9", "#4DB7CD", "#2E3257", "#4DB7CD", "#6FC2A9", "#9DCE3C", "#015CA2"];
   const sc = Array.from({ length: 7 }, (_, i) => -150 + (i * 300) / 6);
   const bottom = sc
     .slice(0, -1)
@@ -105,7 +105,7 @@ function Canopy({ x, y, s, flyers = 2, tone, uid }: { x: number; y: number; s: n
           <rect key={i} x={-150 + i * (300 / 9)} y={-190} width={300 / 9 + 0.5} height={200} fill={c} />
         ))}
         {/* panel central con anillo blanco (área del logo en el parasail real) */}
-        <ellipse cx="0" cy="-104" rx="74" ry="62" fill="#1B3A8C" stroke="#fff" strokeWidth="6" />
+        <ellipse cx="0" cy="-104" rx="74" ry="62" fill="#2E3257" stroke="#fff" strokeWidth="6" />
         {gores.map((_, i) => (
           <line key={`f${i}`} x1={-150 + i * (300 / 9)} y1={-190} x2={-150 + i * (300 / 9)} y2={4} stroke="#fff" strokeWidth="2" strokeOpacity=".8" />
         ))}
@@ -116,13 +116,13 @@ function Canopy({ x, y, s, flyers = 2, tone, uid }: { x: number; y: number; s: n
         <line key={`c${i}`} x1={sx} y1={-2} x2={sx < 0 ? -26 : sx > 0 ? 26 : 0} y2={150} stroke="#fff" strokeOpacity=".75" strokeWidth="1.3" />
       ))}
       {/* barra separadora */}
-      <rect x="-34" y="148" width="68" height="7" rx="3.5" fill={tone === "mono" ? "#1B3A8C" : "#0A1A3F"} />
+      <rect x="-34" y="148" width="68" height="7" rx="3.5" fill={tone === "mono" ? "#2E3257" : "#00365A"} />
       {fig.map((fx, i) => (
         <g key={`p${i}`} transform={`translate(${fx} 156)`}>
           <line x1="0" y1="0" x2="0" y2="22" stroke="#fff" strokeOpacity=".8" strokeWidth="1.3" />
-          <circle cx="0" cy="28" r="6.5" fill="#0A1A3F" />
-          <rect x="-7.5" y="35" width="15" height="20" rx="6" fill="#0A1A3F" />
-          <path d="M -5 55 L -8 74 M 5 55 L 8 74" stroke="#0A1A3F" strokeWidth="4.5" strokeLinecap="round" />
+          <circle cx="0" cy="28" r="6.5" fill="#00365A" />
+          <rect x="-7.5" y="35" width="15" height="20" rx="6" fill="#00365A" />
+          <path d="M -5 55 L -8 74 M 5 55 L 8 74" stroke="#00365A" strokeWidth="4.5" strokeLinecap="round" />
         </g>
       ))}
     </g>
@@ -133,9 +133,9 @@ function Boat({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       <path d="M -70 0 L 66 0 Q 86 0 92 -14 L -58 -14 Q -70 -14 -70 0 Z" fill="#fff" />
-      <path d="M -66 -3 L 80 -3" stroke="#1B3A8C" strokeWidth="4" />
+      <path d="M -66 -3 L 80 -3" stroke="#2E3257" strokeWidth="4" />
       <rect x="-34" y="-34" width="54" height="20" rx="4" fill="#fff" />
-      <rect x="-26" y="-30" width="38" height="9" rx="2" fill="#0A1A3F" opacity=".7" />
+      <rect x="-26" y="-30" width="38" height="9" rx="2" fill="#00365A" opacity=".7" />
     </g>
   );
 }
@@ -166,9 +166,9 @@ export function Scene({
       <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" className={className} {...a11y}>
         <defs>
           <linearGradient id={`${id}-sea`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor={tone === "mono" ? "#6E757E" : "#5EC7A5"} />
-            <stop offset=".45" stopColor={tone === "mono" ? "#4A5058" : "#36B5D2"} />
-            <stop offset="1" stopColor={tone === "mono" ? "#2D3239" : "#0B5EAF"} />
+            <stop offset="0" stopColor={tone === "mono" ? "#6E757E" : "#6FC2A9"} />
+            <stop offset=".45" stopColor={tone === "mono" ? "#4A5058" : "#4DB7CD"} />
+            <stop offset="1" stopColor={tone === "mono" ? "#2D3239" : "#015CA2"} />
           </linearGradient>
         </defs>
         <rect width="1600" height="1000" fill={`url(#${id}-sea)`} />
@@ -200,7 +200,7 @@ export function Scene({
         )}
         <g transform="translate(1030 400) rotate(-58)">
           <path d="M -60 -22 L 50 -22 Q 92 0 50 22 L -60 22 Q -68 0 -60 -22 Z" fill="#fff" />
-          <rect x="-30" y="-14" width="40" height="28" rx="5" fill="#1B3A8C" />
+          <rect x="-30" y="-14" width="40" height="28" rx="5" fill="#2E3257" />
         </g>
       </svg>
     );
@@ -208,7 +208,7 @@ export function Scene({
 
   /* ---------- Vista desde abajo ---------- */
   if (canopy === "below") {
-    const gores = ["#8DC63F", "#5EC7A5", "#36B5D2", "#0B5EAF"];
+    const gores = ["#9DCE3C", "#6FC2A9", "#4DB7CD", "#015CA2"];
     const seg = 18;
     const step = (Math.PI * 2) / seg;
     return (
@@ -231,7 +231,7 @@ export function Scene({
               </g>
             );
           })}
-          <circle r="200" fill="#1B3A8C" stroke="#fff" strokeWidth="12" />
+          <circle r="200" fill="#2E3257" stroke="#fff" strokeWidth="12" />
           <circle r="64" fill="none" stroke="#fff" strokeOpacity=".6" strokeWidth="3" />
           {Array.from({ length: seg }, (_, i) => (
             <line key={i} x1={64 * Math.cos(i * step)} y1={64 * Math.sin(i * step)} x2={200 * Math.cos(i * step)} y2={200 * Math.sin(i * step)} stroke="#fff" strokeOpacity=".4" strokeWidth="2" />
@@ -259,7 +259,7 @@ export function Scene({
   const boat = cp ? { x: Math.max(130, cp.x - 560 * cp.s), y: 860 } : { x: 300, y: 880 };
   const sunX = P.sun.x;
   const sunR = P.sun.r;
-  const sunColor = "#F8C20E";
+  const sunColor = "#F7C304";
 
   return (
     <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" className={className} {...a11y}>
@@ -275,8 +275,8 @@ export function Scene({
           <stop offset="1" stopColor={sea[2]} />
         </linearGradient>
         <radialGradient id={`${id}-glow`} cx=".5" cy="1" r=".6">
-          <stop offset="0" stopColor="#F8C20E" stopOpacity={time === "day" ? 0.0 : 0.55} />
-          <stop offset="1" stopColor="#F8C20E" stopOpacity="0" />
+          <stop offset="0" stopColor="#F7C304" stopOpacity={time === "day" ? 0.0 : 0.55} />
+          <stop offset="1" stopColor="#F7C304" stopOpacity="0" />
         </radialGradient>
       </defs>
 

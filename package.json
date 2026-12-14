@@ -8,7 +8,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "tsc --noEmit",
-    "brand:colors": "node scripts/extract-palette.mjs"
+    "brand:colors": "node scripts/extract-palette.mjs",
+    "brand:logo": "node scripts/extract-logo.mjs",
+    "brand:icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {
     "next": "16.5.1",

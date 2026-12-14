@@ -24,7 +24,7 @@ export function WhatsAppFloat({ label = "Reserva por WhatsApp" }: { label?: stri
         placement="flotante"
         context="floating"
         ariaLabel={label}
-        className="group flex items-center gap-3 rounded-full bg-[#25D366] p-4 text-white shadow-[0_18px_40px_-12px_rgba(6,17,43,.55)] ring-4 ring-espuma/70 transition-transform hover:scale-105 sm:pr-6"
+        className="group flex items-center gap-3 rounded-full bg-[#25D366] p-4 text-white shadow-[0_18px_40px_-12px_rgba(0,31,53,.55)] ring-4 ring-espuma/70 transition-transform hover:scale-105 sm:pr-6"
       >
         <IconWhatsApp size={26} />
         <span className="hidden text-sm font-semibold sm:inline">{label}</span>

@@ -23,7 +23,7 @@ export function Compartidas() {
               <WhatsAppLink
                 placement={`compartidas-${c.id}`}
                 context={c.id === "amigos" || c.id === "familias" ? "group" : "default"}
-                className="group block overflow-hidden rounded-[28px] bg-espuma shadow-[0_30px_60px_-40px_rgba(27,58,140,.5)] transition-transform duration-500 hover:-translate-y-1"
+                className="group block overflow-hidden rounded-[28px] bg-espuma shadow-[0_30px_60px_-40px_rgba(46,50,87,.5)] transition-transform duration-500 hover:-translate-y-1"
               >
                 <div className="relative aspect-[4/5] overflow-hidden rounded-t-full">
                   <MediaFrame id={c.media} className="h-full w-full transition-transform duration-[1.4s] group-hover:scale-105" sizes="(min-width: 1024px) 25vw, 50vw" />

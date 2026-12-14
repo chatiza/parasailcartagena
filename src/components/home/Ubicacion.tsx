@@ -11,7 +11,7 @@ function MapaEsquematico() {
     <svg viewBox="0 0 800 600" className="h-full w-full" role="img" aria-label="Mapa esquemático de Cartagena: Centro Histórico, Bocagrande, El Laguito, Castillogrande y la bahía">
       <defs>
         <pattern id="mar-lineas" width="18" height="18" patternUnits="userSpaceOnUse">
-          <path d="M0 9 q 4.5 -4 9 0 t 9 0" fill="none" stroke="#0B5EAF" strokeOpacity=".12" strokeWidth="1.2" />
+          <path d="M0 9 q 4.5 -4 9 0 t 9 0" fill="none" stroke="#015CA2" strokeOpacity=".12" strokeWidth="1.2" />
         </pattern>
       </defs>
       <rect width="800" height="600" fill="#CDE8F4" />
@@ -19,20 +19,20 @@ function MapaEsquematico() {
       {/* tierra firme */}
       <path d="M 560 0 L 800 0 L 800 600 L 690 600 C 680 520, 640 470, 650 400 C 660 330, 610 300, 600 250 C 590 200, 640 150, 600 100 C 580 70, 560 40, 560 0 Z" fill="#F5F0E6" />
       {/* Centro histórico y Getsemaní */}
-      <path d="M 455 120 C 490 95, 545 100, 570 130 C 590 160, 585 205, 555 225 C 525 245, 480 240, 458 215 C 438 190, 432 140, 455 120 Z" fill="#fff" stroke="#1B3A8C" strokeOpacity=".25" strokeWidth="2" />
-      <path d="M 455 120 C 490 95, 545 100, 570 130 C 590 160, 585 205, 555 225 C 525 245, 480 240, 458 215 C 438 190, 432 140, 455 120 Z" fill="none" stroke="#1B3A8C" strokeDasharray="3 5" strokeWidth="2" strokeOpacity=".6" transform="translate(4 4) scale(.99)" />
+      <path d="M 455 120 C 490 95, 545 100, 570 130 C 590 160, 585 205, 555 225 C 525 245, 480 240, 458 215 C 438 190, 432 140, 455 120 Z" fill="#fff" stroke="#2E3257" strokeOpacity=".25" strokeWidth="2" />
+      <path d="M 455 120 C 490 95, 545 100, 570 130 C 590 160, 585 205, 555 225 C 525 245, 480 240, 458 215 C 438 190, 432 140, 455 120 Z" fill="none" stroke="#2E3257" strokeDasharray="3 5" strokeWidth="2" strokeOpacity=".6" transform="translate(4 4) scale(.99)" />
       {/* Bocagrande · El Laguito · Castillogrande (península) */}
       <path
         d="M 468 224 C 430 262, 366 306, 306 340 C 266 362, 230 378, 194 392 C 180 398, 182 414, 198 416 C 232 420, 270 414, 306 412 C 322 424, 318 452, 334 474 C 352 498, 394 500, 410 476 C 424 454, 414 426, 398 408 C 414 372, 462 318, 514 250 Z"
         fill="#fff"
-        stroke="#1B3A8C"
+        stroke="#2E3257"
         strokeOpacity=".25"
         strokeWidth="2"
       />
       {/* Manga */}
-      <path d="M 600 230 C 620 225, 640 250, 630 280 C 620 305, 590 300, 585 275 C 582 255, 585 235, 600 230 Z" fill="#F5F0E6" stroke="#1B3A8C" strokeOpacity=".2" />
+      <path d="M 600 230 C 620 225, 640 250, 630 280 C 620 305, 590 300, 585 275 C 582 255, 585 235, 600 230 Z" fill="#F5F0E6" stroke="#2E3257" strokeOpacity=".2" />
       {/* Etiquetas */}
-      <g fontFamily="var(--font-mono)" fontSize="13" letterSpacing="2.4" fill="#1B3A8C">
+      <g fontFamily="var(--font-mono)" fontSize="13" letterSpacing="2.4" fill="#2E3257">
         <text x="70" y="170" fontSize="16" letterSpacing="5" fillOpacity=".55">MAR CARIBE</text>
         <text x="470" y="430" fontSize="13" letterSpacing="4" fillOpacity=".55">BAHÍA</text>
         <text x="460" y="88">CENTRO HISTÓRICO</text>
@@ -41,8 +41,8 @@ function MapaEsquematico() {
         <text x="398" y="520">CASTILLOGRANDE</text>
       </g>
       {/* Sol de marca sobre el horizonte del mapa */}
-      <path d="M 90 230 A 34 34 0 0 1 158 230 Z" fill="#F8C20E" />
-      <line x1="40" y1="230.5" x2="210" y2="230.5" stroke="#1B3A8C" strokeOpacity=".35" />
+      <path d="M 90 230 A 34 34 0 0 1 158 230 Z" fill="#F7C304" />
+      <line x1="40" y1="230.5" x2="210" y2="230.5" stroke="#2E3257" strokeOpacity=".35" />
     </svg>
   );
 }
@@ -92,7 +92,7 @@ export function Ubicacion() {
           </Coordinate>
         </Reveal>
 
-        <Reveal delay={120} className="relative aspect-[4/3] overflow-hidden rounded-[32px] bg-cielo shadow-[0_40px_80px_-50px_rgba(27,58,140,.6)]">
+        <Reveal delay={120} className="relative aspect-[4/3] overflow-hidden rounded-[32px] bg-cielo shadow-[0_40px_80px_-50px_rgba(46,50,87,.6)]">
           {hasPoint ? (
             <iframe
               title="Mapa del punto de encuentro de Parasail Cartagena"

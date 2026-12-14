@@ -1,4 +1,5 @@
 import { AltitudeRule, Coordinate, Feston } from "@/components/brand/graphics";
+import { Logo } from "@/components/brand/Logo";
 import { MediaFrame } from "@/components/media/MediaFrame";
 import { ButtonLink, WhatsAppButton } from "@/components/ui/Button";
 import { hero } from "@/config/content";
@@ -10,14 +11,15 @@ export function Hero() {
       {/* Fondo: video real → foto real → escena de marca */}
       <MediaFrame id="heroVideo" priority className="absolute! inset-0 -z-20 h-full w-full" sizes="100vw" />
       {/* Velos para legibilidad */}
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(6,17,43,.78)_0%,rgba(6,17,43,.35)_45%,rgba(6,17,43,0)_70%)]" />
-      <div className="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-[linear-gradient(0deg,rgba(6,17,43,.85)_0%,rgba(6,17,43,0)_100%)]" />
-      <div className="absolute inset-x-0 top-0 -z-10 h-40 bg-[linear-gradient(180deg,rgba(6,17,43,.55)_0%,rgba(6,17,43,0)_100%)]" />
+      <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(0,31,53,.78)_0%,rgba(0,31,53,.35)_45%,rgba(0,31,53,0)_70%)]" />
+      <div className="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-[linear-gradient(0deg,rgba(0,31,53,.85)_0%,rgba(0,31,53,0)_100%)]" />
+      <div className="absolute inset-x-0 top-0 -z-10 h-40 bg-[linear-gradient(180deg,rgba(0,31,53,.55)_0%,rgba(0,31,53,0)_100%)]" />
 
       <div className="container-pc relative flex flex-1 flex-col justify-end pb-24 pt-32 sm:pb-28">
+        <Logo variant="negativo" height={128} priority className="mb-8 h-[88px]! w-auto! self-start sm:mb-10 sm:h-[124px]!" />
         <Coordinate className="text-espuma/80">{hero.eyebrow}</Coordinate>
 
-        <h1 id="hero-title" className="display display-black mt-6 max-w-[16ch] text-[clamp(2.4rem,5.6vw,5.6rem)] [text-shadow:0_4px_40px_rgba(6,17,43,.35)]">
+        <h1 id="hero-title" className="display display-black mt-6 max-w-[16ch] text-[clamp(2.4rem,5.6vw,5.6rem)] [text-shadow:0_4px_40px_rgba(0,31,53,.35)]">
           <span className="block">{hero.title[0]}</span>
           <span className="block">{hero.title[1]}</span>
           <span className="block">

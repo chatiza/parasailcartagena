@@ -5,19 +5,22 @@
    ============================================================= */
 @theme {
   /* Colores del logo */
-  --color-marino: #1b3a8c;
-  --color-azul: #0b5eaf;
-  --color-turquesa: #36b5d2;
-  --color-aguamarina: #5ec7a5;
-  --color-lima: #8dc63f;
-  --color-sol: #f8c20e;
+  --color-marino: #2E3257;
+  --color-azul: #015CA2;
+  --color-turquesa: #4DB7CD;
+  --color-aguamarina: #6FC2A9;
+  --color-lima: #9DCE3C;
+  --color-sol: #F7C304;
   --color-espuma: #ffffff;
 
   /* Extendidos */
-  --color-noche: #0a1a3f;
-  --color-abismo: #06112b;
-  --color-tinta: #0e1b36;
-  --color-grafito: #8b98a6;
+  --color-profundo: #00456F;
+  --color-negro: #1D1D1B;
+  --color-cabo: #B4B4B4;
+  --color-noche: #00365A;
+  --color-abismo: #001F35;
+  --color-tinta: #1D1D1B;
+  --color-grafito: #8E909C;
   --color-cielo: #cde8f4;
   --color-bruma: #eef6f8;
   --color-arena: #f5f0e6;
@@ -94,21 +97,23 @@
 }
 
 @utility text-gradient-caribe {
-  background: linear-gradient(120deg, #5ec7a5 0%, #36b5d2 100%);
+  background: linear-gradient(120deg, #6FC2A9 0%, #4DB7CD 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 @utility text-gradient-vela {
-  background: linear-gradient(110deg, #8dc63f 0%, #5ec7a5 35%, #36b5d2 70%, #4aa3e6 100%);
+  background: linear-gradient(110deg, #9DCE3C 0%, #6FC2A9 35%, #4DB7CD 70%, #4aa3e6 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
-@utility bg-gradient-caribe { background-image: linear-gradient(120deg, #5ec7a5 0%, #36b5d2 100%); }
-@utility bg-gradient-vela { background-image: linear-gradient(120deg, #8dc63f 0%, #5ec7a5 38%, #36b5d2 68%, #0b5eaf 100%); }
-@utility bg-gradient-noche { background-image: linear-gradient(180deg, #06112b 0%, #0a1a3f 55%, #1b3a8c 100%); }
-@utility bg-gradient-cielo { background-image: linear-gradient(180deg, #0b5eaf 0%, #36b5d2 62%, #cde8f4 100%); }
+@utility bg-gradient-brisa { background-image: linear-gradient(120deg, #ebe916 0%, #9dce3c 45%, #51cbc0 100%); }
+@utility bg-gradient-profundo { background-image: linear-gradient(180deg, #001f35 0%, #00365a 55%, #00456f 100%); }
+@utility bg-gradient-caribe { background-image: linear-gradient(120deg, #6FC2A9 0%, #4DB7CD 100%); }
+@utility bg-gradient-vela { background-image: linear-gradient(120deg, #9DCE3C 0%, #6FC2A9 38%, #4DB7CD 68%, #015CA2 100%); }
+@utility bg-gradient-noche { background-image: linear-gradient(180deg, #001F35 0%, #00365A 55%, #2E3257 100%); }
+@utility bg-gradient-cielo { background-image: linear-gradient(180deg, #015CA2 0%, #4DB7CD 62%, #cde8f4 100%); }
 
 /* Ventana de Vela: máscara en arco (cúpula del parasail = arco colonial) */
 @utility arco-vela { border-top-left-radius: 9999px; border-top-right-radius: 9999px; }
@@ -146,6 +151,20 @@
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
+}
+
+/* Animaciones de campaña */
+@keyframes colorear {
+  from { filter: grayscale(1) contrast(1.1) brightness(.9); }
+  to { filter: grayscale(0) contrast(1) brightness(1); }
+}
+@keyframes elevar {
+  from { opacity: 0; transform: translateY(18%) scale(.92); }
+  to { opacity: .8; transform: none; }
+}
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
 }
 
 /* Revelado en scroll (ver components/ui/Reveal.tsx) */

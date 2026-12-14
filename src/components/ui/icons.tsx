@@ -111,7 +111,7 @@ export const IconVest = ({ size = 24, ...p }: P) => (
 
 export const IconSun = ({ size = 24, ...p }: P) => (
   <svg {...base(size)} {...p}>
-    <path d="M5 17a7 7 0 0 1 14 0" fill="#F8C20E" stroke="none" />
+    <path d="M5 17a7 7 0 0 1 14 0" fill="#F7C304" stroke="none" />
     <path d="M2 17h20M12 4v3M5.2 7.2l2 2M18.8 7.2l-2 2" />
   </svg>
 );

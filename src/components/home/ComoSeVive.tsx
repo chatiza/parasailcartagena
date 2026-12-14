@@ -41,9 +41,9 @@ export function ComoSeVive() {
           <svg viewBox="0 0 1000 280" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 top-0 h-[280px] w-full" aria-hidden>
             <defs>
               <linearGradient id="ruta" x1="0" x2="1">
-                <stop offset="0" stopColor="#8DC63F" />
-                <stop offset=".5" stopColor="#36B5D2" />
-                <stop offset="1" stopColor="#0B5EAF" />
+                <stop offset="0" stopColor="#9DCE3C" />
+                <stop offset=".5" stopColor="#4DB7CD" />
+                <stop offset="1" stopColor="#015CA2" />
               </linearGradient>
             </defs>
             <path d={flightPath()} fill="none" stroke="url(#ruta)" strokeWidth="3" strokeDasharray="2 10" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
@@ -54,7 +54,7 @@ export function ComoSeVive() {
                 <div style={{ paddingTop: `${ALT[i]}rem` }}>
                   <span
                     className={`relative z-10 mx-auto grid h-12 w-12 place-items-center rounded-full font-mono text-sm ${
-                      m.title === "Vuelo" ? "bg-sol text-marino shadow-[0_0_0_8px_rgba(248,194,14,.25)]" : "bg-marino text-espuma"
+                      m.title === "Vuelo" ? "bg-sol text-marino shadow-[0_0_0_8px_rgba(247,195,4,.25)]" : "bg-marino text-espuma"
                     }`}
                   >
                     {m.n}

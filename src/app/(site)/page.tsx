@@ -16,7 +16,7 @@ export default function HomePage() {
   return (
     <>
       <JsonLd data={organizationLd()} />
-      <Header />
+      <Header heroLogo />
       <main id="contenido">
         <Hero />
         <Experiencia />

@@ -9,6 +9,6 @@ export const homeNav: NavItem[] = [
   { href: "/#ubicacion", label: "Ubicación" },
 ];
 
-export function Header({ nav = homeNav }: { nav?: NavItem[] }) {
-  return <HeaderShell nav={nav} logo={<Logo variant="negativo" height={44} priority />} />;
+export function Header({ nav = homeNav, heroLogo = false }: { nav?: NavItem[]; heroLogo?: boolean }) {
+  return <HeaderShell nav={nav} logoAfterScroll={heroLogo} logo={<Logo variant="negativo" height={58} priority />} />;
 }

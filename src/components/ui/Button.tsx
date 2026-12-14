@@ -14,7 +14,7 @@ import { IconArrow, IconWhatsApp } from "./icons";
 export type ButtonVariant = "sol" | "claro" | "marino" | "linea";
 
 const styles: Record<ButtonVariant, string> = {
-  sol: "bg-sol text-marino hover:bg-espuma shadow-[0_10px_30px_-10px_rgba(248,194,14,.65)]",
+  sol: "bg-sol text-marino hover:bg-espuma shadow-[0_10px_30px_-10px_rgba(247,195,4,.65)]",
   claro: "border border-espuma/70 text-espuma hover:bg-espuma hover:text-marino backdrop-blur-sm",
   marino: "bg-marino text-espuma hover:bg-azul",
   linea: "text-current underline-offset-8 hover:underline px-0!",

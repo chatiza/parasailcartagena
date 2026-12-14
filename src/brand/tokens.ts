@@ -37,44 +37,56 @@ const cmyk = (hex: string) => {
 
 const color = (c: Omit<BrandColor, "rgb" | "cmyk">): BrandColor => ({ ...c, rgb: rgb(c.hex), cmyk: cmyk(c.hex) });
 
-/** 1–6: colores del logo (no se modifican). */
+/**
+ * Colores del logo oficial (no se modifican).
+ * Valores medidos sobre la hoja oficial de logos (public/brand/referencias/logo-hoja-oficial.jpg)
+ * con `npm run brand:colors`. Validar contra el archivo vectorial original y las guías Pantone del proveedor.
+ */
 export const logoColors: BrandColor[] = [
-  color({ token: "marino", name: "Azul Marino Bahía", hex: "#1B3A8C", role: "Color institucional principal. Centro del parasail, fondos de marca, textos de autoridad.", source: "logo", pantone: "≈ 2154 C (validar)" }),
-  color({ token: "azul", name: "Azul Vuelo", hex: "#0B5EAF", role: "Color secundario. Arco exterior del símbolo. Botones, enlaces, energía.", source: "logo", pantone: "≈ 2935 C (validar)" }),
-  color({ token: "turquesa", name: "Turquesa Caribe", hex: "#36B5D2", role: "Complementario. Final del gradiente del símbolo. Agua, frescura.", source: "logo", pantone: "≈ 637 C (validar)" }),
-  color({ token: "aguamarina", name: "Aguamarina", hex: "#5EC7A5", role: "Complementario. Inicio del gradiente del símbolo. Transición cielo–mar.", source: "logo", pantone: "≈ 3375 C (validar)" }),
-  color({ token: "lima", name: "Verde Lima Brisa", hex: "#8DC63F", role: "Acento. Banda interior del símbolo. Energía, diversión, movimiento.", source: "logo", pantone: "≈ 376 C (validar)" }),
-  color({ token: "sol", name: "Amarillo Sol Caribe", hex: "#F8C20E", role: "Acento de llamado. El sol del símbolo. CTA, marcadores, momentos clave.", source: "logo", pantone: "≈ 7408 C (validar)" }),
-  color({ token: "espuma", name: "Blanco Espuma", hex: "#FFFFFF", role: "Filetes del parasail, respiración, texto sobre oscuros.", source: "logo" }),
+  color({ token: "marino", name: "Azul Marino Logotipo", hex: "#2E3257", role: "Color del logotipo “Parasail”. Institucional: textos de autoridad, botones secundarios, fondos de marca.", source: "logo", pantone: "≈ 2758 C (validar)" }),
+  color({ token: "azul", name: "Azul Vela", hex: "#015CA2", role: "Arco exterior del ala. Enlaces, iconos activos, energía.", source: "logo", pantone: "≈ 2945 C (validar)" }),
+  color({ token: "turquesa", name: "Turquesa Caribe", hex: "#4DB7CD", role: "Cuerpo del ala (versión positiva) y final del degradado. Agua, frescura.", source: "logo", pantone: "≈ 7466 C (validar)" }),
+  color({ token: "aguamarina", name: "Aguamarina", hex: "#6FC2A9", role: "Inicio del degradado del ala en la versión negativa. Transición cielo–mar.", source: "logo", pantone: "≈ 3385 C (validar)" }),
+  color({ token: "lima", name: "Verde Lima Brisa", hex: "#9DCE3C", role: "Banda interior del ala. Energía, diversión, movimiento.", source: "logo", pantone: "≈ 375 C (validar)" }),
+  color({ token: "sol", name: "Amarillo Sol Caribe", hex: "#F7C304", role: "El sol del símbolo. CTA, marcadores, momentos clave.", source: "logo", pantone: "≈ 7406 C (validar)" }),
+  color({ token: "cabo", name: "Gris Cabo", hex: "#B4B4B4", role: "Cabos y tripulante del símbolo. Líneas finas y detalles técnicos.", source: "logo" }),
+  color({ token: "espuma", name: "Blanco Espuma", hex: "#FFFFFF", role: "Filete entre colores del ala, respiración, texto sobre oscuros.", source: "logo" }),
+];
+
+/** Fondos y acompañantes que aparecen en la hoja oficial de logos. */
+export const sheetColors: BrandColor[] = [
+  color({ token: "profundo", name: "Azul Profundo", hex: "#00456F", role: "Fondo oficial de la versión negativa. Superficies de marca oscuras: web, uniformes, señalización.", source: "logo" }),
+  color({ token: "negro", name: "Negro Oficial", hex: "#1D1D1B", role: "Fondo de la versión monocroma blanca y tinta de la versión monocroma negra.", source: "logo" }),
 ];
 
 /** Tonalidades extendidas: amplían el universo sin alterar el logo. */
 export const extendedColors: BrandColor[] = [
-  color({ token: "noche", name: "Noche Marina", hex: "#0A1A3F", role: "Fondo oscuro principal (web, stories nocturnas, uniformes).", source: "extendida" }),
-  color({ token: "abismo", name: "Abismo", hex: "#06112B", role: "Fondo oscuro profundo. Cine, hero, overlays sobre foto.", source: "extendida" }),
-  color({ token: "tinta", name: "Tinta", hex: "#0E1B36", role: "Texto principal sobre fondos claros.", source: "extendida" }),
-  color({ token: "grafito", name: "Grafito Línea", hex: "#8B98A6", role: "Líneas de vuelo, datos técnicos, textos secundarios. Gris del tripulante en el símbolo.", source: "extendida" }),
+  color({ token: "noche", name: "Noche Profunda", hex: "#00365A", role: "Variación oscura del Azul Profundo. Secciones nocturnas, stories, overlays.", source: "extendida" }),
+  color({ token: "abismo", name: "Abismo", hex: "#001F35", role: "El tono más oscuro del sistema. Cine, hero, overlays sobre foto.", source: "extendida" }),
+  color({ token: "tinta", name: "Tinta", hex: "#1D1D1B", role: "Texto principal sobre fondos claros (Negro Oficial).", source: "extendida" }),
+  color({ token: "grafito", name: "Grafito", hex: "#8E909C", role: "Textos secundarios y datos técnicos. Versión legible del Gris Cabo.", source: "extendida" }),
   color({ token: "cielo", name: "Cielo Alto", hex: "#CDE8F4", role: "Fondo claro frío. Secciones de información.", source: "extendida" }),
   color({ token: "bruma", name: "Bruma", hex: "#EEF6F8", role: "Fondo claro de lectura. Tarjetas, formularios.", source: "extendida" }),
   color({ token: "arena", name: "Arena Amurallada", hex: "#F5F0E6", role: "Fondo claro cálido. Editorial, brand book, papelería. Guiño a la piedra coralina de la ciudad.", source: "extendida" }),
 ];
 
-export const allColors = [...logoColors, ...extendedColors];
+export const allColors = [...logoColors, ...sheetColors, ...extendedColors];
 
 export const byToken = Object.fromEntries(allColors.map((c) => [c.token, c])) as Record<string, BrandColor>;
 
 /** Gradientes oficiales. */
 export const gradients = {
-  caribe: { name: "Gradiente Caribe", css: "linear-gradient(120deg, #5EC7A5 0%, #36B5D2 100%)", use: "El gradiente exacto del símbolo. Destacados, botón hover, palabras clave." },
-  vela: { name: "Gradiente Vela", css: "linear-gradient(120deg, #8DC63F 0%, #5EC7A5 38%, #36B5D2 68%, #0B5EAF 100%)", use: "Recorrido completo del símbolo (lima → azul). Bandas, bordes de foto, barras de progreso." },
-  cielo: { name: "Cielo de Vuelo", css: "linear-gradient(180deg, #0B5EAF 0%, #36B5D2 62%, #CDE8F4 100%)", use: "Fondos de cielo para escenas y portadas." },
-  noche: { name: "Noche Bahía", css: "linear-gradient(180deg, #06112B 0%, #0A1A3F 55%, #1B3A8C 100%)", use: "Fondos oscuros con profundidad." },
+  brisa: { name: "Gradiente Brisa (oficial)", css: "linear-gradient(120deg, #EBE916 0%, #9DCE3C 45%, #51CBC0 100%)", use: "Fondo oficial de la hoja de logos para la versión monocroma blanca. Portadas, campañas, promociones." },
+  caribe: { name: "Gradiente Caribe", css: "linear-gradient(120deg, #6FC2A9 0%, #4DB7CD 100%)", use: "El degradado del ala en la versión negativa. Destacados, palabras clave." },
+  vela: { name: "Gradiente Vela", css: "linear-gradient(120deg, #9DCE3C 0%, #6FC2A9 38%, #4DB7CD 68%, #015CA2 100%)", use: "Recorrido completo del ala (lima → azul). Bandas, bordes de foto, barras de progreso." },
+  profundo: { name: "Profundo", css: "linear-gradient(180deg, #001F35 0%, #00365A 55%, #00456F 100%)", use: "Fondos oscuros con profundidad, derivados del Azul Profundo oficial." },
 } as const;
 
 /** Combinaciones permitidas (texto/fondo). El ratio WCAG se calcula en el brand book. */
 export const allowedPairs: Array<{ fg: string; bg: string; note: string }> = [
   { fg: "espuma", bg: "marino", note: "Combinación institucional." },
-  { fg: "espuma", bg: "noche", note: "Web y contenido nocturno." },
+  { fg: "espuma", bg: "profundo", note: "Fondo oficial del logo negativo." },
+  { fg: "sol", bg: "profundo", note: "CTA y acentos sobre fondo oficial." },
   { fg: "sol", bg: "marino", note: "CTA y acentos sobre marca." },
   { fg: "marino", bg: "sol", note: "Botón principal de conversión." },
   { fg: "marino", bg: "espuma", note: "Lectura principal." },

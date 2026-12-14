@@ -41,8 +41,8 @@ export function VelaBands({
   const id = "vb" + hashId(variant + weight + tone) + useId().replace(/[^a-zA-Z0-9]/g, "");
   const w = 34 * weight;
   const gap = 7 * weight;
-  const outer = tone === "white" ? "#fff" : tone === "navy" ? "#1B3A8C" : "#0B5EAF";
-  const inner = tone === "color" ? `url(#${id}-g)` : tone === "white" ? "rgba(255,255,255,.55)" : "#1B3A8C";
+  const outer = tone === "white" ? "#fff" : tone === "navy" ? "#2E3257" : "#015CA2";
+  const inner = tone === "color" ? `url(#${id}-g)` : tone === "white" ? "rgba(255,255,255,.55)" : "#2E3257";
   const filete = tone === "white" ? "transparent" : "#fff";
 
   if (variant === "corner") {
@@ -52,9 +52,9 @@ export function VelaBands({
       <svg viewBox="0 0 320 320" className={className} style={style} {...a11y(title)}>
         <defs>
           <linearGradient id={`${id}-g`} x1="0" y1="1" x2="1" y2="0">
-            <stop offset="0" stopColor="#8DC63F" />
-            <stop offset=".45" stopColor="#5EC7A5" />
-            <stop offset="1" stopColor="#36B5D2" />
+            <stop offset="0" stopColor="#9DCE3C" />
+            <stop offset=".45" stopColor="#6FC2A9" />
+            <stop offset="1" stopColor="#4DB7CD" />
           </linearGradient>
         </defs>
         <path d={`M ${320 - r1} 320 A ${r1} ${r1} 0 0 1 320 ${320 - r1}`} fill="none" stroke={outer} strokeWidth={w} strokeLinecap="round" />
@@ -70,9 +70,9 @@ export function VelaBands({
       <svg viewBox="0 0 1200 300" preserveAspectRatio="none" className={className} style={style} {...a11y(title)}>
         <defs>
           <linearGradient id={`${id}-g`} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#8DC63F" />
-            <stop offset=".5" stopColor="#5EC7A5" />
-            <stop offset="1" stopColor="#36B5D2" />
+            <stop offset="0" stopColor="#9DCE3C" />
+            <stop offset=".5" stopColor="#6FC2A9" />
+            <stop offset="1" stopColor="#4DB7CD" />
           </linearGradient>
         </defs>
         <path d="M -20 300 C 300 300, 600 220, 1220 30" fill="none" stroke={outer} strokeWidth={w} />
@@ -88,10 +88,10 @@ export function VelaBands({
     <svg viewBox="0 0 600 320" className={className} style={style} {...a11y(title)}>
       <defs>
         <linearGradient id={`${id}-g`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#8DC63F" />
-          <stop offset=".3" stopColor="#8DC63F" />
-          <stop offset=".55" stopColor="#5EC7A5" />
-          <stop offset="1" stopColor="#36B5D2" />
+          <stop offset="0" stopColor="#9DCE3C" />
+          <stop offset=".3" stopColor="#9DCE3C" />
+          <stop offset=".55" stopColor="#6FC2A9" />
+          <stop offset="1" stopColor="#4DB7CD" />
         </linearGradient>
       </defs>
       <path d={`M ${300 - R} 310 A ${R} ${R} 0 0 1 ${300 + R} 310`} fill="none" stroke={outer} strokeWidth={w} />
@@ -116,9 +116,9 @@ export function SunHorizon({
     <svg viewBox="0 0 200 104" className={className} style={style} {...a11y(title)}>
       {rings &&
         [74, 88].map((r, i) => (
-          <path key={r} d={`M ${100 - r} 100 A ${r} ${r} 0 0 1 ${100 + r} 100`} fill="none" stroke="#F8C20E" strokeOpacity={0.45 - i * 0.2} strokeWidth="2" />
+          <path key={r} d={`M ${100 - r} 100 A ${r} ${r} 0 0 1 ${100 + r} 100`} fill="none" stroke="#F7C304" strokeOpacity={0.45 - i * 0.2} strokeWidth="2" />
         ))}
-      <path d="M 40 100 A 60 60 0 0 1 160 100 Z" fill="#F8C20E" />
+      <path d="M 40 100 A 60 60 0 0 1 160 100 Z" fill="#F7C304" />
       {line && <line x1="0" y1="100.5" x2="200" y2="100.5" stroke={lineColor} strokeWidth="1.5" />}
     </svg>
   );
@@ -128,7 +128,7 @@ export function SunHorizon({
 export function SunDot({ className, size = 14 }: { className?: string; size?: number }) {
   return (
     <svg viewBox="0 0 20 11" width={size} height={size * 0.55} className={className} aria-hidden>
-      <path d="M 0 10.5 A 10 10 0 0 1 20 10.5 Z" fill="#F8C20E" />
+      <path d="M 0 10.5 A 10 10 0 0 1 20 10.5 Z" fill="#F7C304" />
     </svg>
   );
 }
@@ -141,8 +141,8 @@ export function FlightLines({
   style,
   title,
   count = 5,
-  color = "#8B98A6",
-  dot = "#8B98A6",
+  color = "#8E909C",
+  dot = "#8E909C",
   spread = 1,
 }: Common & { count?: number; color?: string; dot?: string; spread?: number }) {
   const lines = Array.from({ length: count }, (_, i) => {
@@ -193,13 +193,13 @@ export function Roseton({
 }: Common & { segments?: number; tone?: "color" | "mono" | "line"; spin?: boolean }) {
   const palette =
     tone === "color"
-      ? ["#8DC63F", "#5EC7A5", "#36B5D2", "#0B5EAF"]
+      ? ["#9DCE3C", "#6FC2A9", "#4DB7CD", "#015CA2"]
       : tone === "mono"
         ? ["#ffffff22", "#ffffff14", "#ffffff22", "#ffffff0c"]
         : ["none", "none", "none", "none"];
   const stroke = tone === "line" ? "currentColor" : "#fff";
   const step = (Math.PI * 2) / segments;
-  const center = tone === "color" ? "#1B3A8C" : tone === "mono" ? "#ffffff10" : "none";
+  const center = tone === "color" ? "#2E3257" : tone === "mono" ? "#ffffff10" : "none";
   return (
     <svg viewBox="-100 -100 200 200" className={className} style={style} {...a11y(title)}>
       <g style={spin ? { transformOrigin: "0 0", animation: "spin 120s linear infinite" } : undefined}>
@@ -231,7 +231,7 @@ export function Roseton({
 export function Feston({
   className,
   style,
-  color = "#1B3A8C",
+  color = "#2E3257",
   flip = false,
   size = 48,
 }: Common & { color?: string; flip?: boolean; size?: number }) {

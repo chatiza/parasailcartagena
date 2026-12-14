@@ -47,7 +47,7 @@ export function CartagenaCielo() {
           </span>
         </Reveal>
 
-        <ul className="no-scrollbar -mx-[clamp(1.25rem,4vw,3.5rem)] mt-14 flex snap-x snap-mandatory gap-5 overflow-x-auto px-[clamp(1.25rem,4vw,3.5rem)] pb-4 md:mx-0 md:grid md:grid-cols-6 md:overflow-visible md:px-0">
+        <ul className="no-scrollbar -mx-[clamp(1.25rem,4vw,3.5rem)] mt-14 flex snap-x snap-mandatory scroll-px-[clamp(1.25rem,4vw,3.5rem)] gap-5 overflow-x-auto px-[clamp(1.25rem,4vw,3.5rem)] pb-4 md:mx-0 md:grid md:grid-cols-6 md:overflow-visible md:px-0">
           {lugares.map((l, i) => (
             <Reveal
               as="li"
@@ -59,7 +59,7 @@ export function CartagenaCielo() {
             >
               <div className={`relative ${i === 0 ? "aspect-[4/5] md:h-full md:aspect-auto md:min-h-[560px]" : "aspect-[4/5] md:aspect-[16/11]"}`}>
                 <MediaFrame id={l.media} className="absolute! inset-0 h-full w-full transition-transform duration-[1.6s] ease-[var(--ease-vuelo)] group-hover:scale-[1.04]" sizes="(min-width: 768px) 50vw, 80vw" />
-                <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(6,17,43,.88)_0%,rgba(6,17,43,.15)_55%,rgba(6,17,43,0)_100%)]" />
+                <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,31,53,.88)_0%,rgba(0,31,53,.15)_55%,rgba(0,31,53,0)_100%)]" />
                 <div className="absolute left-5 top-5">
                   <ViewBadge visible={l.visibleFromFlight} />
                 </div>

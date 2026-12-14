@@ -10,7 +10,7 @@ import type { MediaId } from "./media";
 import { site } from "./site";
 
 export const hero = {
-  eyebrow: "Parasail · Cartagena de Indias",
+  eyebrow: "Cartagena de Indias · Caribe colombiano",
   title: ["Cartagena", "se ve diferente", "desde el cielo."],
   subtitle:
     "Descubre el Caribe colombiano desde una perspectiva extraordinaria. Vive una experiencia que recordarás para siempre.",

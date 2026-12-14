@@ -1,11 +1,11 @@
 import Image from "next/image";
-import { getLogoFile, type LogoVariant } from "@/lib/assets";
+import { getLogoAsset, getLogoFile, type LogoVariant } from "@/lib/assets";
 
 /**
  * Logo oficial de Parasail Cartagena.
- * Usa SIEMPRE los archivos oficiales de /public/brand/logo/.
- * Si el archivo aún no está en el repositorio, muestra el nombre de la marca
- * en texto (no es un logo alternativo: es un marcador temporal).
+ * Usa SIEMPRE los archivos oficiales de /public/brand/logo/ (hoja oficial de versiones).
+ * Si un archivo faltara, muestra el nombre de la marca en texto
+ * (no es un logo alternativo: es un marcador temporal).
  */
 export function Logo({
   variant = "positivo",
@@ -18,24 +18,23 @@ export function Logo({
   height?: number;
   priority?: boolean;
 }) {
-  const file = getLogoFile(variant);
-  if (file) {
-    // Proporción horizontal aproximada del logotipo (se respeta el archivo real con object-contain)
-    const ratio = variant === "simbolo" ? 1.2 : 2.6;
+  const asset = getLogoAsset(variant);
+  if (asset) {
+    const width = Math.round((height * asset.width) / asset.height);
     return (
       <Image
-        src={file}
+        src={asset.src}
         alt="Parasail Cartagena"
-        width={Math.round(height * ratio)}
+        width={width}
         height={height}
         priority={priority}
-        className={`h-auto w-auto object-contain ${className}`}
-        style={{ height, width: "auto" }}
-        unoptimized={file.endsWith(".svg")}
+        className={`object-contain ${className}`}
+        style={{ height, width }}
+        unoptimized={asset.src.endsWith(".svg")}
       />
     );
   }
-  const dark = variant === "negativo" || variant === "mono-blanco";
+  const dark = variant === "negativo" || variant === "mono-blanco" || variant === "simbolo-negativo";
   return (
     <span
       className={`inline-flex flex-col leading-none ${dark ? "text-espuma" : "text-marino"} ${className}`}
@@ -56,4 +55,30 @@ export function Logo({
 
 export function hasOfficialLogo(variant: LogoVariant = "positivo") {
   return getLogoFile(variant) !== null;
+}
+
+/**
+ * Logo escalable: ocupa el 100% del ancho de su contenedor.
+ * Pensado para mockups y plantillas que se escalan con el contenedor.
+ * Con archivo oficial → <img>. Sin archivo → marcador de texto en SVG (no es un logo alternativo).
+ */
+export function LogoFluid({ variant = "positivo", className = "" }: { variant?: LogoVariant; className?: string }) {
+  const asset = getLogoAsset(variant);
+  if (asset) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={asset.src} width={asset.width} height={asset.height} alt="Parasail Cartagena" className={`block h-auto w-full object-contain ${className}`} />;
+  }
+  const dark = variant === "negativo" || variant === "mono-blanco" || variant === "simbolo-negativo";
+  const fill = dark ? "#FFFFFF" : "#2E3257";
+  return (
+    <svg viewBox="0 0 260 62" className={`block h-auto w-full ${className}`} role="img" aria-label="Parasail Cartagena" data-logo-placeholder>
+      <title>Logo oficial pendiente: agregar archivos en /public/brand/logo/</title>
+      <text x="0" y="34" textLength="258" lengthAdjust="spacingAndGlyphs" fill={fill} style={{ font: "900 40px var(--font-archivo)", fontStretch: "125%" }}>
+        PARASAIL
+      </text>
+      <text x="2" y="58" textLength="150" lengthAdjust="spacing" fill={fill} style={{ font: "500 12px var(--font-plex-mono)" }}>
+        CARTAGENA
+      </text>
+    </svg>
+  );
 }

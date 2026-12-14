@@ -9,7 +9,7 @@ export function Cierre() {
   return (
     <section aria-labelledby="cierre-title" className="relative isolate overflow-hidden bg-abismo pb-36 pt-32 text-espuma sm:pb-44 sm:pt-40">
       <MediaFrame id="galeria3" className="absolute! inset-0 -z-20 h-full w-full opacity-70" sizes="100vw" />
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgba(6,17,43,.35)_0%,rgba(6,17,43,.9)_75%)]" />
+      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgba(0,31,53,.35)_0%,rgba(0,31,53,.9)_75%)]" />
       <VelaBands className="pointer-events-none absolute left-1/2 top-16 -z-10 w-[min(1100px,140vw)] -translate-x-1/2 opacity-45" weight={0.7} />
 
       <div className="container-pc relative text-center">

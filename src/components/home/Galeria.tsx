@@ -49,7 +49,7 @@ export function Galeria() {
               className={`group relative overflow-hidden rounded-[22px] ${i === 0 ? "col-span-2" : i === 1 ? "col-span-2 row-span-2 md:col-span-5" : ""} ${t.cls}`}
             >
               <MediaFrame id={t.id} className="absolute! inset-0 h-full w-full transition-transform duration-[1.6s] ease-[var(--ease-vuelo)] group-hover:scale-[1.05]" sizes="(min-width: 768px) 40vw, 50vw" />
-              <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(6,17,43,.7)_0%,rgba(6,17,43,0)_45%)] opacity-80 transition-opacity group-hover:opacity-100" />
+              <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,31,53,.7)_0%,rgba(0,31,53,0)_45%)] opacity-80 transition-opacity group-hover:opacity-100" />
               <p className="label absolute bottom-4 left-4 text-espuma/90">
                 {String(i + 1).padStart(2, "0")} · {t.caption}
               </p>

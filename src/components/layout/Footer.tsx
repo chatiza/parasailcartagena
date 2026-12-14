@@ -10,11 +10,11 @@ export function Footer() {
   const ig = site.social.instagram;
   return (
     <footer className="relative bg-abismo text-espuma">
-      <Feston color="#06112B" flip={false} className="-mt-[23px]" />
+      <Feston color="#001F35" flip={false} className="-mt-[23px]" />
       <div className="container-pc pb-10 pt-20">
         <div className="grid gap-14 lg:grid-cols-[1.4fr_1fr_1fr]">
           <div>
-            <Logo variant="negativo" height={56} />
+            <Logo variant="negativo" height={84} />
             <p className="display mt-8 max-w-md text-[clamp(1.6rem,3vw,2.4rem)] text-espuma">
               Cartagena se vive <span className="text-gradient-caribe">desde el cielo.</span>
             </p>
