@@ -106,6 +106,8 @@ let cachedDef: { at: number; def: AttributeDefinition } | null = null
 /** La definición del «Origen del Lead» (con sus opciones). Se guarda 5 minutos por instancia: no cambia seguido. */
 async function originDefinition(fresh = false): Promise<AttributeDefinition> {
   if (!fresh && cachedDef && Date.now() - cachedDef.at < 5 * 60_000) return cachedDef.def
+  // Sin SUPERCHAT_ATTR_LEAD_ORIGIN no hay a qué atributo escribir: se dice claro en vez de preguntarle a Superchat por un id vacío.
+  if (!attrOrigin()) throw new ApiError(503, 'lead_origin_not_configured')
   const def = await fetchAttributeDefinition(attrOrigin())
   if (!def) throw new ApiError(502, 'lead_origin_missing')
   if ('error' in def) throw scError(def)

@@ -1,7 +1,7 @@
 -- ============================================================================================================
 -- Notificaciones por producto: columna «Otros productos».
 --
--- La matriz persona × producto de los avisos de venta (whatsapp_recipient_products) solo tenía parasail, parasail y parasail. Las ventas
+-- La matriz persona × producto de los avisos de venta (whatsapp_recipient_products) solo tenía parasail. Las ventas
 -- de cualquier otro plan (p. ej. parasail, vendido como «Otro producto o plan…», experience_id = 'otro') les llegaban a TODAS las
 -- personas, también a quien solo debe ver un producto (el contacto del proveedor, solo parasail). Ahora la matriz admite 'otro': apagarlo deja a esa
 -- persona sin los avisos de esas ventas.
@@ -21,7 +21,7 @@ begin
 end $$;
 alter table public.whatsapp_recipient_products add constraint whatsapp_recipient_products_experience_id_check
   check (experience_id in ('parasail', 'otro'));
-comment on column public.whatsapp_recipient_products.experience_id is 'parasail, parasail, parasail u otro (cualquier venta de otro plan, p. ej. parasail)';
+comment on column public.whatsapp_recipient_products.experience_id is 'parasail u otro (cualquier venta de otro plan, p. ej. parasail)';
 
 create or replace function public.admin_set_recipient_product(p_recipient uuid, p_experience text, p_enabled boolean) returns void
 language plpgsql security definer set search_path = public as

@@ -272,6 +272,7 @@ export const ERRORS: Record<string, string> = {
   superchat_failed: 'Superchat no respondió bien. Intenta de nuevo en un momento.',
   superchat_busy: 'Superchat pidió esperar un momento. Intenta de nuevo en unos segundos.',
   // Origen del Lead (Anuncios → Ventas)
+  lead_origin_not_configured: 'Falta configurar el atributo «Origen del Lead»: agrega SUPERCHAT_ATTR_LEAD_ORIGIN (ca_…) en Vercel.',
   lead_origin_missing: 'Superchat ya no tiene el atributo «Origen del Lead». Revisa los campos de contacto en Superchat.',
   invalid_option: 'Esa opción ya no existe en el «Origen del Lead» de Superchat. Recarga e intenta de nuevo.',
   no_contact: 'Este cliente no está en Superchat (o su celular no coincide).',

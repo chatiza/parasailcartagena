@@ -57,8 +57,7 @@ function ConvertModal({ data, onClose, onDone }: { data: QuoteDetailData; onClos
   const regular = regularName(fopts.data, target?.experience_id)
   // Con operador alternativo, «el proveedor» de una cotización de un solo producto es a quien se le paga en esta venta (no Marine Parasail).
   const altPayee = !altItem ? null : altF.operator === '__new' ? altF.newName.trim() : fopts.data?.providers.find((p) => p.id === (altF.payTo || altF.operator))?.name ?? null
-  // Solo parasail (todos los productos): Parasail Cartagena · Marine Parasail · el dueño. El pago se reparte entre las reservas y el dueño solo recibe del parasail;
-  // si el parasail va con operador alternativo, el dueño no lo opera: no pudo recibir el abono.
+  // Quién recibió el abono: Nosotros o el proveedor (en Parasail no hay un dueño aparte: `hasOwner` siempre es falso).
   const receivers = receiverOptions(data.items.length > 0 && data.items.every((i) => hasOwner(i.experience_id)) ? 'parasail' : null,
     altItem && data.items.length === 1 ? altPayee || 'El operador alterno' : null)
     .filter(([v]) => !(altItem && hasOwner(altItem.experience_id) && v === 'owner'))

@@ -46,7 +46,7 @@ end $$;
 insert into auth.users (id, email) values (:'adm', 'aa-admin@x.co'), (:'asesor', 'aa-asesor@x.co'), (:'recep', 'aa-recepcion@x.co'), (:'prov', 'aa-proveedor@x.co');
 insert into providers (id, name) values (:'provid', 'Proveedor AA');
 insert into staff (user_id, role, full_name, provider_id) values
-  (:'adm', 'admin', 'Admin AA', null), (:'asesor', 'advisor', 'Asesora AA', null), (:'recep', 'reception', 'Recepción AA', null), (:'prov', 'provider', 'Proveedor AA', :'provid');
+  (:'adm', 'admin', 'Admin AA', null), (:'asesor', 'advisor', 'Asesora AA', null), (:'recep', 'availability', 'Disponibilidad AA', null), (:'prov', 'provider', 'Proveedor AA', :'provid');
 
 -- Línea base (otras pruebas pueden haber dejado ventas de hoy en la misma base).
 select pg_temp.q(:'adm', $$select ad_attribution()::text$$) as base \gset
@@ -179,7 +179,7 @@ end $$;
 
 -- ---------- Permisos ----------
 select pg_temp.ok(pg_temp.err(:'asesor', $$select ad_attribution()$$) like '%forbidden%', 'P1. un asesor no ve la atribución');
-select pg_temp.ok(pg_temp.err(:'recep', $$select ad_attribution()$$) like '%forbidden%', 'P1b. recepción tampoco');
+select pg_temp.ok(pg_temp.err(:'recep', $$select ad_attribution()$$) like '%forbidden%', 'P1b. control de disponibilidad tampoco');
 select pg_temp.ok(pg_temp.err(:'prov', $$select ad_attribution()$$) like '%forbidden%', 'P1c. ni el proveedor');
 select pg_temp.ok(pg_temp.err(null, $$select ad_attribution()$$) like '%forbidden%', 'P1d. ni sin sesión');
 select pg_temp.ok(pg_temp.q(:'asesor', $$select count(*)::text from superchat_leads$$)::int = 0, 'P2. la tabla de clientes es invisible para el asesor (RLS)');

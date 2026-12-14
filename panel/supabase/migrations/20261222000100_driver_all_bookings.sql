@@ -2,7 +2,7 @@
 -- Conductor · ve TODAS las reservas de la empresa.
 --
 -- Antes el conductor veía solo las reservas de los productos que el administrador le marcaba (y sin productos no veía nada). Ahora:
---   · SIN productos marcados (lo normal) → ve TODAS las reservas activas (parasail, parasail, parasail y otros planes).
+--   · SIN productos marcados (lo normal) → ve TODAS las reservas activas (parasail y otros planes).
 --   · CON productos marcados → solo esos (por si un conductor se dedica a un solo producto).
 -- Sigue sin ver dinero, y lo demás no cambia (estados, avisos, hora de recogida). `driver_products()` = productos efectivos.
 -- Requiere 20261219000000_driver_role.sql. Idempotente y en una transacción.

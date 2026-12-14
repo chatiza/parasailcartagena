@@ -29,7 +29,7 @@ let asked: URLSearchParams[]
 let bookingsAsked: URLSearchParams[]
 let dash: typeof DASH
 // Los horarios de la web de Parasail están PENDIENTES (SLOT_TIME.parasail vacío): la prueba pone el de «Próximas 48 horas».
-const REAL_SLOTS = SLOT_TIME.parasail
+const REAL_SLOTS = SLOT_TIME.parasail!
 beforeEach(() => {
   SLOT_TIME.parasail = { morning_0530: '5:30 a. m.' }
   asked = []

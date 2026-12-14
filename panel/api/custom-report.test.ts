@@ -204,7 +204,7 @@ describe('tarea programada · reportes a la medida', () => {
     await cron(cronReq())
     expect(uploads()).toHaveLength(2)
     expect(sends().map((s) => (s.body as { content: { file: { id: string } } }).content.file.id)).toEqual(['fi_1', 'fi_2'])
-  })
+  }, 15_000) // dibuja tres PDF: con la máquina cargada pasa de los 5 s por defecto
 
   it('si la base aún no tiene las tablas (falta aplicar la migración), el reporte de Anuncios sale igual', async () => {
     tablesMissing = true

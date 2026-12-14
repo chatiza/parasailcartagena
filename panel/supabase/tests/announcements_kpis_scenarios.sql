@@ -46,7 +46,7 @@ end $$;
 insert into auth.users (id, email) values (:'adm', 'ak-admin@x.co'), (:'asesor', 'ak-asesor@x.co'), (:'recep', 'ak-recepcion@x.co'), (:'prov', 'ak-proveedor@x.co');
 insert into providers (id, name) values (:'provid', 'Proveedor AK');
 insert into staff (user_id, role, full_name, provider_id) values
-  (:'adm', 'admin', 'Admin AK', null), (:'asesor', 'advisor', 'Asesora AK', null), (:'recep', 'reception', 'Recepción AK', null), (:'prov', 'provider', 'Proveedor AK', :'provid');
+  (:'adm', 'admin', 'Admin AK', null), (:'asesor', 'advisor', 'Asesora AK', null), (:'recep', 'availability', 'Disponibilidad AK', null), (:'prov', 'provider', 'Proveedor AK', :'provid');
 
 -- =====================================================================================================
 -- Anuncios
@@ -69,7 +69,7 @@ select pg_temp.ok(pg_temp.err(:'asesor', $$select list_announcements()$$) like '
 select pg_temp.ok(pg_temp.err(:'asesor', $$select list_announcements(true)$$) like '%forbidden%', 'A7b. ni la lista completa');
 
 -- Quién no puede ni leer ni escribir.
-select pg_temp.ok(pg_temp.err(:'recep', $$select list_announcements()$$) like '%forbidden%', 'A8. recepción no ve los anuncios');
+select pg_temp.ok(pg_temp.err(:'recep', $$select list_announcements()$$) like '%forbidden%', 'A8. control de disponibilidad no ve los anuncios');
 select pg_temp.ok(pg_temp.err(:'prov', $$select list_announcements()$$) like '%forbidden%', 'A8b. el proveedor no ve los anuncios');
 select pg_temp.ok(pg_temp.err(null, $$select list_announcements()$$) like '%forbidden%', 'A8c. sin sesión tampoco');
 select pg_temp.ok(pg_temp.err(:'asesor', $$select admin_save_announcement(null, 'Hola', '', false, null)$$) like '%forbidden%', 'A9. un asesor no publica');
@@ -77,7 +77,7 @@ select pg_temp.ok(pg_temp.err(:'asesor', format($$select admin_archive_announcem
 select pg_temp.ok(pg_temp.err(:'asesor', $$insert into announcements (title) values ('directo')$$) like '%permission denied%', 'A10. nadie escribe en la tabla directamente');
 select pg_temp.ok(pg_temp.q(:'asesor', $$select count(*)::text from announcements$$)::int = 0, 'A11. el asesor no ve ninguna fila de la tabla (RLS solo del administrador)');
 select pg_temp.ok(pg_temp.q(:'adm', $$select count(*)::text from announcements$$)::int = 3, 'A11a. el administrador sí ve las 3');
-select pg_temp.ok(pg_temp.q(:'recep', $$select count(*)::text from announcements$$)::int = 0, 'A11b. recepción no ve ninguna fila');
+select pg_temp.ok(pg_temp.q(:'recep', $$select count(*)::text from announcements$$)::int = 0, 'A11b. control de disponibilidad no ve ninguna fila');
 
 -- Validaciones.
 select pg_temp.ok(pg_temp.err(:'adm', $$select admin_save_announcement(null, '   ', 'x', false, null)$$) like '%announcement_title_required%', 'A12. el título es obligatorio');
@@ -117,7 +117,7 @@ select pg_temp.ok((select count(*) from sales_goals where month = :'m0') = 1 and
 select pg_temp.ok(pg_temp.q(:'adm', $$select (team_kpis()->'goal'->>'sales_cop')$$) = '90000000', 'G3. el administrador ve la meta del mes');
 select pg_temp.ok(pg_temp.q(:'asesor', $$select count(*)::text from sales_goals$$)::int = 0, 'G3b. el asesor no ve la meta (RLS solo del administrador)');
 select pg_temp.ok(pg_temp.err(:'asesor', format($$select admin_save_goal(%L, 1000, 1)$$, :'m0')) like '%forbidden%', 'G4. un asesor no cambia la meta');
-select pg_temp.ok(pg_temp.err(:'recep', format($$select admin_save_goal(%L, 1000, 1)$$, :'m0')) like '%forbidden%', 'G4b. ni recepción');
+select pg_temp.ok(pg_temp.err(:'recep', format($$select admin_save_goal(%L, 1000, 1)$$, :'m0')) like '%forbidden%', 'G4b. ni control de disponibilidad');
 select pg_temp.ok(pg_temp.err(:'asesor', format($$update sales_goals set sales_cop = 1 where month = %L$$, :'m0')) like '%permission denied%', 'G5. nadie la edita directamente');
 select pg_temp.ok(pg_temp.err(:'adm', format($$select admin_save_goal(%L, -5, 10)$$, :'m0')) like '%invalid_amount%', 'G6. la meta en pesos no puede ser negativa');
 select pg_temp.ok(pg_temp.err(:'adm', format($$select admin_save_goal(%L, 2000000001, 10)$$, :'m0')) like '%invalid_amount%', 'G6b. ni pasar de 2.000 millones');
@@ -199,7 +199,7 @@ select pg_temp.ok((:'kfut'::jsonb->'previous'->>'sales_cop')::int = 0, 'F3. no s
 -- Fechas inválidas y quién no entra.
 select pg_temp.ok(pg_temp.err(:'adm', format($$select team_kpis(%L)$$, (:'m0'::date + interval '14 months')::date)) like '%invalid_date%', 'V1. más de 12 meses adelante no se consulta');
 select pg_temp.ok(pg_temp.err(:'adm', format($$select team_kpis(%L)$$, (:'m0'::date - interval '25 months')::date)) like '%invalid_date%', 'V1b. ni más de 24 meses atrás');
-select pg_temp.ok(pg_temp.err(:'recep', $$select team_kpis()$$) like '%forbidden%', 'V2. recepción no ve los indicadores');
+select pg_temp.ok(pg_temp.err(:'recep', $$select team_kpis()$$) like '%forbidden%', 'V2. control de disponibilidad no ve los indicadores');
 select pg_temp.ok(pg_temp.err(:'prov', $$select team_kpis()$$) like '%forbidden%', 'V2b. el proveedor tampoco');
 select pg_temp.ok(pg_temp.err(null, $$select team_kpis()$$) like '%forbidden%', 'V2c. ni sin sesión');
 select pg_temp.ok(pg_temp.q(:'adm', format($$select (team_kpis(%L)->>'month')$$, (:'m0'::date + 17))) = :'m0', 'V3. un día cualquiera del mes se normaliza al día 1');

@@ -37,7 +37,7 @@ do $$ begin
     alter table public.provider_settlements add constraint provider_settlements_experience_check check (experience_id is null or experience_id in ('parasail'));
   end if;
 end $$;
-comment on column public.provider_settlements.experience_id is 'Si se liquidó una sola actividad (parasail, parasail, parasail). Vacío = todas.';
+comment on column public.provider_settlements.experience_id is 'Si se liquidó una sola actividad (parasail). Vacío = todas.';
 comment on column public.provider_settlements.only_attended is 'Si solo entraron las reservas marcadas «Asistió».';
 
 -- ---------- 2. La marca «Revisada» de cada reserva ----------

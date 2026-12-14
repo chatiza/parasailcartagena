@@ -9,7 +9,7 @@ import { greetingFor, bogotaMinutes } from '../home/model'
 import { cap, productLabel, shortName, sortProducts, turnClosed, turnLabel } from '../availability/model'
 import { ProductTabs, SeatsGrid, SeatsLegend, SlotSheet, WeekPager, capacityText, useSeatsWeek } from '../availability/SeatsBoard'
 import type { AdminSlot } from '../availability/model'
-import { MESSAGE_LABEL, departureOf, destinationFor, directionsTo, dueKind, messageFor, pickupOf, routeLinks, routeStops, sentAt, suggestedPickup, type DriverBooking, type DriverProfile, type PlaceCoords, type MessageDriver, type MessageKind, type MessageTemplates, type PickupStatus } from './model'
+import { MESSAGE_LABEL, departureOf, destinationFor, directionsTo, dueKind, messageFor, pickupOf, routeLinks, routeStops, sentAt, toPlace, suggestedPickup, type DriverBooking, type DriverProfile, type PlaceCoords, type MessageDriver, type MessageKind, type MessageTemplates, type PickupStatus } from './model'
 
 /* Secciones del panel del CONDUCTOR. Todo se lee con su sesión: la base solo entrega las reservas de sus productos, sin dinero. */
 
@@ -299,9 +299,9 @@ export function RoutePage({ name }: { name: string }) {
               <div className="space-y-3 p-5 text-center">
                 <BigIcon icon={Van} tone="success" />
                 <p className="font-brand text-2xl text-emerald-700">¡Todos a bordo!</p>
-                <p className="text-base text-slate-600">{paxPicked} {paxPicked === 1 ? 'pasajero' : 'pasajeros'} contigo. Rumbo a {dest.name}.</p>
+                <p className="text-base text-slate-600">{paxPicked} {paxPicked === 1 ? 'pasajero' : 'pasajeros'} contigo. Rumbo {toPlace(dest.name)}.</p>
                 <a href={`https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${encodeURIComponent(dest.query)}`} target="_blank" rel="noopener noreferrer" className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-deep px-4 text-lg font-extrabold text-white shadow-md active:scale-[0.98]">
-                  <Navigation className="size-6" aria-hidden /> Ir a {dest.name}
+                  <Navigation className="size-6" aria-hidden /> Ir {toPlace(dest.name)}
                 </a>
               </div>
             ) : isFuture ? (

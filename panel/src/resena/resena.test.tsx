@@ -44,7 +44,7 @@ describe('página pública /reseña', () => {
     expect(screen.getAllByRole('link')).toHaveLength(1)
   })
 
-  it('sin la URL de Google (VITE_GOOGLE_REVIEW_URL pendiente) no inventa un enlace: el botón no lleva a ninguna dirección', async () => {
+  it('sin la URL de Google (VITE_GOOGLE_REVIEW_URL pendiente) no inventa un enlace ni deja un botón muerto: lo dice y ofrece WhatsApp', async () => {
     vi.stubEnv('VITE_GOOGLE_REVIEW_URL', '')
     vi.resetModules()
     const { business: sinUrl } = await import('../config/business')
@@ -52,7 +52,8 @@ describe('página pública /reseña', () => {
     expect(sinUrl.googleReviewUrl).toBeNull()
     render(<Page />)
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
-    expect(screen.getByText(/Dejar mi reseña/).closest('a')).not.toHaveAttribute('href')
+    expect(screen.queryByText(/Dejar mi reseña/)).not.toBeInTheDocument()
+    expect(screen.getByText(/Muy pronto podrás dejar tu reseña/)).toBeInTheDocument()
     expect(document.body.innerHTML).not.toMatch(/href="(null|undefined)?"/)
   })
 })

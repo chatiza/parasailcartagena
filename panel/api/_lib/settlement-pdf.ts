@@ -258,7 +258,8 @@ export function settlementView(d: { settlement: SettlementRecord; bookings: Sett
     rows,
     adjustments: d.adjustments.map((a) => ({ amount: a.amount_cop, reason: a.reason, when: shortStamp(a.created_at) })),
     totals: { n: rows.length, pax: sum((r) => r.pax), commission, collected, unpaid, adjustments, live, net: s.status === 'paid' ? stored : live, stored, byProvider, byOwner, byTransfer: collected - byProvider - byOwner },
-    received,
+    // «Dueño de la embarcación» solo si de verdad recibió algo (en Parasail no hay dueño aparte: nunca sale una fila en $0).
+    received: received.filter((r) => r.who !== 'owner' || r.n > 0),
     unverified: d.payments.filter((p) => mine.has(p.booking_id) && p.status === 'pending_verification' && p.kind !== 'refund').reduce((n, p) => n + p.amount_cop, 0),
     refunds: approved.filter((p) => p.kind === 'refund').reduce((n, p) => n + p.amount_cop, 0),
     transfersNet: sum((r) => r.transferIn - r.transferOut),
@@ -307,8 +308,8 @@ function summary(v: SettlementView): Item {
     ['Reservas', `${t.n} · ${t.pax} ${t.pax === 1 ? 'pasajero' : 'pasajeros'}`],
     [`Valor neto de ${v.provider}`, money(t.commission)],
     [`Ya cobró ${v.provider}`, minus(t.byProvider)],
-    ['Ya cobró el dueño', minus(t.byOwner)],
   ]
+  if (t.byOwner) lines.push(['Ya cobró el dueño', minus(t.byOwner)])
   if (t.byTransfer) lines.push([`${v.provider} ya lo tiene de otras actividades`, signed(-t.byTransfer)])
   lines.push([`Saldos de clientes que cobra ${v.provider}`, minus(t.unpaid)])
   if (t.adjustments) lines.push(['Ajustes autorizados', signed(t.adjustments)])

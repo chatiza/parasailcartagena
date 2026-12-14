@@ -42,12 +42,19 @@ export default function ResenaPage() {
             ))}
           </ol>
 
-          <div>
-            <a href={business.googleReviewUrl ?? undefined} target="_blank" rel="noopener noreferrer" className="btn-cta w-full">
-              Dejar mi reseña <ExternalLink aria-hidden="true" className="size-5" />
-            </a>
-            <p className="mt-3 text-[0.95rem] font-semibold text-navy/80">Se abre Google y allí lo haces todo en un solo paso.</p>
-          </div>
+          {/* Sin el enlace de Google (VITE_GOOGLE_REVIEW_URL, pendiente) no se muestra un botón que no lleva a ninguna parte. */}
+          {business.googleReviewUrl ? (
+            <div>
+              <a href={business.googleReviewUrl} target="_blank" rel="noopener noreferrer" className="btn-cta w-full">
+                Dejar mi reseña <ExternalLink aria-hidden="true" className="size-5" />
+              </a>
+              <p className="mt-3 text-[0.95rem] font-semibold text-navy/80">Se abre Google y allí lo haces todo en un solo paso.</p>
+            </div>
+          ) : (
+            <p className="rounded-2xl bg-white/70 p-4 text-[0.95rem] font-semibold text-navy/80">
+              Muy pronto podrás dejar tu reseña aquí. Mientras tanto, cuéntanos cómo te fue por WhatsApp: nos ayuda muchísimo.
+            </p>
+          )}
         </div>
       </main>
     </div>

@@ -70,7 +70,7 @@ end $$;
 \set recep '00000000-0000-0000-0000-0000000000a3'
 
 insert into auth.users (id, email) values (:'adm', 'sr-admin@x.co'), (:'asesor', 'sr-asesor@x.co'), (:'recep', 'sr-recepcion@x.co');
-insert into staff (user_id, role, full_name) values (:'adm', 'admin', 'Admin Avisos'), (:'asesor', 'advisor', 'Asesor Avisos'), (:'recep', 'reception', 'Recepción Avisos');
+insert into staff (user_id, role, full_name) values (:'adm', 'admin', 'Admin Avisos'), (:'asesor', 'advisor', 'Asesor Avisos'), (:'recep', 'availability', 'Disponibilidad Avisos');
 
 -- ---------- Estado inicial: una sola fila de ajustes, sin administrar, y nadie en la lista ----------
 select pg_temp.ok((select count(*) from whatsapp_report_settings) = 1 and (select managed from whatsapp_report_settings) = false, 'A1. al desplegar, los avisos siguen yendo a ADVISOR_WHATSAPP (managed = false)');
@@ -96,7 +96,7 @@ select pg_temp.ok((select count(*) from audit_log where table_name = 'whatsapp_r
 
 -- ---------- Nadie más puede leer ni escribir ----------
 select pg_temp.ok(pg_temp.q(:'asesor', $$select count(*)::text from whatsapp_recipients$$) = '0', 'E1. el asesor no ve la lista (RLS)');
-select pg_temp.ok(pg_temp.q(:'recep', $$select count(*)::text from whatsapp_recipients$$) = '0', 'E2. recepción no ve la lista (RLS)');
+select pg_temp.ok(pg_temp.q(:'recep', $$select count(*)::text from whatsapp_recipients$$) = '0', 'E2. control de disponibilidad no ve la lista (RLS)');
 select pg_temp.ok(pg_temp.err(:'asesor', $$insert into whatsapp_recipients (name, phone) values ('Intruso', '+573005556677')$$) like '%row-level security%', 'E3. el asesor no agrega números');
 select pg_temp.err(:'asesor', format($$update whatsapp_recipients set active = true where id = %L$$, :'rid'));
 select pg_temp.ok((select not active from whatsapp_recipients where id = :'rid'), 'E4. el asesor no cambia nada (RLS: 0 filas)');

@@ -49,7 +49,7 @@ describe('Operación: ventas manuales', () => {
 
   it('una reserva de la web: experiencia · horario, y su hora en la ficha', async () => {
     // Los horarios de la web de Parasail están PENDIENTES (SLOT_TIME.parasail vacío): la prueba pone uno y deja el real al final.
-    const real = SLOT_TIME.parasail
+    const real = SLOT_TIME.parasail!
     SLOT_TIME.parasail = { afternoon: '5:00 p. m.' }
     try {
       openOperation([row({ slot_id: 'afternoon', experience_id: 'parasail', plan_name: null, start_time: null, sale_channel: 'web' })])

@@ -470,7 +470,7 @@ export function Seats() {
   const [picked, setPicked] = useState<OwnSlot | null>(null)
   const board = useSeatsWeek(product, start)
   const slots = (board.data?.slots ?? []) as OwnSlot[]
-  // Admin del operador (p. ej. Marine Parasail, Marine Parasail): cambia la capacidad y bloquea días de SUS productos, como el administrador.
+  // Admin del operador (p. ej. Marine Parasail): cambia la capacidad y bloquea días de SUS productos, como el administrador.
   const operator = profile.data?.level === 'operator'
   const [config, setConfig] = useState(false)
   return (

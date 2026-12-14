@@ -15,10 +15,10 @@ const B3 = 'b3000000-0000-4000-8000-000000000003'
 const settlement = (over: Partial<SettlementRecord> = {}): SettlementRecord => ({
   id: SID, status: 'draft', period_from: '2026-11-01', period_to: '2026-11-30', commission_total_cop: 1000000, adjustments_cop: 0,
   collected_cop: 510000, net_cop: 490000, total_cop: 1000000, paid_at: null, payment_method: null, payment_reference: null,
-  experience_id: 'velero', only_attended: true, provider: { name: 'Discovery' }, ...over,
+  experience_id: 'parasail', only_attended: true, provider: { name: 'Marine Parasail' }, ...over,
 })
 const booking = (id: string, over: Partial<SettlementBooking> = {}): SettlementBooking => ({
-  id, date: '2026-11-08', experience_id: 'velero', plan_name: null, slot_id: 'amanecer', start_time: '05:30', holder_name: 'Laura Martínez',
+  id, date: '2026-11-08', experience_id: 'parasail', plan_name: null, slot_id: 'amanecer', start_time: '05:30', holder_name: 'Laura Martínez',
   adults: 2, children: 0, infants: 0, payable_cop: 560000, net_paid_cop: 200000, commission_cop: 400000, attendance_status: 'attended',
   booking_status: 'completed', provider_collected_cop: 0, transfer_in_cop: 0, transfer_out_cop: 0, ...over,
 })
@@ -26,8 +26,8 @@ const pay = (booking_id: string, amount_cop: number, received_by: string, over: 
   booking_id, kind: 'manual', status: 'approved', amount_cop, method: 'transferencia', received_by, occurred_at: '2026-11-02T15:00:00Z', reference: null, ...over,
 })
 
-// El ejemplo de Jaider: velero de $560.000, neto de Discovery $400.000; Parasail Cartagena recibió $200.000 → Parasail Cartagena le debe $40.000.
-// Otra reserva donde Ecora cobró $300.000 de $280.000 netos: Discovery le debe $20.000 a Parasail Cartagena. Y una que se pagó toda a Parasail Cartagena.
+// El ejemplo de Jaider: parasail de $560.000, neto de Marine Parasail $400.000; Parasail Cartagena recibió $200.000 → Parasail Cartagena le debe $40.000.
+// Otra reserva donde Marine Parasail cobró $300.000 de $280.000 netos: Marine Parasail le debe $20.000 a Parasail Cartagena. Y una que se pagó toda a Parasail Cartagena.
 const data = () => ({
   settlement: settlement(),
   bookings: [
@@ -37,45 +37,48 @@ const data = () => ({
   ],
   payments: [
     pay(B1, 200000, 'us', { reference: 'TRX-881' }),
-    pay(B2, 300000, 'owner', { method: 'efectivo' }),
+    pay(B2, 300000, 'provider', { method: 'efectivo' }),
     pay(B3, 560000, 'us', { kind: 'online', method: 'bold' }),
   ],
   adjustments: [],
 })
 
 describe('la cuenta de la liquidación', () => {
-  it('por reserva: neto − lo que ya cobró el proveedor o Ecora − el saldo del cliente que cobra él', () => {
+  it('por reserva: neto − lo que ya cobró el proveedor − el saldo del cliente que cobra él', () => {
     const v = settlementView(data(), '2026-12-03')
     const [r1, r2, r3] = v.rows
     expect(r1).toMatchObject({ commission: 400000, collected: 0, unpaid: 360000, owes: 40000, perPax: ' (2 × $200.000)', attendance: 'Asistió' })
     expect(r1!.payments).toEqual(['2 nov · $200.000 · Transferencia · lo recibió Parasail Cartagena · ref. TRX-881'])
     expect(r2).toMatchObject({ collected: 300000, unpaid: 0, owes: -20000 })
-    expect(r2!.payments[0]).toContain('lo recibió Ecora')
+    expect(r2!.payments[0]).toContain('lo recibió Marine Parasail')
     expect(r3).toMatchObject({ collected: 0, unpaid: 0, owes: 320000 })
     expect(r3!.payments[0]).toContain('Bold')
     expect(v.totals).toMatchObject({ n: 3, pax: 5, commission: 1000000, collected: 300000, unpaid: 360000, live: 340000, net: 340000, stored: 490000 })
-    expect(v.scope).toBe('Velero al amanecer · solo las que asistieron')
+    expect(v.scope).toBe('Parasail · solo las que asistieron')
     expect(v.period).toBe('del 1 al 30 de noviembre de 2026')
-    expect(v.fileName).toBe('Liquidacion-Discovery-Velero-al-amanecer-2026-11-01.pdf')
+    expect(v.fileName).toBe('Liquidacion-Marine-Parasail-Parasail-2026-11-01.pdf')
   })
 
-  it('lo que recibió cada uno (Parasail Cartagena, Discovery y Ecora) por transferencia, efectivo y otros medios; Discovery y Ecora por separado en la cuenta', () => {
+  it('lo que recibió cada uno (Parasail Cartagena y Marine Parasail) por transferencia, efectivo y otros medios; lo que el proveedor ya tenía por un traslado, en su propia línea de la cuenta', () => {
     const d = data()
-    d.payments.push(pay(B2, 50000, 'provider', { method: 'nequi' }), pay(B3, 40000, 'us', { kind: 'refund', method: 'transferencia' }), pay(B1, 70000, 'owner', { status: 'pending_verification' }))
-    d.bookings[1] = { ...d.bookings[1]!, provider_collected_cop: 350000 } // la base ya cuenta el Nequi de Discovery
+    d.payments.push(pay(B2, 50000, 'provider', { method: 'nequi' }), pay(B3, 40000, 'us', { kind: 'refund', method: 'transferencia' }), pay(B1, 70000, 'provider', { status: 'pending_verification' }))
+    d.bookings[1] = { ...d.bookings[1]!, provider_collected_cop: 350000 } // la base ya cuenta el efectivo y el Nequi de Marine Parasail
     const v = settlementView(d, '2026-12-03')
-    expect(v.received).toEqual([
+    // Solo quienes recibieron dinero (en Parasail no hay un dueño aparte que reciba pagos).
+    expect(v.received.filter((r) => r.total > 0)).toEqual([
       // Las transferencias y lo de Bold no se listan por reserva; el efectivo y lo demás a mano, sí (para saber de dónde sale cada valor).
       { who: 'us', name: 'Parasail Cartagena', transfer: 200000, cash: 0, other: 560000, otherDetail: 'Bold $560.000', total: 760000, n: 2, items: [] },
-      { who: 'provider', name: 'Discovery', transfer: 0, cash: 0, other: 50000, otherDetail: 'Nequi $50.000', total: 50000, n: 1, items: [{ method: 'Nequi', holder: 'Familia Pérez', date: '2026-11-10', amount: 50000 }] },
-      { who: 'owner', name: 'Ecora', transfer: 0, cash: 300000, other: 0, otherDetail: '', total: 300000, n: 1, items: [{ method: 'Efectivo', holder: 'Familia Pérez', date: '2026-11-10', amount: 300000 }] },
+      {
+        who: 'provider', name: 'Marine Parasail', transfer: 0, cash: 300000, other: 50000, otherDetail: 'Nequi $50.000', total: 350000, n: 2,
+        items: [{ method: 'Efectivo', holder: 'Familia Pérez', date: '2026-11-10', amount: 300000 }, { method: 'Nequi', holder: 'Familia Pérez', date: '2026-11-10', amount: 50000 }],
+      },
     ])
     expect(v.unverified).toBe(70000) // por verificar: aparte, no en el cuadro
     expect(v.refunds).toBe(40000)
-    expect(v.totals).toMatchObject({ byOwner: 300000, byProvider: 50000, byTransfer: 0, collected: 350000 })
-    // Dinero de Discovery que llegó por un traslado de otra actividad: va en su propia línea de la cuenta.
+    expect(v.totals).toMatchObject({ byProvider: 350000, byTransfer: 0, collected: 350000 })
+    // Dinero de Marine Parasail que llegó por un traslado de otra actividad: va en su propia línea de la cuenta.
     d.bookings[1] = { ...d.bookings[1]!, provider_collected_cop: 400000 }
-    expect(settlementView(d, '2026-12-03').totals).toMatchObject({ byOwner: 300000, byProvider: 50000, byTransfer: 50000 })
+    expect(settlementView(d, '2026-12-03').totals).toMatchObject({ byProvider: 350000, byTransfer: 50000 })
   })
 
   it('el saldo no se le carga al proveedor si el cliente no asistió o la actividad aún no pasa; los pagos por verificar cuentan como pagados', () => {
@@ -108,7 +111,7 @@ describe('la cuenta de la liquidación', () => {
 
   it('arma un PDF; con muchas reservas sigue en más páginas', async () => {
     const one = await PDFDocument.load(await renderSettlementPdf(settlementView(data(), '2026-12-03')))
-    expect(one.getTitle()).toContain('Liquidación Discovery')
+    expect(one.getTitle()).toContain('Liquidación Marine Parasail')
     const d = data()
     d.bookings = Array.from({ length: 30 }, (_, i) => booking(`b${String(i).padStart(7, '0')}-0000-4000-8000-000000000000`, { holder_name: `Cliente ${i + 1}` }))
     const many = await PDFDocument.load(await renderSettlementPdf(settlementView(d, '2026-12-03')))
@@ -148,7 +151,7 @@ describe('GET /api/admin/settlements/:id/pdf', () => {
     const res = await get(`settlements/${SID}/pdf`)
     expect(res.status).toBe(200)
     expect(res.headers.get('content-type')).toBe('application/pdf')
-    expect(res.headers.get('content-disposition')).toBe('inline; filename="Liquidacion-Discovery-Velero-al-amanecer-2026-11-01.pdf"')
+    expect(res.headers.get('content-disposition')).toBe('inline; filename="Liquidacion-Marine-Parasail-Parasail-2026-11-01.pdf"')
     const pdf = await PDFDocument.load(new Uint8Array(await res.arrayBuffer()))
     expect(pdf.getPageCount()).toBeGreaterThan(0)
     const pays = urls.find((u) => u.includes('/rest/v1/payments'))!

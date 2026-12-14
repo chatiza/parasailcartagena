@@ -340,7 +340,8 @@ describe('GET /api/whatsapp-check?list=1', () => {
     const { GET } = await import('./whatsapp-check.js')
     const res = await GET(new Request('https://x/api/whatsapp-check?list=1', { headers: { authorization: 'Bearer abc' } }))
     const body = await res.json()
-    expect(body.suggestedEnv).toEqual({ SUPERCHAT_TPL_PAID_CUSTOMER: 'tpl_1', SUPERCHAT_TPL_PENDING_CUSTOMER: 'tpl_2', SUPERCHAT_TPL_VISIT_ADVISOR: 'tpl_v', SUPERCHAT_TPL_VISIT_REGISTERED: 'tpl_r', SUPERCHAT_TPL_VISIT_NOSHOW: 'tpl_n', SUPERCHAT_CHANNEL_ID: 'mc_wa' })
+    // Las plantillas de visitas al club (de otra marca en la misma cuenta de Superchat) ya no se proponen: Parasail no tiene visitas.
+    expect(body.suggestedEnv).toEqual({ SUPERCHAT_TPL_PAID_CUSTOMER: 'tpl_1', SUPERCHAT_TPL_PENDING_CUSTOMER: 'tpl_2', SUPERCHAT_CHANNEL_ID: 'mc_wa' })
     expect(body.missing.sort()).toEqual(['SUPERCHAT_TPL_CANCEL_CUSTOMER', 'SUPERCHAT_TPL_CLOSED_ADVISOR', 'SUPERCHAT_TPL_CONFIRM_CUSTOMER', 'SUPERCHAT_TPL_DAY_BEFORE', 'SUPERCHAT_TPL_LEAD_CUSTOMER', 'SUPERCHAT_TPL_ONSITE_CUSTOMER', 'SUPERCHAT_TPL_OPERATOR_CHANGE', 'SUPERCHAT_TPL_PAID_ADVISOR', 'SUPERCHAT_TPL_PAYMENT_RECEIVED', 'SUPERCHAT_TPL_PENDING_ADVISOR', 'SUPERCHAT_TPL_PROSPECT_REMINDER', 'SUPERCHAT_TPL_QUOTE_PDF'])
   })
   it('sin llave de Superchat responde con un error claro y exige la clave de las tareas', async () => {

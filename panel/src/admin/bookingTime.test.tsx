@@ -38,7 +38,7 @@ let changes: Record<string, unknown>[]
  * Los horarios de la web de Parasail están PENDIENTES (SLOT_TIME.parasail vacío: cada venta lleva su hora escrita). Para probar el
  * cambio de horario de una reserva de la web, el test pone una lista de prueba y al final deja la real.
  */
-const REAL_SLOTS = SLOT_TIME.parasail
+const REAL_SLOTS = SLOT_TIME.parasail!
 const TEST_SLOTS = { morning: '5:00 a. m.', morning_0530: '5:30 a. m.', afternoon: '5:00 p. m.', afternoon_1730: '5:30 p. m.' }
 /** Parasail con un solo horario (no hay de dónde elegir). */
 const oneSlot = () => { SLOT_TIME.parasail = { morning: '5:00 a. m.' } }

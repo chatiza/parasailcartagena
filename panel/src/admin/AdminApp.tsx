@@ -46,6 +46,21 @@ const Campaigns = lazyPage(() => import('./pages/Campaigns'))
 const Quotes = lazyPage(() => import('./pages/Quotes'))
 const Status = lazyPage(() => import('./pages/Status'))
 
+function NoAccess({ name, onSignOut }: { name: string; onSignOut: () => void }) {
+  return (
+    <main className="panel-bg grid min-h-dvh place-items-center p-4">
+      <div className="w-full max-w-sm space-y-4 rounded-3xl bg-white p-6 text-center shadow-card">
+        <img src="/brand/parasail-cartagena-positivo.webp" alt="Parasail Cartagena" width={640} height={388} className="mx-auto h-14 w-auto" />
+        <h1 className="font-brand text-xl uppercase text-navy">Sin pantallas para tu usuario</h1>
+        <p className="text-sm text-slate-600">
+          {name ? `${name.split(' ')[0]}, tu` : 'Tu'} usuario no tiene un rol con acceso a este panel. Pídele al administrador que te asigne uno en Usuarios.
+        </p>
+        <Button variant="primary" className="w-full" onClick={onSignOut}>Cerrar sesión</Button>
+      </div>
+    </main>
+  )
+}
+
 function Login({ onIn }: { onIn: (me: Me) => void }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -219,11 +234,14 @@ export default function AdminApp() {
         <PageBoundary>
           <Suspense fallback={<Spinner />}>{state.me.role === 'availability' ? <AvailabilityApp /> : <DriverApp />}</Suspense>
         </PageBoundary>
-      ) : (
+      ) : NAV.some((n) => n.roles.includes(state.me.role)) ? (
         <Shell>
           <Pages />
           <CrabyLauncher />
         </Shell>
+      ) : (
+        // Un rol sin pantallas en este panel (p. ej. una cuenta antigua de Recepción): se dice claro en vez de dejar la pantalla en blanco.
+        <NoAccess name={state.me.full_name} onSignOut={signOut} />
       )}
     </AdminProvider>
   )

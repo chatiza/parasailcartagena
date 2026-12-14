@@ -46,13 +46,12 @@ export default function SalesAlerts() {
     <>
       <PageTitle title={current.title} sub={current.sub} />
       <nav aria-label="Secciones de WhatsApp" className="mb-4">
-        {/* 7 secciones sin huecos: en pantallas anchas, todas en una fila (tarjetas compactas); en las demás, la última ocupa lo que sobra de su fila. */}
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-7">
-          {SECTIONS.map((s, i) => {
+        {/* 6 secciones sin huecos: 2, 3 o 6 por fila, según el ancho. */}
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 xl:grid-cols-6">
+          {SECTIONS.map((s) => {
             const on = s.id === current.id
-            const last = i === SECTIONS.length - 1
             return (
-              <li key={s.id} className={cx(last && 'col-span-2 sm:col-span-3 lg:col-span-2 xl:col-span-1')}>
+              <li key={s.id}>
                 <a
                   href={s.href}
                   aria-current={on ? 'page' : undefined}

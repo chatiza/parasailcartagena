@@ -2,7 +2,7 @@
 -- Fotos de los productos (catálogo de Nueva venta) en las cotizaciones
 --
 --   · sale_products.photo_url: la foto del producto, SIEMPRE una ruta de nuestro dominio:
---       /photos/<archivo>  las fotos de la web (parasail, parasail y parasail arrancan con ellas)
+--       /photos/<archivo>  las fotos de la web (parasail arrancan con ellas)
 --       /fotos/<archivo>   las que sube el administrador (Supabase Storage, bucket público «product-photos»; vercel.json las sirve
 --                          desde https://<dominio>/fotos/… para que el cliente nunca vea otra dirección)
 --     La regla de la columna no deja guardar direcciones de otros sitios: el servidor que arma el PDF solo descarga fotos nuestras.
@@ -19,7 +19,7 @@ alter table public.sale_products drop constraint if exists sale_products_photo_u
 alter table public.sale_products add constraint sale_products_photo_url_check
   check (photo_url is null or photo_url ~ '^/(photos|fotos)/[A-Za-z0-9][A-Za-z0-9._-]{0,119}\.(jpg|jpeg)$');
 
--- Parasail, parasail y parasail arrancan con las fotos de la web (versión JPG: el PDF no lee WebP).
+-- Parasail arrancan con las fotos de la web (versión JPG: el PDF no lee WebP).
 update public.sale_products set photo_url = '/photos/' || experience_id || '-700.jpg'
  where photo_url is null and experience_id in ('parasail');
 

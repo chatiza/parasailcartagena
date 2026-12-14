@@ -5,7 +5,7 @@
 -- quiera, cada uno con su nombre, sus productos, lo que lleva, cuándo sale y a quién. El caso de partida: mandarle al operador del
 -- parasail SOLO lo que Parasail Cartagena le vendió de parasail, sin decir de dónde salieron las ventas.
 --
---  · custom_reports: una fila por reporte. Productos (vacío = todos; 'otro' = lo que no es parasail, parasail ni parasail), bloques,
+--  · custom_reports: una fila por reporte. Productos (vacío = todos; 'otro' = lo que no es parasail), bloques,
 --    qué valores muestra ('none' = ninguno · 'sale' = precio de venta · 'payout' = lo que le corresponde al proveedor), hora y días de
 --    envío (hora de Colombia), plantilla de Superchat, encendido, enlace en vivo y el resultado del último envío.
 --  · custom_report_recipients: los contactos de CADA reporte (un número puede estar en varios). Se pausan sin borrarlos.

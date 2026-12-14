@@ -127,7 +127,7 @@ Usa **`aviso_pago_pendiente` (3)**. Llega al WhatsApp del asesor que hizo la cot
 ### 3f. `encuesta_experiencia` (al cliente, cuando terminó sus experiencias · Postventa)
 Sale **una sola vez por viaje**, desde la hora elegida en *Resumen → Postventa* (11 a. m. por defecto), el día después de la última experiencia del cliente (si tiene otra por venir, espera). Nunca a quien pidió no recibir mensajes, a quien no llegó ni a quien le escribimos en las últimas 36 h. Elige **Utilidad**: es sobre una compra que ya hizo (si Meta la pasa a Marketing, igual funciona).
 
-Variables del cuerpo (2): 1 primer nombre · 2 sus experiencias («Parasail, Parasail»). Botón de enlace (posición 3): el código de la encuesta, en minúsculas. Se adapta: una plantilla con menos variables recibe solo las primeras.
+Variables del cuerpo (2): 1 primer nombre · 2 sus experiencias («Parasail»). Botón de enlace (posición 3): el código de la encuesta, en minúsculas. Se adapta: una plantilla con menos variables recibe solo las primeras.
 ```
 Hola {{1}} 🪂 ¡Gracias por vivir {{2}} con Parasail Cartagena!
 

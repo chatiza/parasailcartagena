@@ -2,9 +2,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GET } from './provider-sheet.js'
 import { hourLabel, isRealBooking, stateOf, toPartnerSales, toSheetBooking, type RawBooking } from './_lib/provider-sheet.js'
 
-/* Hoja de respaldo del proveedor (velero): solo lectura, con secreto por producto y una base (PostgREST) simulada en memoria. */
+/* Hoja de respaldo del proveedor (Marine Parasail, el parasail): solo lectura, con secreto por producto y una base (PostgREST) simulada en memoria. */
 
-const SECRET = 'velero-secret-0123456789-abcdef'
+// La web aún no tiene horarios del parasail (datos pendientes): un catálogo de prueba con dos salidas para ver la hora de las reservas web.
+vi.mock('../src/config/experiences.js', () => {
+  const experiences = [
+    {
+      id: 'parasail', photo: '/photos/parasail.jpg', artPosition: 'center', photoPosition: 'center 40%',
+      durations: [{ id: 'vuelo', minutes: 60, rates: { adult: null, child: null, group: null } }],
+      slots: [{ id: 'morning_0530', startTime: '05:30' }, { id: 'afternoon_1600', startTime: '16:00' }],
+      maxPassengers: null, childMaxAge: null, extras: [],
+    },
+  ]
+  return { experiences, experienceById: (id: string) => experiences.find((e) => e.id === id) }
+})
+
+const SECRET = 'parasail-secret-0123456789-abcdef'
 const B1 = '11111111-1111-1111-1111-111111111111'
 const B2 = '22222222-2222-2222-2222-222222222222'
 const B3 = '33333333-3333-3333-3333-333333333333'
@@ -16,7 +29,7 @@ const SELLER = 'dddddddd-dddd-dddd-dddd-dddddddddddd'
 
 const booking = (over: Partial<RawBooking>): RawBooking => ({
   id: B1, created_at: '2026-11-01T10:00:00Z', updated_at: '2026-11-01T10:00:00Z', status: 'paid', source: 'manual', sale_channel: 'whatsapp',
-  date: '2026-11-20', original_date: null, slot_id: 'morning', start_time: null, adults: 2, children: 1, infants: 0,
+  date: '2026-11-20', original_date: null, slot_id: 'morning_0530', start_time: null, adults: 2, children: 1, infants: 0,
   total_cop: 480_000, discount_cop: 0, holder_name: 'Ana Pérez', holder_phone: '+57 300 111 2233', lodging: 'Hotel Sol', hotel_name: null,
   booking_status: 'confirmed', attendance_status: 'pending', ...over,
 })
@@ -27,8 +40,7 @@ let calls: { url: string; method: string }[]
 beforeEach(() => {
   vi.stubEnv('SUPABASE_URL', 'https://db.test')
   vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'service-key')
-  vi.stubEnv('PROVIDER_SHEET_SECRET_VELERO', SECRET)
-  vi.stubEnv('PROVIDER_SHEET_SECRET_CABALGATA', '')
+  vi.stubEnv('PROVIDER_SHEET_SECRET_PARASAIL', SECRET)
   calls = []
   tables = {
     bookings: [
@@ -51,7 +63,7 @@ beforeEach(() => {
       { id: ADJ, created_at: '2026-11-03T11:00:00Z', created_by: SELLER, activity_date: '2026-11-21', turn: '05:30', units: -2, kind: 'adjustment', corrects_id: M2, customer_name: null, note: 'error' },
     ],
     inventory_sale_contacts: [{ movement_id: M1, lodging: 'Decameron', contact: '3001234567' }],
-    staff: [{ user_id: SELLER, full_name: 'Sara (Riviel)' }],
+    staff: [{ user_id: SELLER, full_name: 'Sara (Marine Parasail)' }],
   }
   vi.stubGlobal('fetch', vi.fn(async (input: string, init?: RequestInit) => {
     const url = new URL(input)
@@ -76,23 +88,28 @@ const call = (product: string, auth?: string) =>
 
 describe('GET /api/provider-sheet', () => {
   it('exige el secreto del producto', async () => {
-    expect((await call('velero')).status).toBe(401)
-    expect((await call('velero', 'Bearer otro-secreto-0123456789-abcdef')).status).toBe(401)
+    expect((await call('parasail')).status).toBe(401)
+    expect((await call('parasail', 'Bearer otro-secreto-0123456789-abcdef')).status).toBe(401)
     expect(calls).toHaveLength(0)
   })
 
-  it('un producto sin secreto configurado no responde datos, y el del velero no abre la cabalgata', async () => {
-    expect((await call('cabalgata', `Bearer ${SECRET}`)).status).toBe(503)
+  it('un producto sin secreto configurado (o con uno muy corto) no responde datos, y un producto que no tiene hoja no se lee', async () => {
+    vi.stubEnv('PROVIDER_SHEET_SECRET_PARASAIL', '')
+    expect((await call('parasail', `Bearer ${SECRET}`)).status).toBe(503)
+    vi.stubEnv('PROVIDER_SHEET_SECRET_PARASAIL', 'corto-123')
+    expect((await call('parasail', 'Bearer corto-123')).status).toBe(503)
+    vi.stubEnv('PROVIDER_SHEET_SECRET_PARASAIL', SECRET)
+    expect((await call('velero', `Bearer ${SECRET}`)).status).toBe(400)
     expect((await call('club', `Bearer ${SECRET}`)).status).toBe(400)
     expect(calls).toHaveLength(0)
   })
 
-  it('devuelve solo reservas reales del velero y las ventas de aliados, sin escribir nada', async () => {
-    const res = await call('velero', `Bearer ${SECRET}`)
+  it('devuelve solo reservas reales del parasail y las ventas de aliados, sin escribir nada', async () => {
+    const res = await call('parasail', `Bearer ${SECRET}`)
     expect(res.status).toBe(200)
     const body = (await res.json()) as { product: string; product_name: string; bookings: Record<string, unknown>[]; partner_sales: Record<string, unknown>[] }
-    expect(body.product).toBe('velero')
-    expect(body.product_name).toBe('Velero al amanecer')
+    expect(body.product).toBe('parasail')
+    expect(body.product_name).toBe('Parasail')
     // Más reciente (por fecha de actividad) primero; la web vencida no sale.
     expect(body.bookings.map((b) => b.id)).toEqual([B2, B1, B4])
     const b1 = body.bookings.find((b) => b.id === B1)!
@@ -102,25 +119,25 @@ describe('GET /api/provider-sheet', () => {
     // Sin datos que el proveedor no necesita.
     expect(JSON.stringify(body)).not.toMatch(/holder_email|bold_|commission|document/)
     expect(body.partner_sales).toEqual([
-      expect.objectContaining({ id: M2, state: 'voided', units: 0, seller: 'Sara (Riviel)', note: 'grupo' }),
+      expect.objectContaining({ id: M2, state: 'voided', units: 0, seller: 'Sara (Marine Parasail)', note: 'grupo' }),
       expect.objectContaining({ id: M1, state: 'active', units: 4, lodging: 'Decameron', contact: '3001234567', customer: 'Luis' }),
     ])
     // Solo lectura: todas las llamadas a la base son GET y filtran por el producto.
     expect(calls.every((c) => c.method === 'GET')).toBe(true)
-    expect(calls.find((c) => c.url.includes('/bookings?'))!.url).toContain('experience_id=eq.velero')
-    expect(calls.find((c) => c.url.includes('/inventory_movements?'))!.url).toContain('experience_id=eq.velero')
+    expect(calls.find((c) => c.url.includes('/bookings?'))!.url).toContain('experience_id=eq.parasail')
+    expect(calls.find((c) => c.url.includes('/inventory_movements?'))!.url).toContain('experience_id=eq.parasail')
   })
 
   it('una reserva con operador alternativo no le sale al proveedor (no la opera); sin la migración, la hoja sale igual', async () => {
     const B5 = '55555555-5555-5555-5555-555555555555'
     tables.bookings!.push(booking({ id: B5, fulfillment: 'alternative' } as never) as unknown as Record<string, unknown>)
-    const body = (await (await call('velero', `Bearer ${SECRET}`)).json()) as { bookings: { id: string }[] }
+    const body = (await (await call('parasail', `Bearer ${SECRET}`)).json()) as { bookings: { id: string }[] }
     expect(body.bookings.map((b) => b.id)).toEqual([B2, B1, B4])
     // La base aún sin la columna: la consulta de alternativas falla y no se oculta nada.
     const base = globalThis.fetch
     vi.stubGlobal('fetch', async (input: string, init?: RequestInit) =>
       input.includes('fulfillment=eq.alternative') ? new Response('{"code":"42703"}', { status: 400 }) : base(input, init))
-    const again = (await (await call('velero', `Bearer ${SECRET}`)).json()) as { bookings: { id: string }[] }
+    const again = (await (await call('parasail', `Bearer ${SECRET}`)).json()) as { bookings: { id: string }[] }
     expect(again.bookings.map((b) => b.id)).toContain(B5)
   })
 })
@@ -139,13 +156,13 @@ describe('transformaciones', () => {
   })
 
   it('una reprogramada guarda la fecha original y el descuento baja el total', () => {
-    const r = toSheetBooking('velero', booking({ original_date: '2026-11-15', discount_cop: 30_000, booking_status: 'rescheduled' }))
+    const r = toSheetBooking('parasail', booking({ original_date: '2026-11-15', discount_cop: 30_000, booking_status: 'rescheduled' }))
     expect(r).toMatchObject({ state: 'rescheduled', original_date: '2026-11-15', payable_cop: 450_000, paid_cop: 0, balance_cop: 450_000 })
   })
 
   it('un horario antiguo de la web sale en español', () => {
-    expect(toSheetBooking('cabalgata', booking({ slot_id: 'morning' })).time).toBe('Mañana')
-    expect(toSheetBooking('cabalgata', booking({ slot_id: 'afternoon_1600' })).time).toBe('4:00 p. m.')
+    expect(toSheetBooking('parasail', booking({ slot_id: 'morning' })).time).toBe('Mañana')
+    expect(toSheetBooking('parasail', booking({ slot_id: 'afternoon_1600' })).time).toBe('4:00 p. m.')
   })
 
   it('ventas de aliados: cupos netos con los ajustes', () => {

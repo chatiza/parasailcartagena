@@ -43,7 +43,7 @@ end $$;
 \set rec 'fa000000-0000-0000-0000-000000000004'
 \set q1 'fa000000-0000-0000-0000-0000000000a1'
 insert into auth.users (id, email) values (:'adm', 'pm-admin@x.co'), (:'ana', 'pm-ana@x.co'), (:'leo', 'pm-leo@x.co'), (:'rec', 'pm-rec@x.co');
-insert into staff (user_id, role, full_name) values (:'adm', 'admin', 'Admin PM'), (:'ana', 'advisor', 'Ana PM'), (:'leo', 'advisor', 'Leo PM'), (:'rec', 'reception', 'Recepción PM');
+insert into staff (user_id, role, full_name) values (:'adm', 'admin', 'Admin PM'), (:'ana', 'advisor', 'Ana PM'), (:'leo', 'advisor', 'Leo PM'), (:'rec', 'availability', 'Disponibilidad PM');
 
 -- Marcar: queda la fila de quien marcó, con su firma.
 select pg_temp.ok(pg_temp.err(:'ana', format('select public.pending_mark(%L, %L, %L)', 'hot', :'q1', '2026-11-20T10:00:00Z')) is null, 'el asesor marca una cotización');
@@ -73,7 +73,7 @@ select pg_temp.ok((select count(*) from pending_marks where user_id = :'adm') = 
 -- Datos inválidos y roles sin Pendientes.
 select pg_temp.ok(pg_temp.err(:'ana', format('select public.pending_mark(%L, %L, %L)', 'otra', :'q1', '')) like '%invalid_data%', 'un tipo desconocido se rechaza');
 select pg_temp.ok(pg_temp.err(:'ana', format('select public.pending_mark(%L, %L, %L)', 'leads', :'q1', repeat('x', 61))) like '%invalid_data%', 'una firma demasiado larga se rechaza');
-select pg_temp.ok(pg_temp.err(:'rec', format('select public.pending_mark(%L, %L, %L)', 'leads', :'q1', '')) is not null, 'Recepción no puede marcar');
+select pg_temp.ok(pg_temp.err(:'rec', format('select public.pending_mark(%L, %L, %L)', 'leads', :'q1', '')) is not null, 'Control de disponibilidad no puede marcar');
 select pg_temp.ok(pg_temp.err(null, format('select public.pending_mark(%L, %L, %L)', 'leads', :'q1', '')) is not null, 'sin sesión no se puede marcar');
 
 -- Las marcas viejas (más de 45 días) se borran solas al marcar otra.

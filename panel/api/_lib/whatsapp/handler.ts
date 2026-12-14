@@ -126,7 +126,7 @@ const LINK_REPLY: Record<string, string> = {
 }
 
 /** El código para vincular, solo o con «Copiloto» delante (así lo deja escrito el enlace del panel). Sin I, O, 0 ni 1. */
-const LINK = /^(?:craby\s+)?([A-HJ-NP-Z2-9]{8})$/i
+const LINK = /^(?:(?:copiloto|craby)\s+)?([A-HJ-NP-Z2-9]{8})$/i
 
 /** Palabras sueltas que funcionan como comando sin la barra (las que no se confunden con una pregunta). */
 const KEYWORDS: Record<string, string> = {
@@ -138,7 +138,7 @@ const KEYWORDS: Record<string, string> = {
 export function parseCommand(text: string): [string, string] | null {
   const slash = /^\/([a-zñ_]+)(?:\s+([\s\S]*))?$/i.exec(text)
   if (slash) return [slash[1]!.toLowerCase().replace('ñ', 'n'), (slash[2] ?? '').trim()]
-  const word = KEYWORDS[text.toLowerCase().replace(/[.!¡?¿\u{1F980}]+/gu, '').replace(/\s+/g, ' ').trim()]
+  const word = KEYWORDS[text.toLowerCase().replace(/[.!¡?¿\u{1F980}\u{1FA82}]+/gu, '').replace(/\s+/g, ' ').trim()]
   return word ? [word, ''] : null
 }
 

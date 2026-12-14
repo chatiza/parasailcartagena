@@ -138,8 +138,7 @@ export function ManualPaymentModal({ bookingId, name, balance, isAdmin, provider
   const [reference, setReference] = useState('')
   const [note, setNote] = useState('')
   const [verify, setVerify] = useState(false)
-  // El resto de una reserva con proveedor casi siempre lo cobra él; los abonos en línea los recibimos nosotros. En el parasail hay una
-  // tercera opción: el dueño, el dueño de la embarcación (Parasail Cartagena · Marine Parasail · el dueño).
+  // El resto de una reserva con proveedor casi siempre lo cobra él; los abonos en línea los recibimos nosotros (Nosotros · Proveedor).
   const [receivedBy, setReceivedBy] = useState<Receiver>(providerName ? 'provider' : 'us')
   const receivers = receiverOptions(experienceId, providerName)
   const value = PAY_DIGITS(amount)

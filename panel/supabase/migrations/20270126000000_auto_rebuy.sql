@@ -7,7 +7,7 @@
 --   · no volvieron después de ese viaje ni tienen algo comprado a futuro;
 --   · no recibieron este mensaje en los últimos 300 días (uno al año);
 --   · y pasan las reglas de siempre de Campañas (no contactar, autorización, descanso entre campañas, ya en cola, variables completas).
--- La plantilla puede usar, además de los datos del cliente, «Experiencia del viaje» (Parasail, Parasail…), «Mes del viaje» (diciembre) y
+-- La plantilla puede usar, además de los datos del cliente, «Experiencia del viaje» (Parasail…), «Mes del viaje» (diciembre) y
 -- «Código de referido» (su código del Paso 8; si no tiene, se le crea al armar la campaña con el programa de referidos encendido).
 -- La campaña sale por la cola de siempre y sus resultados y «ventas después del envío» se ven en su detalle, como cualquier campaña.
 --

@@ -8,7 +8,7 @@ import { PRODUCTS, productLabel } from '../availability/model'
 import { Switch, prettyPhone } from './AlertRecipients'
 import { useFulfillmentOptions, type FulfillmentOptions } from '../AltOperator'
 
-/** Las columnas de la matriz: los tres productos y «Otros productos» (cualquier otro plan, p. ej. el parasail). */
+/** Las columnas de la matriz: Parasail y «Otros productos» (cualquier otro plan que se venda, p. ej. un transporte o un tour de aliado). */
 const COLUMNS = [...PRODUCTS, 'otro'] as const
 const columnLabel = (id: string): string => (id === 'otro' ? 'Otros productos' : productLabel(id))
 
@@ -117,7 +117,7 @@ export default function Notifications({ embedded = false }: { embedded?: boolean
   const intro = (
     <p className="border-b-2 border-navy/5 px-4 py-3 text-sm text-slate-700">
       Cada interruptor se guarda al instante y solo cambia a esa persona y ese producto. Aplica a <b>venta pagada</b> y <b>pago pendiente</b> (web y ventas manuales);
-      <b>Otros productos</b> son las ventas de cualquier otro plan (p. ej. parasail o «Otro producto o plan…»). <b>Es de</b>: si el número es de un operador o de
+      <b>Otros productos</b> son las ventas de cualquier otro plan (p. ej. un transporte o «Otro producto o plan…»). <b>Es de</b>: si el número es de un operador o es
       el contacto de Marine Parasail, no le llegan las ventas que hace otro operador (operador alternativo). Para elegir qué aviso recibe cada una, pausar o quitar números: <button type="button" className="font-extrabold text-deep underline" onClick={() => go('avisos')}>Avisos de ventas</button>.
     </p>
   )

@@ -237,12 +237,15 @@ export function routeStops(bookings: DriverBooking[]): { stops: Stop[]; withoutH
 const mapsQuery = (place: string) => (/^-?\d+(\.\d+)?,\s*-?\d+(\.\d+)?$/.test(place.trim()) ? place.trim() : `${place}, Cartagena de Indias, Colombia`)
 
 /**
- * Enlaces de Google Maps con la ruta: desde donde está el conductor (sin origen = ubicación actual), por cada hotel en orden y hasta la
- * oficina. Con más de 9 paradas se parte en tramos (el último termina en la oficina; los demás, en la primera parada del siguiente).
+ * Enlaces de Google Maps con la ruta: desde donde está el conductor (sin origen = ubicación actual), por cada hotel en orden y hasta el
+ * punto de encuentro. Con más de 9 paradas se parte en tramos (el último termina en el destino; los demás, en la primera parada del siguiente).
  */
 /** Coordenadas del catálogo de hoteles por nombre del lugar (tal como quedó en la reserva). */
 export type PlaceCoords = Record<string, { lat: number; lng: number }>
 const placeOf = (place: string, coords?: PlaceCoords): string => (coords?.[place] ? `${coords[place].lat},${coords[place].lng}` : mapsQuery(place))
+
+/** «a» + el destino, con la contracción del español: «al punto de encuentro», «a la oficina», «a Marine Parasail». */
+export const toPlace = (name: string): string => (/^el\s/i.test(name) ? `al ${name.slice(3)}` : `a ${name}`)
 
 export function routeLinks(stops: Stop[], destination: { name: string; query: string } = business.driverMeetingPoint, coords?: PlaceCoords): { label: string; url: string }[] {
   const places = stops.map((s) => placeOf(s.place, coords))
@@ -260,7 +263,7 @@ export function routeLinks(stops: Stop[], destination: { name: string; query: st
     if (chunk.length) params.set('waypoints', chunk.join('|'))
     const n = out.length + 1
     out.push({
-      label: last && i === 0 ? 'Abrir la ruta en Google Maps' : last ? `Tramo ${n}: de la parada ${i} a ${destination.name}` : `Tramo ${n}: ${i === 0 ? 'hasta' : `de la parada ${i} a`} la parada ${i + chunk.length + 1}`,
+      label: last && i === 0 ? 'Abrir la ruta en Google Maps' : last ? `Tramo ${n}: de la parada ${i} ${toPlace(destination.name)}` : `Tramo ${n}: ${i === 0 ? 'hasta' : `de la parada ${i} a`} la parada ${i + chunk.length + 1}`,
       url: `https://www.google.com/maps/dir/?${params.toString()}`,
     })
     // El tramo siguiente arranca en el destino de este (que ya no se repite como parada).

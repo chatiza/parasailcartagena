@@ -1,5 +1,5 @@
 /**
- * Respaldo de reservas para el PROVEEDOR de un producto (parasail, parasail o parasail) · Parasail Cartagena.
+ * Respaldo de reservas para el PROVEEDOR de un producto (parasail) · Parasail Cartagena.
  *
  * Qué es: una hoja de Google de SOLO LECTURA que se llena sola cada 15 minutos con todas las reservas del producto que entran al
  * sistema (web pagadas, ventas por WhatsApp y llamada) y las ventas que registran los aliados en «Control de disponibilidad».
@@ -154,7 +154,7 @@ function config() {
   if (!/^https:\/\/[^\/]+\/api\/provider-sheet$/.test(c.url)) {
     throw new Error('API_URL no es válida: «' + c.url + '». Debe ser ' + DEFAULT_API_URL + ' (sin espacios ni nada al final).');
   }
-  if (['parasail', 'parasail', 'parasail'].indexOf(c.product) < 0) throw new Error('PRODUCT debe ser parasail, parasail o parasail (está «' + c.product + '»).');
+  if (c.product !== 'parasail') throw new Error('PRODUCT debe ser parasail (está «' + c.product + '»).');
   if (c.secret.length < 24) {
     throw new Error(c.secret ? 'La clave (SECRET) tiene ' + c.secret.length + ' caracteres; debe tener mínimo 24 y ser igual a PROVIDER_SHEET_SECRET_' + c.product.toUpperCase() + ' en Vercel.'
       : 'Falta la clave. Escríbela en CLAVE_INICIAL (arriba), guarda, ejecuta «configurar» y luego «instalar». Propiedades encontradas: ' +

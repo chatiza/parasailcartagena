@@ -223,7 +223,7 @@ describe('AdminApp', () => {
     await user.click(screen.getByRole('button', { name: /^Guardar venta · \$\s?240\.000$/ }))
     expect(await screen.findByText('Venta registrada')).toBeInTheDocument()
     expect(sent[0]).toMatchObject({ p_channel: 'whatsapp', p_first_name: 'Ana', p_last_name: 'Pérez', p_phone: '3001234567', p_product: prod.id, p_plan: null, p_date: '2030-01-15', p_start_time: '17:00', p_sale_date: '2026-10-01', p_pax: 2, p_adults: 2, p_children: 0, p_total: 260000, p_discount: 20000, p_deposit: 100000, p_method: 'transferencia', p_received_by: 'provider', p_hotel: 'Hotel Decameron' })
-  })
+  }, 15_000) // flujo largo de escritura: con la máquina cargada pasa de los 5 s por defecto
 
   it('un administrador ve Productos en el menú y puede crear uno con horarios', async () => {
     me = { id: 'a', role: 'admin', full_name: 'Jaider', provider_id: null, provider_name: null }

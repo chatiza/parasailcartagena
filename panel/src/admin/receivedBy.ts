@@ -9,6 +9,7 @@ export type Receiver = 'us' | 'provider' | 'owner'
 export const VELERO_OWNER = 'Dueño'
 
 /** ¿Esta experiencia tiene un dueño aparte que recibe pagos? En Parasail, ninguna. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- se conserva la firma: quienes llaman pasan la experiencia.
 export const hasOwner = (_experienceId?: string | null): boolean => false
 
 /** Las opciones, en orden, con su nombre: Nosotros · Proveedor. */
