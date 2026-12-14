@@ -64,7 +64,7 @@ export async function saveWhatsappTemplates(session: Session, body: Record<strin
 }
 
 /**
- * POST /api/admin/whatsapp-templates/pay-choice (solo administrador) · crea en Superchat la plantilla `forma_de_pago` de las cotizaciones
+ * POST /api/admin/whatsapp-templates/pay-choice (solo administrador) · crea en Superchat la plantilla `parasail_forma_de_pago` de las cotizaciones
  * («¿Cómo prefieres pagar? 👇» con «Pagar en línea» → /pagar/<código> y «Transferencia») con la llave de Vercel, y deja su ID en el panel:
  * se usa apenas Meta la apruebe (mientras tanto sale la pregunta en texto). Repetirlo no la duplica.
  */
@@ -77,7 +77,7 @@ export async function createPayChoiceFromPanel(session: Session): Promise<Respon
   if (!row || !('pay_choice_template_id' in row)) throw new ApiError(503, 'migration_pending')
   const r = await createPayChoiceTemplate(site)
   if ('error' in r) {
-    await logIntegration('whatsapp', 'error', `No se pudo crear la plantilla forma_de_pago en Superchat (${r.error}).`)
+    await logIntegration('whatsapp', 'error', `No se pudo crear la plantilla parasail_forma_de_pago en Superchat (${r.error}).`)
     throw new ApiError(502, r.error === 'waba_not_found' || r.error === 'superchat_channel_not_configured' ? r.error : 'template_create_failed')
   }
   await userRest<unknown[]>(session.token, 'whatsapp_template_settings?singleton=eq.true', {
@@ -85,6 +85,6 @@ export async function createPayChoiceFromPanel(session: Session): Promise<Respon
     body: JSON.stringify({ pay_choice_template_id: r.id, updated_by: session.me.id }),
     headers: { prefer: 'return=minimal' },
   })
-  await logIntegration('whatsapp', 'info', `${session.me.full_name} ${r.existed ? 'conectó la plantilla existente' : 'creó la plantilla'} forma_de_pago en Superchat (estado: ${r.status ?? 'enviada a Meta'}).`, { detail: { id: r.id, by: session.me.id } })
+  await logIntegration('whatsapp', 'info', `${session.me.full_name} ${r.existed ? 'conectó la plantilla existente' : 'creó la plantilla'} parasail_forma_de_pago en Superchat (estado: ${r.status ?? 'enviada a Meta'}).`, { detail: { id: r.id, by: session.me.id } })
   return json({ id: r.id, status: r.status ?? null, existed: r.existed })
 }

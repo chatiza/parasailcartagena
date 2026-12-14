@@ -181,7 +181,7 @@ export function buildPendingMessages(b: BookingRow, advisors: (string | AlertRec
   return messages([
     // El botón "Completar pago" necesita el código del link de Bold (LNK_…); sin él no hay recordatorio útil.
     // Wompi: su checkout no tiene una dirección fija para el botón, así que va a NUESTRA web (/?reserva=<id>, «Continuar mi pago» con el
-    // link vigente) con su propia plantilla (`pago_pendiente_web`: la crea el panel o va en SUPERCHAT_TPL_PENDING_CUSTOMER_SITE). Sin ella, al cliente no se le envía (el asesor sí recibe su aviso).
+    // link vigente) con su propia plantilla (`parasail_pago_pendiente_web`: la crea el panel o va en SUPERCHAT_TPL_PENDING_CUSTOMER_SITE). Sin ella, al cliente no se le envía (el asesor sí recibe su aviso).
     b.pay_provider === 'wompi'
       ? { kind: 'pendingCustomer', to: b.bold_link_id && siteTemplate ? toE164(b.holder_phone) : null, templateId: siteTemplate, variables: [firstName(b.holder_name), several ? names : l.experience, several ? dates : l.date, several ? due : l.paid, b.id] }
       : { kind: 'pendingCustomer', to: b.bold_link_id ? toE164(b.holder_phone) : null, variables: [firstName(b.holder_name), several ? names : l.experience, several ? dates : l.date, several ? due : l.paid, b.bold_link_id ?? ''] },

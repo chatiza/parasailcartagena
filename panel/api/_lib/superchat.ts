@@ -359,11 +359,21 @@ export async function listChannelsAndTemplates(): Promise<
 > {
   const key = env.superchatApiKey()
   if (!key) return { error: 'superchat_not_configured' }
+  // Recorre todas las páginas: el Superchat es compartido con otras marcas y pasa de 100 plantillas (las nuevas quedan al final).
   const get = async <T,>(path: string): Promise<T[] | null> => {
+    const all: T[] = []
+    let after: string | null = null
     try {
-      const res = await fetch(`${API}${path}`, { headers: { 'X-API-KEY': key }, signal: AbortSignal.timeout(15_000) })
-      if (!res.ok) return null
-      return ((await res.json()) as Page<T>).results ?? []
+      for (let page = 0; page < 20; page++) {
+        const res = await fetch(`${API}${path}${after ? `&after=${encodeURIComponent(after)}` : ''}`, { headers: { 'X-API-KEY': key }, signal: AbortSignal.timeout(15_000) })
+        if (!res.ok) return null
+        const body = (await res.json()) as Page<T>
+        all.push(...(body.results ?? []))
+        const next = body.pagination?.next_cursor
+        if (typeof next !== 'string' || !next) break
+        after = next
+      }
+      return all
     } catch {
       return null
     }
@@ -974,10 +984,11 @@ export const patchContact = (contactId: string, body: Record<string, unknown>) =
 
 /** Texto de `pago_pendiente` (docs/whatsapp-plantillas.md): el mismo para la versión web, por si la original no se puede leer. */
 export const PENDING_BODY = 'Hola {{1}}, tu reserva de {{2}} para el {{3}} aún no tiene el pago confirmado.\n\nPara asegurar tu cupo, completa el pago de {{4}} antes de que venza el link.\n\n¿Tuviste algún inconveniente? Responde este mensaje y te ayudamos.'
-export const PENDING_SITE_NAME = 'pago_pendiente_web'
+/** Con el prefijo de la marca: el Superchat es compartido con otras marcas y Meta no repite nombres en la misma cuenta. */
+export const PENDING_SITE_NAME = 'parasail_pago_pendiente_web'
 
 /**
- * Crea en Superchat la plantilla `pago_pendiente_web` (Utilidad, español): el mismo texto que `pago_pendiente` y el botón «Completar pago»
+ * Crea en Superchat la plantilla `parasail_pago_pendiente_web` (Utilidad, español): el mismo texto que `pago_pendiente` y el botón «Completar pago»
  * que abre NUESTRA web (`<sitio>/?reserva=<id de la reserva>`), porque el checkout de Wompi no tiene una dirección fija. Superchat la manda a
  * Meta para aprobación. Si ya existe una con ese nombre, devuelve esa (no la duplica). Nunca lanza.
  */
@@ -985,12 +996,12 @@ export function createPendingSiteTemplate(site: string, body = PENDING_BODY): Pr
   return ensureWaTemplate(PENDING_SITE_NAME, body, [{ type: 'dynamic_url', text: 'Completar pago', target: `${site}/?reserva=`, example_url_suffix: '53c198b6-2d03-4295-8fbe-5aedd31cd361' }])
 }
 
-/** La plantilla de forma de pago de las cotizaciones (`forma_de_pago`). */
-export const PAY_CHOICE_NAME = 'forma_de_pago'
+/** La plantilla de forma de pago de las cotizaciones (`parasail_forma_de_pago`). */
+export const PAY_CHOICE_NAME = 'parasail_forma_de_pago'
 export const PAY_CHOICE_BODY = '¿Cómo prefieres pagar? 👇'
 
 /**
- * Crea en Superchat la plantilla `forma_de_pago` (Utilidad, español): «¿Cómo prefieres pagar? 👇» con el botón «Pagar en línea» (enlace a
+ * Crea en Superchat la plantilla `parasail_forma_de_pago` (Utilidad, español): «¿Cómo prefieres pagar? 👇» con el botón «Pagar en línea» (enlace a
  * `<sitio>/pagar/<código de la cotización>`, que abre el pago) y el botón de respuesta rápida «Transferencia». Superchat la manda a Meta para
  * aprobación. Si ya existe una con ese nombre, devuelve esa. Nunca lanza.
  */
@@ -1013,10 +1024,17 @@ async function ensureWaTemplate(name: string, body: string, buttons: Record<stri
       return null
     }
   }
-  // ¿Ya existe? (p. ej. se pulsó dos veces o se creó a mano)
-  const list = await get('/templates?limit=100&type=whats_app_template')
-  const found = ((list?.results as { id?: string; name?: string; status?: string }[] | undefined) ?? []).find((t) => t.name === name && typeof t.id === 'string')
-  if (found) return { id: found.id!, status: found.status, existed: true }
+  // ¿Ya existe? (p. ej. se pulsó dos veces o se creó a mano). El Superchat es compartido y tiene más de 100 plantillas: se recorren
+  // todas las páginas, no solo la primera.
+  let after: string | null = null
+  for (let page = 0; page < 20; page++) {
+    const list = await get(`/templates?limit=100&type=whats_app_template${after ? `&after=${encodeURIComponent(after)}` : ''}`)
+    const found = ((list?.results as { id?: string; name?: string; status?: string }[] | undefined) ?? []).find((t) => t.name === name && typeof t.id === 'string')
+    if (found) return { id: found.id!, status: found.status, existed: true }
+    const next = (list?.pagination as { next_cursor?: unknown } | undefined)?.next_cursor
+    if (typeof next !== 'string' || !next) break
+    after = next
+  }
   // La cuenta de WhatsApp Business (waba_…) del canal de Parasail Cartagena.
   const channelId = env.superchatChannelId()
   if (!channelId) return { error: 'superchat_channel_not_configured' }

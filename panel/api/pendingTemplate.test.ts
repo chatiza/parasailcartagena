@@ -7,16 +7,20 @@ import type { BookingRow } from './_lib/store.js'
 
 let calls: { method: string; url: string; body: Record<string, unknown> | null }[]
 let existing: { id: string; name: string; status: string }[]
+/** Segunda página de plantillas (el Superchat compartido tiene más de 100). */
+let page2: { id: string; name: string; status: string }[] | null
 
 beforeEach(() => {
   calls = []
   existing = []
+  page2 = null
   vi.stubEnv('SUPERCHAT_API_KEY', 'sk')
   vi.stubEnv('SUPERCHAT_CHANNEL_ID', 'mc_parasail')
   vi.stubGlobal('fetch', async (url: string, init: { method?: string; body?: string } = {}) => {
     const method = init.method ?? 'GET'
     calls.push({ method, url, body: init.body ? (JSON.parse(init.body) as Record<string, unknown>) : null })
-    if (method === 'GET' && url.includes('/templates?')) return new Response(JSON.stringify({ results: existing }), { status: 200 })
+    if (method === 'GET' && url.includes('/templates?') && url.includes('after=pag2')) return new Response(JSON.stringify({ results: page2 ?? [] }), { status: 200 })
+    if (method === 'GET' && url.includes('/templates?')) return new Response(JSON.stringify({ results: existing, pagination: { next_cursor: page2 ? 'pag2' : null } }), { status: 200 })
     if (method === 'GET' && url.endsWith('/channels/mc_parasail')) return new Response(JSON.stringify({ id: 'mc_parasail', type: 'whats_app', whats_app_business_account_id: 'waba_123' }), { status: 200 })
     if (method === 'POST' && url.endsWith('/templates')) return new Response(JSON.stringify({ id: 'tn_nueva', status: 'submitted' }), { status: 200 })
     return new Response('{}', { status: 404 })
@@ -34,7 +38,7 @@ describe('crear pago_pendiente_web en Superchat', () => {
     const post = calls.find((c) => c.method === 'POST')!
     expect(post.url).toBe('https://api.superchat.com/v1.0/templates')
     expect(post.body).toMatchObject({
-      name: 'pago_pendiente_web',
+      name: 'parasail_pago_pendiente_web',
       whats_app_business_account_id: 'waba_123',
       content: {
         type: 'whats_app_template', category: 'utility', language: 'es', body: PENDING_BODY, variables: [],
@@ -45,9 +49,19 @@ describe('crear pago_pendiente_web en Superchat', () => {
     expect(PENDING_BODY).not.toContain('{{5}}')
   })
   it('si ya existe una con ese nombre, la reutiliza (no la duplica)', async () => {
-    existing = [{ id: 'tn_vieja', name: 'pago_pendiente_web', status: 'approved' }]
+    existing = [{ id: 'tn_vieja', name: 'parasail_pago_pendiente_web', status: 'approved' }]
     expect(await createPendingSiteTemplate('https://parasailcartagena.com')).toEqual({ id: 'tn_vieja', status: 'approved', existed: true })
     expect(calls.some((c) => c.method === 'POST')).toBe(false)
+  })
+  it('la encuentra aunque esté en la segunda página de Superchat (no la duplica)', async () => {
+    existing = [{ id: 'tn_mrcrab', name: 'pago_pendiente_web', status: 'approved' }]
+    page2 = [{ id: 'tn_parasail', name: 'parasail_pago_pendiente_web', status: 'submitted' }]
+    expect(await createPendingSiteTemplate('https://parasailcartagena.com')).toEqual({ id: 'tn_parasail', status: 'submitted', existed: true })
+    expect(calls.some((c) => c.method === 'POST')).toBe(false)
+  })
+  it('no toma la de otra marca con el nombre sin prefijo', async () => {
+    existing = [{ id: 'tn_mrcrab', name: 'pago_pendiente_web', status: 'approved' }]
+    expect(await createPendingSiteTemplate('https://parasailcartagena.com')).toEqual({ id: 'tn_nueva', status: 'submitted', existed: false })
   })
   it('sin canal configurado no crea nada', async () => {
     vi.stubEnv('SUPERCHAT_CHANNEL_ID', '')

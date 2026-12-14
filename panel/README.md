@@ -44,7 +44,8 @@ PGHOST=/tmp PGPORT=5432 PGUSER=postgres supabase/tests/run.sh
 3. **Variables de entorno** en ese proyecto: las de `.env.example` (Supabase, `SITE_URL=https://parasailcartagena.com`, `CRON_SECRET`,
    Superchat, pasarelas de pago…). Las `VITE_*` se leen al construir: después de cambiarlas hay que volver a desplegar.
    Los IDs de Superchat de Parasail se ponen ahí, nunca en el código: `GET /api/whatsapp-check?list=1` (con `CRON_SECRET`)
-   lista los canales y las plantillas y sugiere cada variable.
+   lista los canales y las plantillas y sugiere cada variable. Las 14 plantillas de Parasail (prefijo `parasail_`, porque el Superchat es
+   compartido con otras marcas) ya están creadas y sus IDs puestos: ver [`docs/whatsapp-plantillas.md`](docs/whatsapp-plantillas.md).
 4. **Primer administrador:** crear el usuario en Supabase → Authentication y darle el rol en `staff`
    (ver `docs/dashboard/README.md` §1).
 5. **Producto:** en *Proveedores → Productos* poner la tarifa real de Parasail y la duración, y activarlo (los
@@ -105,4 +106,5 @@ Contraste: nunca texto blanco sobre sol, lima o turquesa.
 | Instagram, razón social y NIT | `VITE_INSTAGRAM_URL`, `INSTAGRAM_HANDLE`, `LEGAL_NAME`, `LEGAL_NIT` |
 | Enlace de reseñas de Google | `VITE_GOOGLE_REVIEW_URL` |
 | Políticas (privacidad, cancelación, términos) | `VITE_PRIVACY_URL`, `VITE_CANCELLATION_URL`, `VITE_TERMS_URL` |
+| Cuenta bancaria para pagos por transferencia | plantilla de datos de transferencia en Superchat → `SUPERCHAT_TPL_TRANSFER_DATA` |
 | Hoteles de Cartagena para las recogidas | se agregan desde el panel (*Hoteles*); no hay carga inicial |

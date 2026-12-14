@@ -6,6 +6,41 @@ Reglas de Meta que ya cumplen estos textos: categoría **Utilidad** (transaccion
 El código envía las variables **en el orden de su número**: primero las del cuerpo (`{{1}}…{{n}}`) y, al final, la del botón de enlace dinámico (posición `n+1`).
 Para comprobar que lo creado en Superchat coincide con el código: `GET /api/whatsapp-check` (ver README).
 
+## Las de Parasail Cartagena, ya creadas (14 de diciembre de 2026)
+
+El Superchat es **compartido** con las otras marcas (Mr. Crab, hoteles, Volar…) y Meta no repite nombres en la misma cuenta, así que las
+de Parasail llevan el prefijo **`parasail_`**. Se crearon por la API en el canal de WhatsApp «Parasail Cartagena» (`mc_NLMBYfqJPAAdWiUc3KCnj`),
+con el pie «Parasail Cartagena», y quedaron **enviadas a Meta** (estado `submitted`). El código las usa solas en cuanto Meta las **aprueba**.
+Los IDs están en Vercel (Production); lo que se escriba en Comunicación → WhatsApp → Plantillas manda sobre Vercel.
+
+| Plantilla | ID | Categoría | Variable en Vercel | Variables |
+|---|---|---|---|---|
+| `parasail_reserva_confirmada` | `tn_Z78bTZk8NIVmTJ7CGxiyH` | Utilidad | `SUPERCHAT_TPL_PAID_CUSTOMER` | 6 · botón «Confirmar reserva» |
+| `parasail_reserva_pago_en_sitio` | `tn_895vZ4qg8nRSMLbztLW3P` | Utilidad | `SUPERCHAT_TPL_ONSITE_CUSTOMER` | 5 · botón «Confirmo mi asistencia» |
+| `parasail_recordatorio_reserva_manana` | `tn_csNxWdCwIirCengOHPObR` | Utilidad | `SUPERCHAT_TPL_DAY_BEFORE` | 4 · «Sí, ahí estaré» / «Necesito cambiar la fecha» |
+| `parasail_pago_recibido` | `tn_CzPEvappIbue6eKv3a4BI` | Utilidad | `SUPERCHAT_TPL_PAYMENT_RECEIVED` | 3 |
+| `parasail_reserva_cancelada` | `tn_f2gBpVKJHiWtdG8g2Bob6` | Utilidad | `SUPERCHAT_TPL_CANCEL_CUSTOMER` | 2 |
+| `parasail_cotizacion_por_vencer` | `tn_it8j7AFYfPQbcDHuW9t1x` | Utilidad | `SUPERCHAT_TPL_QUOTE_EXPIRY` | 3 + enlace `/cot/` |
+| `parasail_confirma_tu_reserva` | `tn_XspsAs4gAefDZVvdKVJFm` | Marketing | `SUPERCHAT_TPL_CONFIRM_CUSTOMER` | 3 + enlace `/cot/` · «Hablar con un asesor» |
+| `parasail_encuesta_experiencia` | `tn_5VMd86zn2L6XGmQDhSohi` | Utilidad | `SUPERCHAT_TPL_REVIEW_REQUEST` | 2 + enlace `/opina/` |
+| `parasail_recordatorio_potencial` | `tn_FO0bnvWdHFC4HPEhILoaW` | Marketing | `SUPERCHAT_TPL_PROSPECT_REMINDER` | 2 |
+| `parasail_forma_de_pago` | `tn_FpsuPXX3OfTmUP0lcAM83` | Marketing (Meta la pasó de Utilidad) | `SUPERCHAT_TPL_PAY_CHOICE` | enlace `/pagar/` · «Transferencia» |
+| `parasail_alerta_venta_pagada` | `tn_ewTGwQAzIekvXwCmYr2XU` | Utilidad | `SUPERCHAT_TPL_PAID_ADVISOR` | 2 + enlace `/c/` |
+| `parasail_aviso_pago_pendiente` | `tn_rEDfoJD1ZifWKREBjhuwy` | Utilidad | `SUPERCHAT_TPL_PENDING_ADVISOR` | 2 + enlace `/c/` |
+| `parasail_alerta_reserva_cerrada` | `tn_TvJRjF1tCzArZl6qd0ZAa` | Utilidad | `SUPERCHAT_TPL_CLOSED_ADVISOR` | 2 |
+| `parasail_aviso_cambio_operador` | `tn_J0ZOtJK110rhtp1jzDKJI` | Utilidad | `SUPERCHAT_TPL_OPERATOR_CHANGE` | 2 |
+
+Etiqueta del producto: «Parasail» (`la_OlLY9iSIaPfANdHpFeJRL`, carpeta «Parasail Cartagena») en `SUPERCHAT_LABEL_PARASAIL`.
+
+Cambios frente a los textos de abajo, para no afirmar nada que no esté confirmado: el saldo y el pago en sitio se pagan «directamente con
+nuestro equipo» (no «con el guía»), el aviso de venta pagada dice «coordinar los detalles» (no «la recogida»), y ninguna lleva aún el enlace
+«Política de cancelación» (la web no tiene esa página). Sin imagen de encabezado.
+
+**Aún no creadas:** `pago_pendiente` y `parasail_pago_pendiente_web` (recordatorio del pago web: se crean al conectar Bold o Wompi; la de
+Wompi, con su botón en Finanzas → En línea), `recordatorio_pago` (la web todavía no tiene reserva en línea), `cotizacion_pdf` y
+`reporte_ventas_aliado` (llevan un PDF de encabezado) y la de datos de transferencia (`SUPERCHAT_TPL_TRANSFER_DATA`: necesita la cuenta
+bancaria).
+
 ## Para el cliente
 
 > Nombre: en minúsculas y con guion bajo (`reserva_confirmada`), como exige Meta. Categoría: **Utilidad** (o su equivalente "Actualización de reserva" / "Actualización de pago"). Idioma: español.

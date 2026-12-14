@@ -154,7 +154,7 @@ describe('crear la plantilla de forma de pago desde el panel', () => {
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({ id: 'tn_pago_nueva', status: 'submitted', existed: false })
     expect(created[0]).toEqual({
-      name: 'forma_de_pago', whats_app_business_account_id: 'waba_1',
+      name: 'parasail_forma_de_pago', whats_app_business_account_id: 'waba_1',
       content: {
         type: 'whats_app_template', category: 'utility', language: 'es', body: '¿Cómo prefieres pagar? 👇', variables: [],
         buttons: [

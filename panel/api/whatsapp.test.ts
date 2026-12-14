@@ -326,6 +326,7 @@ describe('GET /api/whatsapp-check?list=1', () => {
       return new Response(
         JSON.stringify({
           results: [
+            { id: 'tpl_p', name: 'parasail_reserva_confirmada', status: 'submitted' },
             { id: 'tpl_1', name: 'Reserva_confirmada', status: 'approved' },
             { id: 'tpl_2', name: 'pago pendiente', status: 'pending' },
             { id: 'tpl_v', name: 'alerta_nueva_visita', status: 'pending' },
@@ -341,8 +342,21 @@ describe('GET /api/whatsapp-check?list=1', () => {
     const res = await GET(new Request('https://x/api/whatsapp-check?list=1', { headers: { authorization: 'Bearer abc' } }))
     const body = await res.json()
     // Las plantillas de visitas al club (de otra marca en la misma cuenta de Superchat) ya no se proponen: Parasail no tiene visitas.
-    expect(body.suggestedEnv).toEqual({ SUPERCHAT_TPL_PAID_CUSTOMER: 'tpl_1', SUPERCHAT_TPL_PENDING_CUSTOMER: 'tpl_2', SUPERCHAT_CHANNEL_ID: 'mc_wa' })
-    expect(body.missing.sort()).toEqual(['SUPERCHAT_TPL_CANCEL_CUSTOMER', 'SUPERCHAT_TPL_CLOSED_ADVISOR', 'SUPERCHAT_TPL_CONFIRM_CUSTOMER', 'SUPERCHAT_TPL_DAY_BEFORE', 'SUPERCHAT_TPL_LEAD_CUSTOMER', 'SUPERCHAT_TPL_ONSITE_CUSTOMER', 'SUPERCHAT_TPL_OPERATOR_CHANGE', 'SUPERCHAT_TPL_PAID_ADVISOR', 'SUPERCHAT_TPL_PAYMENT_RECEIVED', 'SUPERCHAT_TPL_PENDING_ADVISOR', 'SUPERCHAT_TPL_PROSPECT_REMINDER', 'SUPERCHAT_TPL_QUOTE_PDF'])
+    // La de Parasail (prefijo `parasail_`) manda sobre la de otra marca con el mismo nombre, venga antes o después.
+    expect(body.suggestedEnv).toEqual({ SUPERCHAT_TPL_PAID_CUSTOMER: 'tpl_p', SUPERCHAT_TPL_PENDING_CUSTOMER: 'tpl_2', SUPERCHAT_CHANNEL_ID: 'mc_wa' })
+    expect(body.missing.sort()).toEqual(['SUPERCHAT_TPL_CANCEL_CUSTOMER', 'SUPERCHAT_TPL_CLOSED_ADVISOR', 'SUPERCHAT_TPL_CONFIRM_CUSTOMER', 'SUPERCHAT_TPL_DAY_BEFORE', 'SUPERCHAT_TPL_LEAD_CUSTOMER', 'SUPERCHAT_TPL_ONSITE_CUSTOMER', 'SUPERCHAT_TPL_OPERATOR_CHANGE', 'SUPERCHAT_TPL_PAID_ADVISOR', 'SUPERCHAT_TPL_PAYMENT_RECEIVED', 'SUPERCHAT_TPL_PAY_CHOICE', 'SUPERCHAT_TPL_PENDING_ADVISOR', 'SUPERCHAT_TPL_PENDING_CUSTOMER_SITE', 'SUPERCHAT_TPL_PROSPECT_REMINDER', 'SUPERCHAT_TPL_QUOTE_EXPIRY', 'SUPERCHAT_TPL_QUOTE_PDF', 'SUPERCHAT_TPL_REVIEW_REQUEST'])
+  })
+  it('lee todas las páginas de plantillas (la de Parasail puede quedar en la segunda)', async () => {
+    vi.stubEnv('CRON_SECRET', 'abc')
+    vi.stubGlobal('fetch', async (url: string) => {
+      if (url.includes('/channels')) return new Response(JSON.stringify({ results: [{ id: 'mc_wa', type: 'whats_app', name: 'Parasail Cartagena' }] }), { status: 200 })
+      if (url.includes('after=pag2')) return new Response(JSON.stringify({ results: [{ id: 'tpl_p2', name: 'parasail_pago_recibido', status: 'submitted' }], pagination: { next_cursor: null } }), { status: 200 })
+      return new Response(JSON.stringify({ results: [{ id: 'tpl_mc', name: 'pago_recibido', status: 'approved' }], pagination: { next_cursor: 'pag2' } }), { status: 200 })
+    })
+    const { GET } = await import('./whatsapp-check.js')
+    const body = await (await GET(new Request('https://x/api/whatsapp-check?list=1', { headers: { authorization: 'Bearer abc' } }))).json()
+    expect(body.templates.map((t: { id: string }) => t.id)).toEqual(['tpl_mc', 'tpl_p2'])
+    expect(body.suggestedEnv.SUPERCHAT_TPL_PAYMENT_RECEIVED).toBe('tpl_p2')
   })
   it('sin llave de Superchat responde con un error claro y exige la clave de las tareas', async () => {
     vi.stubEnv('CRON_SECRET', 'abc')
