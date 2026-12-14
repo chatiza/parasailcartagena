@@ -8,11 +8,23 @@ Identidad de marca, brand book digital y sitio oficial de **Parasail Cartagena**
 
 | Ruta | Qué es | Indexable |
 |---|---|---|
-| `/` | Sitio oficial: hero, la experiencia, Cartagena desde el cielo, cómo se vive, galería, por qué elegirnos, experiencias compartidas, testimonios, ubicación y cierre. | Sí |
-| `/lanzamiento` | Landing de la campaña de lanzamiento. | Sí |
+| `/` | **Modo espera:** página de pre-lanzamiento de una pantalla. **Modo completo:** sitio oficial (hero, la experiencia, Cartagena desde el cielo, cómo se vive, galería, por qué elegirnos, experiencias compartidas, testimonios, ubicación y cierre). | Sí |
+| `/lanzamiento` | Landing de la campaña de lanzamiento (en modo espera redirige a `/`). | Sí |
 | `/marca` | Brand book digital: 16 secciones, de concepto a estilo de comunicación. | No (`noindex` y bloqueada en robots) |
 | `/marca/aplicaciones` | Uniformes, camisetas, gorras, toallas, botellas, stickers, embarcación, parasail, chalecos, papelería, publicidad, señalización y portadas de redes. | No |
 | `/marca/redes` | Sistema de Instagram: posts, carrusel, stories, reels, destacados, anuncios y campaña de lanzamiento. | No |
+
+## Modo de publicación (espera / completo)
+
+El dominio está en **modo espera**: `/` muestra una sola pantalla de pre-lanzamiento (foto oficial + titular + botón de WhatsApp) y `/lanzamiento` redirige a `/`. La web completa está construida pero no se publica.
+
+Para lanzar la web completa, en `src/config/site.ts` cambia:
+
+```ts
+mode: "espera"  →  mode: "completo"
+```
+
+Haz commit y push a `main`; Vercel publica solo. El brand book (`/marca`) funciona en ambos modos y no se indexa.
 
 ## Arranque rápido
 

@@ -1,0 +1,94 @@
+import { Coordinate, Roseton } from "@/components/brand/graphics";
+import { Logo } from "@/components/brand/Logo";
+import { MediaFrame } from "@/components/media/MediaFrame";
+import { WhatsAppButton, buttonClass } from "@/components/ui/Button";
+import { IconInstagram } from "@/components/ui/icons";
+import { lanzamiento } from "@/config/content";
+import { site } from "@/config/site";
+
+/**
+ * Página de espera (pre-lanzamiento). Una sola pantalla, sin scroll.
+ *
+ * Composición dividida para que la foto oficial (pareja volando con Bocagrande
+ * y el Centro Histórico) se vea limpia, sin texto encima:
+ * - Celular / vertical: foto arriba, bloque de texto en Azul Profundo abajo.
+ * - Computador / horizontal: texto a la izquierda, foto a la derecha.
+ * Todos los tamaños dependen de la altura de la pantalla (svh) para que siempre quepa.
+ * La foto se toma de /public/media/fotos/vuelo-pareja-skyline.jpg (slot "hero");
+ * mientras no exista, se muestra la ilustración de marca.
+ */
+export function Espera() {
+  const ig = site.social.instagram;
+  return (
+    <main
+      id="contenido"
+      className="grid h-svh grid-rows-[minmax(0,54fr)_minmax(0,46fr)] overflow-hidden bg-profundo text-espuma md:landscape:grid-cols-[minmax(400px,46fr)_54fr] md:landscape:grid-rows-1"
+    >
+      {/* ---------- Foto ---------- */}
+      <div className="relative min-h-0 overflow-hidden md:landscape:order-2">
+        <div className="absolute inset-0 animate-[colorear_2.6s_var(--ease-vuelo)_.6s_both]">
+          <MediaFrame id="hero" priority className="absolute! inset-0 h-full w-full" sizes="(orientation: landscape) 58vw, 100vw" />
+        </div>
+        {/* fundido hacia el bloque de texto */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[14%] bg-gradient-to-t from-profundo to-transparent md:landscape:hidden" />
+        <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-[14%] bg-gradient-to-r from-profundo to-transparent md:landscape:block" />
+      </div>
+
+      {/* ---------- Texto ---------- */}
+      <section
+        aria-labelledby="espera-titulo"
+        className="relative isolate flex min-h-0 flex-col overflow-hidden px-[clamp(1.25rem,5vw,4rem)] pt-[clamp(.5rem,3svh,3rem)] pb-[clamp(.75rem,3svh,2rem)] md:landscape:order-1 md:landscape:pb-0 md:landscape:pr-[clamp(1rem,2.5vw,2.5rem)]"
+      >
+        <Roseton className="pointer-events-none absolute -bottom-[24%] -right-[26%] -z-10 hidden w-[58%] opacity-25 md:landscape:block" tone="mono" />
+
+        <div className="flex min-h-0 flex-1 flex-col justify-center">
+          <div className="animate-[aparecer_1s_var(--ease-vuelo)_.2s_both]">
+            <Logo variant="negativo" height={112} priority className="h-[clamp(40px,7svh,64px)]! w-auto! md:landscape:h-[clamp(48px,11svh,112px)]!" />
+          </div>
+
+          <Coordinate className="mt-[clamp(.5rem,2.2svh,2rem)] text-sol">Muy pronto · Cartagena de Indias</Coordinate>
+
+          <h1
+            id="espera-titulo"
+            className="display display-black mt-[clamp(.4rem,1.6svh,1.25rem)] text-[clamp(1.6rem,min(8.6vw,5.4svh),2.6rem)] leading-[0.95] md:landscape:text-[clamp(1.5rem,min(3.7vw,7.4svh),4.6rem)]"
+          >
+            <span className="block animate-[aparecer_1s_var(--ease-vuelo)_.4s_both]">Cartagena</span>
+            <span className="block animate-[aparecer_1s_var(--ease-vuelo)_.55s_both]">está a punto</span>
+            <span className="block animate-[aparecer_1s_var(--ease-vuelo)_.7s_both]">de verse</span>
+            <span className="block animate-[aparecer_1s_var(--ease-vuelo)_.85s_both]">
+              <span className="text-gradient-caribe">diferente.</span>
+            </span>
+          </h1>
+
+          <p className="mt-[clamp(.75rem,2.6svh,2rem)] hidden max-w-md text-[clamp(.95rem,2.1svh,1.125rem)] leading-relaxed text-espuma/80 animate-[aparecer_1s_var(--ease-vuelo)_1s_both] md:landscape:block [@media(max-height:680px)]:hidden!">
+            {lanzamiento.subtitle}
+          </p>
+
+          <div className="mt-[clamp(.75rem,3svh,2.5rem)] flex flex-wrap items-center gap-x-5 gap-y-2 animate-[aparecer_1s_var(--ease-vuelo)_1.15s_both]">
+            <WhatsAppButton placement="espera" context="espera" className="min-h-11 px-6 max-sm:w-full">
+              Quiero ser de los primeros
+            </WhatsAppButton>
+            {ig && (
+              <a href={ig.url} target="_blank" rel="noopener noreferrer" className={buttonClass("claro", "min-h-11 px-6")}>
+                <IconInstagram size={20} /> {ig.handle}
+              </a>
+            )}
+            <a
+              href={`mailto:${site.contact.email}`}
+              className="text-sm text-espuma/70 underline-offset-4 hover:text-espuma hover:underline max-sm:mx-auto [@media(max-height:720px)]:hidden"
+            >
+              {site.contact.email}
+            </a>
+          </div>
+        </div>
+
+        <footer className="hidden items-center justify-between gap-4 py-[clamp(.5rem,2svh,1.5rem)] text-espuma/60 md:landscape:flex">
+          <Coordinate className="text-espuma/60" sun={false}>
+            10°25′N · 75°32′W
+          </Coordinate>
+          <p className="label text-espuma/60">© {new Date().getFullYear()}</p>
+        </footer>
+      </section>
+    </main>
+  );
+}

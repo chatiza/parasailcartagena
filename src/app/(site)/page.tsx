@@ -9,10 +9,20 @@ import { Marquee } from "@/components/home/Marquee";
 import { PorQue } from "@/components/home/PorQue";
 import { Testimonios } from "@/components/home/Testimonios";
 import { Ubicacion } from "@/components/home/Ubicacion";
+import { Espera } from "@/components/launch/Espera";
 import { Header } from "@/components/layout/Header";
+import { site } from "@/config/site";
 import { JsonLd, organizationLd } from "@/lib/seo";
 
 export default function HomePage() {
+  if (site.mode === "espera") {
+    return (
+      <>
+        <JsonLd data={organizationLd()} />
+        <Espera />
+      </>
+    );
+  }
   return (
     <>
       <JsonLd data={organizationLd()} />

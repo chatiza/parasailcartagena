@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { LaunchHero } from "@/components/launch/LaunchHero";
 import { FotoStrip, LaunchCTA, LaunchVideo, Manifiesto, Pilares } from "@/components/launch/LaunchSections";
 import { Header } from "@/components/layout/Header";
 import { Marquee } from "@/components/home/Marquee";
+import { site } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Lanzamiento — Cartagena está a punto de verse diferente",
@@ -23,6 +25,8 @@ const launchNav = [
 ];
 
 export default function LanzamientoPage() {
+  // Antes del lanzamiento solo existe la página de espera en "/".
+  if (site.mode === "espera") redirect("/");
   return (
     <>
       <Header nav={launchNav} heroLogo />

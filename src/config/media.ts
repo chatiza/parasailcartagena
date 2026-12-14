@@ -48,7 +48,7 @@ export const media = {
     src: "/media/fotos/vuelo-pareja-skyline.jpg",
     kind: "photo",
     alt: "Pareja volando en el parasail de Parasail Cartagena con el skyline de Bocagrande y la ciudad amurallada al fondo",
-    focal: "60% 35%",
+    focal: "66% 40%",
     brief: {
       shot: "Pareja en vuelo, brazos arriba, parasail oficial completo en cuadro, Bocagrande a la izquierda y Centro Histórico a la derecha.",
       light: "Sol alto de mañana, cielo azul intenso.",

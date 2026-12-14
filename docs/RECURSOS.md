@@ -13,7 +13,7 @@ El sitio busca cada archivo en la ruta exacta de la tabla. Si existe, lo muestra
 
 Estas dos ya existen en el material de la marca; solo hay que exportarlas y guardarlas con su nombre:
 
-1. `vuelo-pareja-skyline.jpg`: la pareja volando con Bocagrande y el Centro Histórico al fondo. **Retocar** el texto duplicado que aparece junto a "CARTAGENA" en la vela antes de usarla en gran formato.
+1. `vuelo-pareja-skyline.jpg`: la pareja volando con Bocagrande y el Centro Histórico al fondo. **Es la foto de la página de espera.** **Retocar** el texto duplicado que aparece junto a "CARTAGENA" en la vela antes de usarla en gran formato.
 2. `vuelo-pareja-mar.jpg`: la pareja volando sobre mar abierto (vertical).
 
 ## Lista completa

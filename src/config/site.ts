@@ -10,6 +10,15 @@
  */
 
 export const site = {
+  /**
+   * Modo de publicación del dominio.
+   * - "espera":   solo se publica la página de espera (una pantalla, sin scroll) en "/".
+   *               La web completa y /lanzamiento no se muestran.
+   * - "completo": se publica la web completa.
+   * Para lanzar: cambiar a "completo", hacer commit y push a main.
+   */
+  mode: "espera" as "espera" | "completo",
+
   name: "Parasail Cartagena",
   legalName: null as string | null,
   tagline: "Cartagena se vive desde el cielo.",
@@ -96,6 +105,7 @@ export const whatsappMessages = {
   final: "Hola, quiero volar con Parasail Cartagena. ¿Me cuentan cómo reservar?",
   floating: "Hola Parasail Cartagena, tengo una pregunta sobre la experiencia de vuelo.",
   launch: "Hola, vi el lanzamiento de Parasail Cartagena y quiero ser de los primeros en volar. ¿Cómo reservo?",
+  espera: "Hola Parasail Cartagena, vi que muy pronto empiezan los vuelos. Quiero que me avisen cuando abran las reservas.",
   group: "Hola Parasail Cartagena, queremos volar en grupo. ¿Nos ayudan con la reserva?",
   location: "Hola Parasail Cartagena, ¿me comparten la ubicación exacta del punto de encuentro?",
 } as const;
