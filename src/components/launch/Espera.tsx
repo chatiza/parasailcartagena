@@ -22,24 +22,29 @@ export function Espera() {
   return (
     <main
       id="contenido"
-      className="grid h-svh grid-rows-[minmax(0,54fr)_minmax(0,46fr)] overflow-hidden bg-profundo text-espuma md:landscape:grid-cols-[minmax(400px,46fr)_54fr] md:landscape:grid-rows-1"
+      className="grid h-svh grid-rows-[minmax(0,54fr)_minmax(0,46fr)] overflow-hidden bg-profundo bg-[linear-gradient(180deg,#00456F_55%,#00365A)] text-espuma md:landscape:grid-cols-[minmax(400px,46fr)_54fr] md:landscape:grid-rows-1 md:landscape:bg-gradient-horizonte"
     >
       {/* ---------- Foto ---------- */}
-      <div className="relative min-h-0 overflow-hidden md:landscape:order-2">
+      {/* La foto se disuelve (máscara con curva suave) sobre el fondo Horizonte:
+          en horizontal se extiende por debajo del bloque de texto para que el
+          fundido sea largo y no se vea ninguna línea de corte. */}
+      <div className="relative z-0 min-h-0 overflow-hidden fundido-abajo [--fundido:30%] md:landscape:order-2 md:landscape:-ml-[13vw] md:landscape:fundido-izquierda md:landscape:[--fundido:26vw]">
         <div className="absolute inset-0 animate-[colorear_2.6s_var(--ease-vuelo)_.6s_both]">
-          <MediaFrame id="hero" priority className="absolute! inset-0 h-full w-full" sizes="(orientation: landscape) 58vw, 100vw" />
+          <MediaFrame
+            id="hero"
+            priority
+            className="absolute! inset-0 h-full w-full bg-transparent! [&_img]:object-[71%_50%]! md:landscape:[&_img]:object-[58%_50%]!"
+            sizes="(orientation: landscape) 70vw, 100vw"
+          />
         </div>
-        {/* fundido hacia el bloque de texto */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[14%] bg-gradient-to-t from-profundo to-transparent md:landscape:hidden" />
-        <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-[14%] bg-gradient-to-r from-profundo to-transparent md:landscape:block" />
       </div>
 
       {/* ---------- Texto ---------- */}
       <section
         aria-labelledby="espera-titulo"
-        className="relative isolate flex min-h-0 flex-col overflow-hidden px-[clamp(1.25rem,5vw,4rem)] pt-[clamp(.5rem,3svh,3rem)] pb-[clamp(.75rem,3svh,2rem)] md:landscape:order-1 md:landscape:pb-0 md:landscape:pr-[clamp(1rem,2.5vw,2.5rem)]"
+        className="relative isolate z-10 flex min-h-0 flex-col overflow-hidden px-[clamp(1.25rem,5vw,4rem)] pt-[clamp(.5rem,3svh,3rem)] pb-[clamp(.75rem,3svh,2rem)] md:landscape:order-1 md:landscape:pb-0 md:landscape:pr-[clamp(1rem,2.5vw,2.5rem)]"
       >
-        <Roseton className="pointer-events-none absolute -bottom-[24%] -right-[26%] -z-10 hidden w-[58%] opacity-25 md:landscape:block" tone="mono" />
+        <Roseton className="pointer-events-none absolute -bottom-[44%] -left-[16%] -z-10 hidden w-[56%] opacity-[.16] md:landscape:block" tone="mono" />
 
         <div className="flex min-h-0 flex-1 flex-col justify-center">
           <div className="animate-[aparecer_1s_var(--ease-vuelo)_.2s_both]">

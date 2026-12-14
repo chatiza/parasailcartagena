@@ -114,6 +114,21 @@
 @utility bg-gradient-vela { background-image: linear-gradient(120deg, #9DCE3C 0%, #6FC2A9 38%, #4DB7CD 68%, #015CA2 100%); }
 @utility bg-gradient-noche { background-image: linear-gradient(180deg, #001F35 0%, #00365A 55%, #2E3257 100%); }
 @utility bg-gradient-cielo { background-image: linear-gradient(180deg, #015CA2 0%, #4DB7CD 62%, #cde8f4 100%); }
+/* Horizonte: Azul (cielo) → Azul Profundo → Noche (mar). Acompaña una foto de cielo y mar. */
+@utility bg-gradient-horizonte { background-image: linear-gradient(180deg, #015CA2 0%, #00456F 52%, #00365A 100%); }
+
+/* Fundidos de foto: la imagen se vuelve transparente con curva suave (sin línea visible).
+   --fundido = largo del fundido. */
+@utility fundido-izquierda {
+  --mask: linear-gradient(to right, #0000 0, #00000005 calc(var(--fundido, 30%) * .1), #0000001a calc(var(--fundido, 30%) * .2), #00000036 calc(var(--fundido, 30%) * .3), #00000059 calc(var(--fundido, 30%) * .4), #00000080 calc(var(--fundido, 30%) * .5), #000000a7 calc(var(--fundido, 30%) * .6), #000000ca calc(var(--fundido, 30%) * .7), #000000e6 calc(var(--fundido, 30%) * .8), #000000fa calc(var(--fundido, 30%) * .9), #000 var(--fundido, 30%));
+  -webkit-mask-image: var(--mask);
+  mask-image: var(--mask);
+}
+@utility fundido-abajo {
+  --mask: linear-gradient(to top, #0000 0, #00000005 calc(var(--fundido, 24%) * .1), #0000001a calc(var(--fundido, 24%) * .2), #00000036 calc(var(--fundido, 24%) * .3), #00000059 calc(var(--fundido, 24%) * .4), #00000080 calc(var(--fundido, 24%) * .5), #000000a7 calc(var(--fundido, 24%) * .6), #000000ca calc(var(--fundido, 24%) * .7), #000000e6 calc(var(--fundido, 24%) * .8), #000000fa calc(var(--fundido, 24%) * .9), #000 var(--fundido, 24%));
+  -webkit-mask-image: var(--mask);
+  mask-image: var(--mask);
+}
 
 /* Ventana de Vela: máscara en arco (cúpula del parasail = arco colonial) */
 @utility arco-vela { border-top-left-radius: 9999px; border-top-right-radius: 9999px; }

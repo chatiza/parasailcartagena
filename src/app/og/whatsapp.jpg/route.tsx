@@ -9,43 +9,64 @@ import { site } from "@/config/site";
  * Vista previa para WhatsApp (y Facebook, Instagram DM, X, LinkedIn, Telegram).
  * 1200 × 630, JPEG liviano (WhatsApp descarta imágenes pesadas).
  * Se genera en cada despliegue: si existe la foto oficial
- * /public/media/fotos/vuelo-pareja-skyline.jpg, aparece a la derecha;
- * si no, se usa el fondo gráfico de marca.
+ * /public/media/fotos/vuelo-pareja-skyline.jpg, aparece a la derecha fundida
+ * sobre el fondo Horizonte; si no, se usa el fondo gráfico de marca.
  */
 export const dynamic = "force-static";
 
 const W = 1200;
 const H = 630;
 const PANEL = 600; // ancho del bloque de texto
-const PHOTO_W = W - PANEL;
+const PHOTO_X = 470; // la foto empieza debajo del texto…
+const FADE = 270; // …y se disuelve en este largo (curva suave, sin línea de corte)
+const PHOTO_W = W - PHOTO_X;
 
-async function photoDataUrl(root: string) {
+/** Fondo Horizonte (Azul → Azul Profundo → Noche) + foto oficial fundida con máscara suave. */
+async function backgroundDataUrl(root: string) {
   const file = join(root, "public/media/fotos/vuelo-pareja-skyline.jpg");
   if (!existsSync(file)) return null;
-  const img = sharp(file);
-  const meta = await img.metadata();
+  const meta = await sharp(file).metadata();
   if (!meta.width || !meta.height) return null;
-  // Recorte "cover" con foco 66 % horizontal / 40 % vertical: vela y pareja completas.
+
+  // Recorte "cover": vela y pareja completas a la derecha del fundido.
   const scale = Math.max(PHOTO_W / meta.width, H / meta.height);
   const rw = Math.ceil(meta.width * scale);
   const rh = Math.ceil(meta.height * scale);
-  const left = Math.round((rw - PHOTO_W) * 0.66);
-  const top = Math.round((rh - H) * 0.4);
-  const buf = await sharp(file)
-    .resize(rw, rh)
-    .extract({ left, top, width: PHOTO_W, height: H })
-    .jpeg({ quality: 86 })
+  const left = Math.round((rw - PHOTO_W) * 0.55);
+  const top = Math.round((rh - H) * 0.5);
+  const photo = await sharp(file).resize(rw, rh).extract({ left, top, width: PHOTO_W, height: H }).toBuffer();
+
+  // Máscara: 0 → 1 con curva seno (entra y sale suave).
+  const mask = Buffer.alloc(PHOTO_W * H);
+  for (let x = 0; x < PHOTO_W; x++) {
+    const t = Math.min(1, x / FADE);
+    const a = Math.round(255 * (0.5 - 0.5 * Math.cos(Math.PI * t)));
+    for (let y = 0; y < H; y++) mask[y * PHOTO_W + x] = a;
+  }
+  const faded = await sharp(photo)
+    .joinChannel(mask, { raw: { width: PHOTO_W, height: H, channels: 1 } })
+    .png()
+    .toBuffer();
+
+  const horizonte = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">` +
+      `<stop offset="0" stop-color="#015CA2"/><stop offset=".52" stop-color="#00456F"/><stop offset="1" stop-color="#00365A"/>` +
+      `</linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>`,
+  );
+  const buf = await sharp(horizonte)
+    .composite([{ input: faded, left: PHOTO_X, top: 0 }])
+    .jpeg({ quality: 90 })
     .toBuffer();
   return `data:image/jpeg;base64,${buf.toString("base64")}`;
 }
 
 export async function GET() {
   const root = process.cwd();
-  const [logo, display, mono, photo] = await Promise.all([
+  const [logo, display, mono, background] = await Promise.all([
     readFile(join(root, "public/brand/logo/parasail-cartagena-negativo.png")),
     readFile(join(root, "src/app/_fonts/archivo-expanded-800.ttf")),
     readFile(join(root, "src/app/_fonts/ibm-plex-mono-500.ttf")),
-    photoDataUrl(root),
+    backgroundDataUrl(root),
   ]);
   const logoSrc = `data:image/png;base64,${logo.toString("base64")}`;
   const ratio = logo.readUInt32BE(16) / logo.readUInt32BE(20);
@@ -54,7 +75,11 @@ export async function GET() {
 
   const png = new ImageResponse(
     (
-      <div style={{ width: W, height: H, display: "flex", background: "#00456F" }}>
+      <div style={{ width: W, height: H, display: "flex", position: "relative", background: "#00456F" }}>
+        {background && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={background} width={W} height={H} alt="" style={{ position: "absolute", left: 0, top: 0 }} />
+        )}
         {/* Bloque de texto */}
         <div style={{ width: PANEL, height: H, display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 56px", color: "#FFFFFF" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -74,27 +99,21 @@ export async function GET() {
           </div>
         </div>
 
-        {/* Foto oficial o fondo de marca */}
-        <div style={{ width: PHOTO_W, height: H, display: "flex", position: "relative", overflow: "hidden" }}>
-          {photo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={photo} width={PHOTO_W} height={H} alt="" />
-          ) : (
-            <div style={{ width: PHOTO_W, height: H, display: "flex", position: "relative", background: "linear-gradient(180deg, #015CA2 0%, #4DB7CD 62%, #00456F 62%, #00365A 100%)" }}>
-              {[
-                { r: 300, w: 34, c: "#015CA2" },
-                { r: 266, w: 26, c: "#9DCE3C" },
-                { r: 240, w: 20, c: "#4DB7CD" },
-              ].map(({ r, w, c }) => (
-                <div key={c} style={{ position: "absolute", left: PHOTO_W / 2 - r, top: 391 - r, width: r * 2, height: r * 2, borderRadius: 9999, border: `${w}px solid ${c}`, display: "flex" }} />
-              ))}
-              <div style={{ position: "absolute", left: PHOTO_W / 2 - 70, top: 321, width: 140, height: 140, borderRadius: 9999, background: "#F7C304", display: "flex" }} />
-              <div style={{ position: "absolute", left: 0, top: 391, width: PHOTO_W, height: H - 391, background: "linear-gradient(180deg, #00456F, #00365A)", display: "flex" }} />
-            </div>
-          )}
-          {/* fundido hacia el bloque de texto */}
-          <div style={{ position: "absolute", left: 0, top: 0, width: 90, height: H, background: "linear-gradient(90deg, #00456F, rgba(0,69,111,0))", display: "flex" }} />
-        </div>
+        {/* Sin foto: fondo gráfico de marca */}
+        {!background && (
+          <div style={{ width: W - PANEL, height: H, display: "flex", position: "relative", overflow: "hidden", background: "linear-gradient(180deg, #015CA2 0%, #4DB7CD 62%, #00456F 62%, #00365A 100%)" }}>
+            {[
+              { r: 300, w: 34, c: "#015CA2" },
+              { r: 266, w: 26, c: "#9DCE3C" },
+              { r: 240, w: 20, c: "#4DB7CD" },
+            ].map(({ r, w, c }) => (
+              <div key={c} style={{ position: "absolute", left: (W - PANEL) / 2 - r, top: 391 - r, width: r * 2, height: r * 2, borderRadius: 9999, border: `${w}px solid ${c}`, display: "flex" }} />
+            ))}
+            <div style={{ position: "absolute", left: (W - PANEL) / 2 - 70, top: 321, width: 140, height: 140, borderRadius: 9999, background: "#F7C304", display: "flex" }} />
+            <div style={{ position: "absolute", left: 0, top: 391, width: W - PANEL, height: H - 391, background: "linear-gradient(180deg, #00456F, #00365A)", display: "flex" }} />
+            <div style={{ position: "absolute", left: 0, top: 0, width: 120, height: H, background: "linear-gradient(90deg, #00456F, rgba(0,69,111,0))", display: "flex" }} />
+          </div>
+        )}
 
         {/* Franja Gradiente Brisa */}
         <div style={{ position: "absolute", left: 0, bottom: 0, width: W, height: 8, background: "linear-gradient(90deg, #EBE916, #9DCE3C, #51CBC0)", display: "flex" }} />
