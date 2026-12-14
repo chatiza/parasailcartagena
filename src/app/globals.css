@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* El panel (panel/) es otra app con su propio Tailwind: no se escanea para la web. */
+@source not "../../panel";
 
 /* =============================================================
    PARASAIL CARTAGENA — Design tokens (espejo de src/brand/tokens.ts)

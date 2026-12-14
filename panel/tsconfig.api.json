@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "files": ["api/checkout.ts", "api/bold-webhook.ts", "api/booking-status.ts", "api/expire-bookings.ts", "api/resync-sheet.ts", "api/whatsapp-check.ts", "api/chat.ts", "api/admin.ts", "api/ads-report.ts", "api/report-view.ts", "api/campaigns.ts", "api/quote.ts"]
+}
