@@ -85,6 +85,7 @@ beforeEach(() => {
     SUPABASE_URL: 'https://x.supabase.co',
     SUPABASE_SERVICE_ROLE_KEY: 'k',
     BOLD_API_KEY: 'bold',
+    WEB_CHECKOUT: 'on',
     RATE_LIMIT_SALT: 'sal',
   }))
     vi.stubEnv(k, v)
