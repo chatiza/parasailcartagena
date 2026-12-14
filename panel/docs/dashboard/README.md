@@ -361,7 +361,7 @@ API (todo solo administrador): `GET /api/admin/kpis?month=AAAA-MM`, `GET /api/ad
 
 **Nombre del cliente de las ventas del proveedor** (migración `20261215000000_availability_customer_name.sql`, suelta: `docs/dashboard/aplicar-nombre-del-cliente.sql`; **aplicarla antes de publicar**): cada venta que registra el proveedor guarda el nombre de su cliente (`inventory_movements.customer_name`, 2 a 120 letras; el panel lo pide). Lo ve **solo ese proveedor** (RLS de la tabla, sin auditoría): ni el administrador ni otros proveedores; ni el tablero ni la lista de usuarios lo devuelven (pruebas N1–N6). `record_inventory_units` recibe `p_customer` al final.
 
-**Cierre de cada salida** (migración `20261216000000_availability_turn_closed.sql`, suelta: `docs/dashboard/aplicar-cierre-de-salidas.sql`; **aplicarla antes de publicar**): cada salida se cierra **30 minutos después de su hora** (hora de Colombia). La de 5:30 a. m. cierra a las 6:00 a. m. («el día se cierra a las 6 a. m. porque se sale a las 5 a. m.»); las de la tarde, 30 minutos después de la suya. Después del cierre el proveedor ya no registra ventas para ese día en esa salida: la base las rechaza (`turn_closed`, disparador en `inventory_movements`) y el panel la muestra **«Ya salió»** en gris, sin el botón de registrar. Los ajustes (correcciones) siguen permitidos. No toca las reservas de la empresa (la web ya cierra la salida de la mañana a las 8:00 p. m. del día anterior). Pruebas K1–K7.
+**Cierre de cada salida** (migración `20261216000001_availability_turn_closed.sql`, suelta: `docs/dashboard/aplicar-cierre-de-salidas.sql`; **aplicarla antes de publicar**): cada salida se cierra **30 minutos después de su hora** (hora de Colombia). La de 5:30 a. m. cierra a las 6:00 a. m. («el día se cierra a las 6 a. m. porque se sale a las 5 a. m.»); las de la tarde, 30 minutos después de la suya. Después del cierre el proveedor ya no registra ventas para ese día en esa salida: la base las rechaza (`turn_closed`, disparador en `inventory_movements`) y el panel la muestra **«Ya salió»** en gris, sin el botón de registrar. Los ajustes (correcciones) siguen permitidos. No toca las reservas de la empresa (la web ya cierra la salida de la mañana a las 8:00 p. m. del día anterior). Pruebas K1–K7.
 
 **Hotel y contacto del cliente en las ventas del proveedor** (migración `20261217000000_availability_sale_contact.sql`, suelta: `docs/dashboard/aplicar-hotel-y-contacto-del-cliente.sql`): al registrar una venta, el proveedor puede anotar (opcional) el **hotel** del cliente y su **WhatsApp** (número o usuario de WhatsApp). Se ven en Reservas («Tu venta»: hotel con mapa y botón de WhatsApp si es un número) y en el Historial, donde **se pueden agregar o cambiar después** («Editar hotel y contacto»). Van en una tabla aparte (`inventory_sale_contacts`) porque los movimientos son inmutables; `set_sale_contact(id, hotel, contacto)` solo acepta ventas propias. Privacidad: lo ve **solo ese proveedor** (RLS por `created_by`; ni el administrador ni otros proveedores). Si el SQL no está aplicado, el panel funciona igual, sin esos dos datos. Pruebas HC1–HC7.
 
@@ -427,7 +427,7 @@ Pruebas: `supabase/tests/driver_scenarios.sql` (D1–D24, incluido el barrido de
 
 **Para qué:** escribir siempre igual el hotel de recogida y tener su **ubicación**, para que la ruta del conductor llegue al punto exacto.
 
-* **Es interno de los buscadores** (no hay botón ni pantalla «Hoteles» para el equipo): el buscador del hotel en **Nueva venta** y en el panel de **disponibilidad** (Registrar e Historial) sugiere todo el catálogo al escribir. Si el hotel no está, «Crear»/«Agregar» lo deja escrito **y lo agrega al catálogo** para todos. En disponibilidad la lista es el catálogo completo + los hoteles de las reservas + los que ese proveedor anotó; un mismo hotel escrito distinto sale una sola vez, con el nombre del catálogo (migración `20261222000000_hotel_names_catalog.sql`).
+* **Es interno de los buscadores** (no hay botón ni pantalla «Hoteles» para el equipo): el buscador del hotel en **Nueva venta** y en el panel de **disponibilidad** (Registrar e Historial) sugiere todo el catálogo al escribir. Si el hotel no está, «Crear»/«Agregar» lo deja escrito **y lo agrega al catálogo** para todos. En disponibilidad la lista es el catálogo completo + los hoteles de las reservas + los que ese proveedor anotó; un mismo hotel escrito distinto sale una sola vez, con el nombre del catálogo (migración `20261222000001_hotel_names_catalog.sql`).
 * **Administrador:** *Configuración → Hoteles (catálogo)* para corregir nombres, tipo, sector y ubicación, o desactivar repetidos.
 * **Agregar:** nombre, tipo (hotel, posada nativa, hostal, apartamento, casa, otro), sector (sugeridos), dirección o referencia, teléfono y **ubicación**: «Usar mi ubicación (estoy en el hotel)» con el GPS del celular, o pegar las coordenadas / el enlace largo de Google Maps. **Sin duplicados:** el nombre se compara sin tildes, mayúsculas, signos ni «Hotel»/«Posada» al inicio; si ya existe, avisa y usa el existente (y le completa la ubicación si no la tenía).
 * **Carga inicial:** 86 alojamientos con ubicación tomados de OpenStreetMap (datos © colaboradores de OpenStreetMap, ODbL; 46 hoteles, 27 posadas, 10 hostales, apartamentos y casas; el sector se calculó por la ubicación y es aproximado). OpenStreetMap no tiene todas las posadas de Cartagena: el equipo agrega las que falten.
@@ -473,7 +473,7 @@ En **Configuración → Conductores → «Mensajes de WhatsApp del conductor»**
 
 **Destino de la ruta:** si hay transporte, la ruta del conductor termina en el punto de encuentro (`VITE_MEETING_POINT_QUERY`, PENDIENTE: dirección o coordenadas del muelle; `driverMeetingPoint` en `src/config/business.ts`). `driverDestinations` permite un destino distinto por producto (hoy vacío).
 
-**Base de datos** (migración `20261225000000_driver_message_templates.sql`, suelta en `docs/dashboard/aplicar-mensajes-del-conductor.sql`; solo agrega): tabla `driver_message_templates` (sin lectura directa), funciones `driver_message_templates()` (administrador: todos; conductor: los de sus productos) y `admin_save_driver_message`. Pruebas: `supabase/tests/driver_scenarios.sql` (M1–M7) y `src/admin/driver.test.tsx`.
+**Base de datos** (migración `20261225000001_driver_message_templates.sql`, suelta en `docs/dashboard/aplicar-mensajes-del-conductor.sql`; solo agrega): tabla `driver_message_templates` (sin lectura directa), funciones `driver_message_templates()` (administrador: todos; conductor: los de sus productos) y `admin_save_driver_message`. Pruebas: `supabase/tests/driver_scenarios.sql` (M1–M7) y `src/admin/driver.test.tsx`.
 
 ## 9. Pendientes y límites (honestos)
 
@@ -1105,7 +1105,7 @@ Superchat (Web 2, Instagram, Linktree, Referido…), la venta muestra y cuenta *
   Lo llena la sincronización (al guardar un cliente y en el repaso horario; nunca se borra uno ya guardado) y el panel al cambiarlo desde
   Ventas. Los clientes que ya existían se llenan solos en el repaso: primero los celulares de las ventas de los últimos 60 días (cada hora), y los
   que escribieron en los últimos 45 días. Con dos clientes del mismo celular manda el que escribió antes de la venta.
-* **Requiere** la migración `20270207000000_lead_origin_label.sql` (`docs/dashboard/aplicar-origen-del-lead.sql`). Si el código se publica antes,
+* **Requiere** la migración `20270207000001_lead_origin_label.sql` (`docs/dashboard/aplicar-origen-del-lead.sql`). Si el código se publica antes,
   nada se rompe: el panel sigue mostrando «Otros» / «Sin anuncio» como antes y la sincronización no guarda el origen tal cual.
 * Pruebas: `supabase/tests/lead_origin_scenarios.sql`, `api/leads-sync.test.ts` y `src/admin/announcementsKpis.test.tsx`.
 
@@ -1192,7 +1192,7 @@ Al registrarse una venta, Copiloto le manda por Telegram el **mismo reporte del 
 * **Si no sale:** queda en Auditoría → Errores (fuente `craby`). La venta nunca se frena por esto.
 * **Código:** `api/_lib/crabySaleReport.ts` (usa `src/admin/saleReport.ts`, el mismo del botón). Se llama desde `callRpc` (`create_manual_sale`, `convert_quote`), `quote-payments.ts`, `bold-webhook.ts` y `paid-effects.ts`.
 
-SQL: `docs/dashboard/aplicar-craby-reporte-venta.sql` (migración `20270208000000_craby_sale_report.sql`). Solo agrega una tabla, dos columnas y funciones. Requiere los SQL de Copiloto en Telegram y en WhatsApp.
+SQL: `docs/dashboard/aplicar-craby-reporte-venta.sql` (migración `20270208000001_craby_sale_report.sql`). Solo agrega una tabla, dos columnas y funciones. Requiere los SQL de Copiloto en Telegram y en WhatsApp.
 
 Pruebas en Postgres real: `supabase/tests/craby_sale_report_scenarios.sql` (15 comprobaciones). Servidor: `api/crabySaleReport.test.ts` (7 casos).
 

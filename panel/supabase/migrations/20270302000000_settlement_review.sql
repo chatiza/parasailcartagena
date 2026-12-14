@@ -18,7 +18,7 @@
 -- valores por defecto, las llamadas de antes siguen funcionando igual). El cuerpo es el vigente (20261111000000 + lo cobrado por el dueño,
 -- 20270212000000, + el dinero del proveedor recibido por traslados, 20270223000000) con el filtro agregado.
 --
--- SOLO AGREGA: dos columnas, una tabla y funciones. No cambia ni borra datos. Requiere 20270223000000_transfer_provider_money.sql.
+-- SOLO AGREGA: dos columnas, una tabla y funciones. No cambia ni borra datos. Requiere 20270223000001_transfer_provider_money.sql.
 -- Idempotente y en una transacción.
 -- ============================================================================================================
 begin;

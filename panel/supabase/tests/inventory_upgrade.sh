@@ -56,7 +56,7 @@ mapfile -t ALL < <(ls migrations/*.sql)
 mapfile -t LATER < <(ls migrations/*.sql | grep '_availability_' | grep -v '20261208000000_availability_control')
 AVAIL=(migrations/20261208000000_availability_control.sql "${LATER[@]}")
 # Migraciones de Anuncios (los pasos 8 y 9 arman la base SIN ellas): por su nombre o por su encabezado «-- Anuncios ·», porque no todas
-# llevan «ads» en el nombre (p. ej. 20270207000000_lead_origin_label, que agrega una columna a superchat_leads).
+# llevan «ads» en el nombre (p. ej. 20270207000001_lead_origin_label, que agrega una columna a superchat_leads).
 mapfile -t ADS < <({ ls migrations/*.sql | grep -E 'announcements_kpis|ad_attribution|_ads_'; grep -l '^-- Anuncios ·' migrations/*.sql; } | sort -u)
 not_ads() { grep -v -x -F -f <(printf '%s\n' "${ADS[@]}"); }
 new_db "${ALL[@]}"

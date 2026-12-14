@@ -1,10 +1,10 @@
 -- ============================================================================================================
 -- OPERADOR ALTERNATIVO · Fase 3: reportes, lista de reservas, confirmación al operador y aviso de cambio.
 --
---  1. admin_bookings: la misma vista de 20270223000000_transfer_provider_money (cancelaciones, traslados y dinero del proveedor) con 3
+--  1. admin_bookings: la misma vista de 20270223000001_transfer_provider_money (cancelaciones, traslados y dinero del proveedor) con 3
 --     columnas nuevas AL FINAL: fulfillment, operator_id y operator_name (la lista de reservas marca «Operador alterno»). Las dos
 --     migraciones definen la vista idéntica, así el resultado es el mismo en cualquier orden. Requiere aplicar ANTES 20270220000000 y
---     20270223000000_transfer_provider_money.
+--     20270223000001_transfer_provider_money.
 --  2. alternative_month(mes) y el cierre del mes (month_report): por FECHA DE LA VENTA (igual que «Ventas del mes»), cuántas ventas
 --     fueron con capacidad habitual y cuántas con operador alternativo; de las alternativas: valor de la venta, lo que se le paga al
 --     operador y la utilidad de Parasail Cartagena, por operador, por asesor y la lista. Totales nuevos: alt_sales_n / alt_sales_cop / alt_pax /
