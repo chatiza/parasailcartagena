@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
-# Prueba de ACTUALIZACIÓN de una base EN USO (como producción) con el control de disponibilidad, usando los MISMOS archivos que se pegan
-# en Supabase (docs/dashboard/*.sql). La usa run.sh: inventory_upgrade.sh
-#   1. Base con todas las migraciones ANTERIORES y llena de datos reales de los demás escenarios (reservas web y manuales, pagos,
-#      reembolsos, cierres de mes, liquidaciones, visitas, potenciales, usuarios de todos los roles…).
-#   2. verificar-antes → todo ✅.   3. probar (ensayo) → corre sin error y no deja NADA.
-#   4. aplicar → no cambia ni un dato existente.   5. revertir → todo vuelve a como estaba.   6. aplicar otra vez (después de revertir).
+# Prueba del control de disponibilidad sobre una base EN USO (como producción). La usa run.sh: DB=<base> inventory_upgrade.sh
+# Parasail Cartagena se instala con las migraciones (supabase/migrations): no hay scripts para pegar en el panel de Supabase como en el
+# panel original (verificar-antes / probar / aplicar / revertir), así que esos pasos ya no existen y aquí se prueban las migraciones mismas.
+#   1. Base con TODAS las migraciones y llena de datos reales de los demás escenarios (reservas web y manuales, pagos, reembolsos,
+#      cierres de mes, liquidaciones, potenciales, usuarios de varios roles…).
+#   2. Volver a aplicar el control de disponibilidad y sus migraciones posteriores (dos veces) → no cambia ni un dato existente.
 #   7. Con los datos existentes y sin capacidad: todo funciona como antes. Con capacidad: el tablero cuadra con las reservas reales.
-#   8. Orden: el SQL se puede aplicar aunque falten las migraciones de Anuncios (no depende de ellas).
+#   8. Las migraciones se aplican sin las de Anuncios y las pruebas de inventario pasan (no depende de ellas).
+#   9. Si falta una migración anterior, la del control de disponibilidad falla sin dejar nada a medias (corre en una transacción).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PGTZ=America/Bogota
-DB=parasail_upgrade
+DB=${DB:-parasail_upgrade}
 D=../docs/dashboard
 q() { psql -qtA -v ON_ERROR_STOP=1 -d "$DB" "$@"; }
 quiet() { q "$@" 2>&1 | { grep -v '^$' | grep -v 'NOTICE:' || true; }; }
@@ -48,122 +49,61 @@ NEW_FUNCS="select count(*) from pg_proc p join pg_namespace n on n.oid = p.prona
   'record_inventory_units', 'correct_inventory_movement', 'admin_inventory_config', 'admin_save_inventory_turn', 'admin_set_inventory_override',
   'admin_availability_users', 'admin_set_staff_products', 'admin_set_recipient_product'))"
 
-# ---------- 1. Base en uso: migraciones anteriores + datos de los demás escenarios ----------
-# BEFORE: todo lo que NO es de disponibilidad (como estaba producción antes), sin importar su número: las de Anuncios posteriores
-# (detalle de la atribución, tablero por periodo, ads_*…) solo dependen de Anuncios. LATER: las de disponibilidad posteriores a la base
-# (hotel de recogida, nombre del cliente…), que sí dependen de ella. Así una migración nueva de otro módulo no exige tocar esta lista.
-# El rol Conductor (driver_role) depende de disponibilidad: tampoco va en la base «antigua» (tiene sus propias pruebas).
-mapfile -t BEFORE < <(ls migrations/*.sql | grep -v -E '_availability_|_driver_|_hotel_names')
+# ---------- 1. Base en uso: todas las migraciones + datos de los demás escenarios ----------
+# ALL: todas las migraciones, en orden (como una instalación nueva de Parasail). AVAIL: el control de disponibilidad (20261208000000) y
+# sus migraciones posteriores (hotel de recogida, nombre del cliente…), que se vuelven a aplicar sobre la base en uso.
+mapfile -t ALL < <(ls migrations/*.sql)
 mapfile -t LATER < <(ls migrations/*.sql | grep '_availability_' | grep -v '20261208000000_availability_control')
+AVAIL=(migrations/20261208000000_availability_control.sql "${LATER[@]}")
 # Migraciones de Anuncios (los pasos 8 y 9 arman la base SIN ellas): por su nombre o por su encabezado «-- Anuncios ·», porque no todas
 # llevan «ads» en el nombre (p. ej. 20270207000000_lead_origin_label, que agrega una columna a superchat_leads).
 mapfile -t ADS < <({ ls migrations/*.sql | grep -E 'announcements_kpis|ad_attribution|_ads_'; grep -l '^-- Anuncios ·' migrations/*.sql; } | sort -u)
 not_ads() { grep -v -x -F -f <(printf '%s\n' "${ADS[@]}"); }
-new_db "${BEFORE[@]}"
-for s in admin_scenarios booking_time_scenarios booking_people_scenarios booking_document_scenarios manual_sale_infants_scenarios visits_scenarios visit_reschedule_scenarios \
+new_db "${ALL[@]}"
+for s in admin_scenarios booking_time_scenarios booking_people_scenarios booking_document_scenarios manual_sale_infants_scenarios \
          booking_leads_scenarios prospects_scenarios prospect_reminder_scenarios ad_attribution_scenarios; do
   quiet -f "tests/$s.sql" >/dev/null
 done
 [ "$(q -c "select count(*) >= 40 and count(*) filter (where source = 'manual' and start_time is null) > 0 and count(*) filter (where booking_status = 'cancelled') > 0 from bookings")" = t ] \
   || fail "la base de prueba no tiene datos variados"
 [ "$(q -c "select count(distinct role) >= 4 from staff")" = t ] && [ "$(q -c "select count(*) > 0 from month_closings")" = t ] || fail "faltan usuarios o cierres"
+[ "$(q -c "$NEW_OBJECTS")" = 7 ] || fail "la instalación no creó las 7 tablas/vistas del control de disponibilidad"
 ok "1. base en uso: $(q -c "select count(*) from bookings") reservas, $(q -c "select count(*) from payments") pagos, $(q -c "select count(*) from staff") usuarios, $(q -c "select count(*) from month_closings") cierres"
 before=$(q -c "$SNAP")
 
-# ---------- 2. Verificación previa (solo lee) ----------
-check=$(q -f "$D/verificar-antes-control-de-disponibilidad.sql")
-echo "$check" | grep -q '❌' && { echo "$check" >&2; fail "la verificación previa marcó algo"; }
-[ "$(echo "$check" | grep -c '✅ OK')" = 10 ] || { echo "$check" >&2; fail "la verificación previa no devolvió sus 10 filas"; }
-echo "$check" | grep -q 'No: es la primera vez' || fail "la verificación previa no detectó que es la primera vez"
-[ "$(q -c "$SNAP")" = "$before" ] || fail "la verificación previa cambió datos"
-ok "2. verificar-antes: 10 de 10 en ✅ y no cambia nada"
-
-# ---------- 3. Ensayo: corre todo y lo deshace ----------
-quiet -f "$D/probar-control-de-disponibilidad.sql"
-[ "$(q -c "$NEW_OBJECTS")" = 0 ] && [ "$(q -c "$NEW_FUNCS")" = 0 ] || fail "el ensayo dejó objetos creados"
-[ "$(q -c "select count(*) from pg_trigger where tgname = 'bookings_zz_inventory_guard_t'")" = 0 ] || fail "el ensayo dejó el disparador"
-q -c "select pg_get_constraintdef(oid) from pg_constraint where conname = 'staff_role_check'" | grep -q availability && fail "el ensayo dejó el rol nuevo"
-[ "$(q -c "$SNAP")" = "$before" ] || fail "el ensayo cambió datos"
-ok "3. probar (ensayo): corre de principio a fin sin error y no deja nada"
-
-# ---------- 4. Aplicar ----------
-quiet -f "$D/aplicar-control-de-disponibilidad.sql"
-[ "$(q -c "$NEW_OBJECTS")" = 7 ] || fail "aplicar no creó las 7 tablas/vistas"
-[ "$(q -c "$SNAP")" = "$before" ] || { echo "antes:   $before" >&2; echo "después: $(q -c "$SNAP")" >&2; fail "aplicar cambió datos existentes"; }
-again=$(q -f "$D/verificar-antes-control-de-disponibilidad.sql")
-echo "$again" | grep -q 'Ya existen' || fail "la verificación no detecta que ya se aplicó"
-echo "$again" | grep -q '❌' && { echo "$again" >&2; fail "ya aplicado, la verificación no debe marcar nada (sus propias funciones no son un choque)"; }
-ok "4. aplicar: crea todo y no cambia ni un dato existente (reservas, pagos, usuarios, cierres, auditoría…)"
-
-# ---------- 5. Revertir ----------
-quiet -f "$D/revertir-control-de-disponibilidad.sql"
-[ "$(q -c "$NEW_OBJECTS")" = 0 ] && [ "$(q -c "$NEW_FUNCS")" = 0 ] || fail "revertir dejó objetos"
-[ "$(q -c "select count(*) from pg_trigger where tgname = 'bookings_zz_inventory_guard_t'")" = 0 ] || fail "revertir dejó el disparador"
-[ "$(q -c "$SNAP")" = "$before" ] || fail "revertir cambió datos existentes"
-adm=$(q -c "select user_id from staff where role = 'admin' and active limit 1")
-q -c "select set_config('request.jwt.claim.sub', '$adm', false), set_config('request.jwt.claim.role', 'authenticated', false)" >/dev/null
-[ "$(q -c "set role authenticated; select set_config('request.jwt.claim.sub', '$adm', true); select coalesce((select 'ok' from (select public.admin_create_staff(gen_random_uuid(), 'availability', 'X')) z), 'ok')" 2>&1 | grep -c invalid_role)" = 1 ] \
-  || fail "después de revertir, admin_create_staff no volvió a su versión anterior"
-quiet -f "$D/revertir-control-de-disponibilidad.sql"   # dos veces: sin error
-ok "5. revertir: quita todo, deja los datos exactamente como estaban y se puede ejecutar dos veces"
-
-# ---------- 6. Aplicar otra vez (después de revertir) y una tercera (idempotente) ----------
-quiet -f "$D/aplicar-control-de-disponibilidad.sql"
-quiet -f "$D/aplicar-control-de-disponibilidad.sql"
-[ "$(q -c "$NEW_OBJECTS")" = 7 ] && [ "$(q -c "$SNAP")" = "$before" ] || fail "re-aplicar después de revertir falló"
-ok "6. aplicar de nuevo tras revertir, y otra vez más: sin error y sin tocar datos"
-# Producción tiene la vista de reservas del guía SIN el hotel (versión anterior de 20261208): se recrea así, como está allá.
-q -c "drop view public.availability_bookings" >/dev/null
-q >/dev/null <<'SQL'
-create view public.availability_bookings as
-select b.id, b.date, b.experience_id, b.slot_id, b.start_time, public.inventory_turn(b.experience_id, b.slot_id, b.start_time) as turn,
-  b.plan_name, b.holder_name, b.holder_phone, b.adults, b.children, b.infants, (b.adults + b.children) as pax, b.booking_status, b.attendance_status,
-  (b.total_cop - b.discount_cop) as payable_cop, greatest(f.received_cop - f.refunded_cop, 0) as paid_cop,
-  greatest(b.total_cop - b.discount_cop - greatest(f.received_cop - f.refunded_cop, 0), 0) as balance_cop, b.created_at
-from public.bookings b join public.booking_finance_def f on f.booking_id = b.id
-where public.app_role() = 'availability' and b.booking_status in ('confirmed', 'rescheduled', 'reschedule_requested', 'completed')
-  and b.experience_id = any(public.app_products());
-grant select on public.availability_bookings to authenticated;
--- …y sin el nombre del cliente: historial sin la columna y la función de registrar con 5 parámetros.
-drop view public.my_inventory_movements;
-drop function public.record_inventory_units(text, date, text, int, text, text);
-alter table public.inventory_movements drop column customer_name;
-create view public.my_inventory_movements with (security_invoker = true) as
-select m.id, m.created_at, m.experience_id, m.activity_date, m.turn, m.units, m.kind, m.corrects_id, m.note,
-       case when m.kind = 'sale' then m.units + coalesce((select sum(a.units) from public.inventory_movements a where a.corrects_id = m.id), 0) end::int as net_units
-  from public.inventory_movements m;
-grant select on public.my_inventory_movements to authenticated;
-create function public.record_inventory_units(p_experience text, p_date date, p_turn text, p_units int, p_note text default null) returns json
-  language sql as $f$ select null::json $f$;
-SQL
-# Las migraciones posteriores (hotel de recogida…) sobre esa base en uso, dos veces; y después volver a aplicar disponibilidad y otra vez
-# las posteriores: los archivos se pueden ejecutar en cualquier orden, sin error y sin tocar datos.
-for f in "${LATER[@]}"; do quiet -f "$f"; quiet -f "$f"; done
-quiet -f "$D/aplicar-control-de-disponibilidad.sql"
-for f in "${LATER[@]}"; do quiet -f "$f"; done
-[ "$(q -c "$NEW_OBJECTS")" = 7 ] && [ "$(q -c "$SNAP")" = "$before" ] || fail "las migraciones posteriores cambiaron datos"
-[ "$(q -c "select count(*) from information_schema.columns where table_name = 'availability_bookings' and column_name = 'lodging'")" = 1 ] || fail "falta la columna del hotel de recogida"
+# ---------- 2. Volver a aplicar el control de disponibilidad sobre la base en uso (dos veces) ----------
+for f in "${AVAIL[@]}"; do quiet -f "$f"; done
+[ "$(q -c "$NEW_OBJECTS")" = 7 ] || fail "volver a aplicar dejó de tener las 7 tablas/vistas"
+[ "$(q -c "$SNAP")" = "$before" ] || { echo "antes:   $before" >&2; echo "después: $(q -c "$SNAP")" >&2; fail "volver a aplicar cambió datos existentes"; }
+for f in "${AVAIL[@]}"; do quiet -f "$f"; done
+[ "$(q -c "$NEW_OBJECTS")" = 7 ] && [ "$(q -c "$SNAP")" = "$before" ] || fail "aplicar por tercera vez falló o cambió datos"
+[ "$(q -c "select count(*) from pg_trigger where tgname = 'bookings_zz_inventory_guard_t'")" = 1 ] || fail "falta (o se duplicó) el disparador del inventario"
 [ "$(q -c "select string_agg(pg_get_function_identity_arguments(oid), ' | ') from pg_proc where proname = 'record_inventory_units'")" = "p_experience text, p_date date, p_turn text, p_units integer, p_note text, p_customer text" ] \
   || fail "debe quedar UNA sola función de registrar, la que recibe el nombre del cliente"
-[ "$(q -c "select count(*) from information_schema.columns where table_name = 'my_inventory_movements' and column_name = 'customer_name'")" = 1 ] || fail "falta el nombre del cliente en el historial"
-ok "6b. sobre la base como está en producción (sin hotel ni nombre del cliente): las migraciones posteriores (${#LATER[@]}: hotel de recogida y nombre del cliente) y volver a aplicar todo en cualquier orden, sin error, sin funciones duplicadas y sin tocar datos"
+ok "2. volver a aplicar el control de disponibilidad y sus ${#LATER[@]} migraciones posteriores, dos veces: sin error, sin duplicados y sin tocar datos (reservas, pagos, usuarios, cierres, auditoría…)"
+
+adm=$(q -c "select user_id from staff where role = 'admin' and active limit 1")
 
 # ---------- 7. Con los datos existentes ----------
 as_admin() { q -c "set role authenticated; select set_config('request.jwt.claim.sub', '$adm', true), set_config('request.jwt.claim.role', 'authenticated', true); $1" | tail -1; }
 web=$(q -c "select id from bookings where source = 'web' and booking_status in ('confirmed', 'completed') and booking_status <> 'cancelled' order by date desc limit 1")
-manual=$(q -c "select id from bookings where source = 'manual' and booking_status = 'confirmed' and experience_id = 'cabalgata' and start_time is null order by date desc limit 1")
+manual=$(q -c "select id from bookings where source = 'manual' and booking_status = 'confirmed' and experience_id = 'parasail' and start_time is null order by date desc limit 1")
+[ -n "$web" ] && [ -n "$manual" ] || fail "faltan una reserva web confirmada y una venta manual de parasail sin hora en los datos"
 # 7a. Sin capacidad configurada, todo lo de siempre funciona sobre reservas existentes.
 q -c "update bookings set attendance_status = 'attended' where id = '$web'" >/dev/null
 q -c "update bookings set notes = coalesce(notes, '') || ' prueba' where id = '$manual'" >/dev/null
 q -c "update bookings set date = date + 1 where id = '$manual'" >/dev/null
 q -c "insert into bookings (experience_id, date, slot_id, duration_id, adults, children, total_cop, amount_due_cop, holder_name, holder_email, holder_phone, lodging, status)
-      values ('cabalgata', current_date + 40, 'afternoon_1730', 'h1', 45, 0, 5850000, 1170000, 'Grupo grande', 'g@x.co', '+573', 'Hotel', 'pending_payment') returning id" >/dev/null
-[ "$(as_admin "select create_manual_sale('whatsapp', 'Sin', 'Hora', '3001231234', null, 'Cabalgata', current_date + 41, null, null, null, 30, 3900000, 0, 0, null)::text")" != "" ] \
+      values ('parasail', current_date + 40, 'afternoon_1730', 'h1', 45, 0, 5850000, 1170000, 'Grupo grande', 'g@x.co', '+573', 'Hotel', 'pending_payment') returning id" >/dev/null
+[ "$(as_admin "select create_manual_sale('whatsapp', 'Sin', 'Hora', '3001231234', null, 'Parasail', current_date + 41, null, null, null, 30, 3900000, 0, 0, null)::text")" != "" ] \
   || fail "sin capacidad, una venta manual sin hora debía funcionar como antes"
 ok "7a. sin capacidad configurada: asistencia, notas, reprogramar, una reserva web de 45 y una venta manual sin hora funcionan como antes"
-# 7b. El tablero cuadra con las reservas reales que ya estaban: capacidad en TODOS los horarios y se compara, horario por horario y día
-#     por día (30 días atrás a 31 adelante), lo que dice el tablero contra contar las reservas directamente en la tabla.
-q -c "update inventory_turns set capacity = 1000" >/dev/null
+# 7b. El tablero cuadra con las reservas reales que ya estaban: se configura capacidad y se compara, horario por horario y día por día
+#     (30 días atrás a 31 adelante), lo que dice el tablero contra contar las reservas directamente en la tabla.
+#     Parasail no trae horarios de inventario sembrados (los horarios web están PENDIENTES): con un solo horario activo, todas las reservas
+#     de parasail (web y manuales, tengan la hora que tengan) cuentan en él.
+[ "$(q -c "select count(*) from inventory_turns")" = 0 ] || fail "Parasail no debía traer horarios de inventario sembrados"
+q -c "insert into inventory_turns (experience_id, turn, capacity) values ('parasail', '17:30', 1000)" >/dev/null
 board=$(as_admin "select string_agg(k || '=' || v, ' ' order by k) from (select (s->>'experience_id') || '|' || (s->>'date') || '|' || (s->>'turn') as k,
                     ((s->>'company')::int + (s->>'held')::int)::text as v from json_array_elements(availability_board(current_date - 30, current_date + 31)->'slots') s
                     where (s->>'company')::int + (s->>'held')::int > 0) x")
@@ -189,22 +129,21 @@ echo "$err" | grep -q sold_out || fail "debía rechazar una venta nueva con sold
 ok "7c. cerrar con 0 un día que ya tiene reservas no rompe esas reservas: muestra 0 libres + sobrecupo y solo bloquea ventas nuevas"
 
 # ---------- 8. No depende de las migraciones de Anuncios ----------
-mapfile -t BASE < <(printf '%s\n' "${BEFORE[@]}" | not_ads)
+mapfile -t BASE < <(printf '%s\n' "${ALL[@]}" | not_ads)
 new_db "${BASE[@]}"
-q -f "$D/verificar-antes-control-de-disponibilidad.sql" | grep -q '❌' && fail "sin Anuncios la verificación marcó algo"
-quiet -f "$D/aplicar-control-de-disponibilidad.sql"
-for f in "${LATER[@]}"; do quiet -f "$f"; done
-# El buscador de hoteles del proveedor usa el catálogo de alojamientos (que ya está en BASE).
-quiet -f migrations/20261222000000_hotel_names_catalog.sql
+[ "$(q -c "$NEW_OBJECTS")" = 7 ] || fail "sin Anuncios no se creó el control de disponibilidad"
 quiet -f tests/inventory_scenarios.sql | grep -q 'TODAS PASARON' || fail "sin las migraciones de Anuncios las pruebas de inventario fallan"
-ok "8. se puede aplicar antes o después de las migraciones de Anuncios (no depende de ellas)"
+ok "8. sin las ${#ADS[@]} migraciones de Anuncios, el control de disponibilidad se instala y sus pruebas pasan (no depende de ellas)"
 
-# ---------- 9. Sin una actualización anterior, la verificación lo dice y el SQL no aplica NADA a medias ----------
-mapfile -t OLD < <(printf '%s\n' "${BEFORE[@]}" | grep -v '20261118000000_whatsapp_sales_recipients' | not_ads)
+# ---------- 9. Sin una migración anterior, la del control de disponibilidad no aplica NADA a medias ----------
+# Base: lo que había ANTES del control de disponibilidad (migraciones anteriores a 20261208000000) sin la tabla de avisos de WhatsApp.
+mapfile -t OLD < <(ls migrations/*.sql | awk -F/ '$2 < "20261208000000"' | grep -v '20261118000000_whatsapp_sales_recipients' | not_ads)
 new_db "${OLD[@]}"
-q -f "$D/verificar-antes-control-de-disponibilidad.sql" | grep -q '❌ REVISAR|.*whatsapp_recipients' || fail "la verificación debía avisar que falta whatsapp_recipients"
-q -f "$D/aplicar-control-de-disponibilidad.sql" >/dev/null 2>&1 && fail "debía fallar sin la tabla de avisos"
+[ "$(q -c "select to_regclass('public.whatsapp_recipients') is null")" = t ] || fail "la base del paso 9 no debía tener whatsapp_recipients"
+q -f migrations/20261208000000_availability_control.sql >/dev/null 2>&1 && fail "debía fallar sin la tabla de avisos"
 [ "$(q -c "$NEW_OBJECTS")" = 0 ] && [ "$(q -c "$NEW_FUNCS")" = 0 ] || fail "un error a mitad de camino dejó cosas aplicadas"
-ok "9. si falta una actualización anterior, verificar-antes la señala y aplicar falla sin dejar nada a medias"
+[ "$(q -c "select count(*) from pg_trigger where tgname = 'bookings_zz_inventory_guard_t'")" = 0 ] || fail "un error a mitad de camino dejó el disparador"
+ok "9. si falta una migración anterior, la del control de disponibilidad falla sin dejar nada a medias"
+psql -q -c "drop database if exists $DB" postgres
 
 echo "=== ACTUALIZACIÓN DE UNA BASE EN USO: TODAS LAS PRUEBAS PASARON ==="

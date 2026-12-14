@@ -86,7 +86,7 @@ select pg_temp.q(:'laura', $$select create_referral_code('+57 300 500 0002', 'Lu
 select pg_temp.ok(:'luis_code' ~ '^LUIS[2-9A-HJ-NP-Z]{3}$' and (select source = 'staff' and created_by = :'laura' from referral_codes where code = :'luis_code'),
   'C5. el asesor lo crea desde la ficha del cliente');
 select pg_temp.ok(pg_temp.q(:'laura', $$select create_referral_code('3005000002')->>'code'$$) = :'luis_code', 'C6. pedirlo otra vez devuelve el mismo');
-select pg_temp.ok(pg_temp.q(:'laura', $$select create_referral_code('+573005000099', '123')->>'code'$$) ~ '^CRAB[2-9A-HJ-NP-Z]{3}$', 'C7. sin nombre: CRAB y 3 caracteres');
+select pg_temp.ok(pg_temp.q(:'laura', $$select create_referral_code('+573005000099', '123')->>'code'$$) ~ '^PARA[2-9A-HJ-NP-Z]{3}$', 'C7. sin nombre: PARA y 3 caracteres');
 select pg_temp.ok(pg_temp.err(:'laura', $$select create_referral_code('12', 'X')$$) = 'invalid_phone', 'C8. un celular que no sirve');
 select pg_temp.ok(pg_temp.err(:'laura', $$select create_referral_code('3005000002', repeat('x', 121))$$) = 'invalid_name', 'C9. nombre muy largo');
 

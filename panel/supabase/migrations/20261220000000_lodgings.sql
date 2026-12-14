@@ -1,8 +1,8 @@
 -- ============================================================================================================
--- CATÁLOGO DE ALOJAMIENTOS DE SAN ANDRÉS (hoteles, posadas nativas, hostales, apartamentos, casas…).
+-- CATÁLOGO DE ALOJAMIENTOS DE CARTAGENA (hoteles, hostales, apartamentos, casas…). Empieza vacío: lo llena el equipo.
 --
 -- Para qué: escribir siempre el mismo nombre del hotel de recogida (venta manual, conductor, disponibilidad) y tener su UBICACIÓN, para
--- que la ruta del conductor llegue al punto exacto. Cualquier persona del equipo con sesión (administrador, asesor, proveedor, recepción,
+-- que la ruta del conductor llegue al punto exacto. Cualquier persona del equipo con sesión (administrador, asesor, proveedor,
 -- control de disponibilidad, conductor) BUSCA y, si no está, lo AGREGA. Solo el administrador corrige o desactiva.
 --
 --   · lodgings: nombre, tipo, sector, dirección o referencia, coordenadas, teléfono, origen (OpenStreetMap / equipo).

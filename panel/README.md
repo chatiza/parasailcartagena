@@ -75,7 +75,7 @@ Contraste: nunca texto blanco sobre sol, lima o turquesa.
 | Dato | Dónde se pone |
 |---|---|
 | Tarifa por persona y duración | *Proveedores → Productos* (y `src/config/experiences.ts` si se cobra desde la web) |
-| Horarios de salida | *Productos* y *Disponibilidad* en el panel; en el código, los mismos horarios en tres sitios que van juntos: `slots` de `src/config/experiences.ts`, `SLOT_TIME.parasail` de `src/admin/labels.ts` y `WEB_SLOT_TIME` de `src/admin/availability/model.ts` |
+| Horarios de salida | *Productos* y *Disponibilidad* en el panel; en el código, los mismos horarios en cuatro sitios que van juntos: `slots` de `src/config/experiences.ts`, `SLOT_TIME.parasail` de `src/admin/labels.ts`, `WEB_SLOT_TIME` de `src/admin/availability/model.ts` y, en la base, `public.inventory_slot_time` (una migración nueva que diga a qué hora sale cada horario web; sin ella, con dos o más turnos activos una reserva web se rechaza con `turn_required`) |
 | Valor neto de Marine Parasail | *Proveedores → Productos* |
 | Punto de encuentro (dirección y mapa) | `VITE_MEETING_POINT_QUERY`, `VITE_MAPS_URL` |
 | Instagram, razón social y NIT | `VITE_INSTAGRAM_URL`, `INSTAGRAM_HANDLE`, `LEGAL_NAME`, `LEGAL_NIT` |

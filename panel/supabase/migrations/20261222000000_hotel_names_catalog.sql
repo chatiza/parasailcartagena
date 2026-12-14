@@ -2,7 +2,7 @@
 -- Control de disponibilidad · el BUSCADOR DE HOTEL usa el CATÁLOGO DE ALOJAMIENTOS de Cartagena.
 --
 -- Antes (20261218000000_availability_hotel_names.sql) la lista salía solo de los hoteles ya usados en reservas (máximo 80): salían
--- pocos. Ahora: todo el catálogo activo (`lodgings`, 86 iniciales y los que agregue el equipo) + los hoteles de las reservas de la
+-- pocos. Ahora: todo el catálogo activo (`lodgings`, los que agregue el equipo) + los hoteles de las reservas de la
 -- empresa + los que ese mismo proveedor anotó en sus ventas. Un mismo hotel escrito distinto (tildes, mayúsculas, «Hotel» al inicio)
 -- sale UNA vez, con el nombre del catálogo. Los más usados primero; luego el resto del catálogo por nombre.
 -- Sigue devolviendo solo NOMBRES (ningún dato de clientes) y los hoteles que anotó un proveedor no le salen a otro.

@@ -106,7 +106,7 @@ declare pre text; b bytea; s text; i int;
 begin
   pre := left(regexp_replace(upper(translate(split_part(public.customer_name(p_name), ' ', 1), 'ÁÀÄÂÃÉÈËÊÍÌÏÎÓÒÖÔÕÚÙÜÛÑÇáàäâãéèëêíìïîóòöôõúùüûñç',
                                                     'AAAAAEEEEIIIIOOOOOUUUUNCaaaaaeeeeiiiiooooouuuunc')), '[^A-Z]', '', 'g'), 6);
-  if char_length(pre) < 2 then pre := 'CRAB'; end if;
+  if char_length(pre) < 2 then pre := 'PARA'; end if;
   loop
     b := uuid_send(gen_random_uuid());
     s := pre;
