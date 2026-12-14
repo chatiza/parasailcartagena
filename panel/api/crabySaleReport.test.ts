@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 /**
- * Copiloto te manda el reporte de cada venta: el mismo texto de «Copiar reporte para el grupo», armado con la sesión de cada quien, por
+ * Cometa te manda el reporte de cada venta: el mismo texto de «Copiar reporte para el grupo», armado con la sesión de cada quien, por
  * Telegram (recuadro que se copia con un toque) y por WhatsApp solo con la ventana abierta. Una sola vez por compra.
  */
 
@@ -162,7 +162,7 @@ describe('el reporte de cada venta', () => {
     expect(tgTo(9002)).toHaveLength(1)
   })
 
-  it('sin nadie a quién mandarle, no se aparta (la venta no queda «reportada»); sin Copiloto conectado, nada', async () => {
+  it('sin nadie a quién mandarle, no se aparta (la venta no queda «reportada»); sin Cometa conectado, nada', async () => {
     recipients = []
     await sendSaleReport(B1)
     expect(claimed.size).toBe(0)

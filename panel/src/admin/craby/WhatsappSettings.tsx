@@ -7,7 +7,7 @@ import { Button, Notice, TextInput } from '../ui'
 import { maskWa } from './MyWhatsapp'
 
 /**
- * Ajustes → Asistente IA → Copiloto en WhatsApp (solo el administrador): conectar el número exclusivo de Copiloto (API oficial de Meta),
+ * Ajustes → Asistente IA → Cometa en WhatsApp (solo el administrador): conectar el número exclusivo de Cometa (API oficial de Meta),
  * encenderlo, las horas y plantillas de los resúmenes, quién está vinculado (y revocarlo) y la actividad de la semana. Las llaves nunca
  * pasan por aquí: viven en Vercel.
  */
@@ -61,7 +61,7 @@ function ScheduleForm({ s, onSaved }: { s: WaSettings; onSaved: () => void }) {
     <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void save.run() }}>
       <label className="flex items-start gap-2.5 text-sm font-bold text-navy">
         <input type="checkbox" className="mt-0.5 size-4" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
-        <span>Copiloto en WhatsApp encendido<span className="block text-xs font-medium text-slate-600">Apagado, el número no responde datos a nadie (ni siquiera a quien ya está vinculado) y no se pueden pedir códigos.</span></span>
+        <span>Cometa en WhatsApp encendido<span className="block text-xs font-medium text-slate-600">Apagado, el número no responde datos a nadie (ni siquiera a quien ya está vinculado) y no se pueden pedir códigos.</span></span>
       </label>
       <div className="grid gap-3 sm:grid-cols-2">
         <fieldset className="space-y-1.5 rounded-2xl bg-sea-50 p-3">
@@ -90,11 +90,11 @@ function ScheduleForm({ s, onSaved }: { s: WaSettings; onSaved: () => void }) {
       <details className="rounded-2xl bg-white p-3 text-xs text-slate-700 ring-1 ring-navy/10">
         <summary className="cursor-pointer font-bold text-navy">¿Cómo funcionan las plantillas?</summary>
         <div className="mt-2 space-y-1.5">
-          <p>WhatsApp solo deja escribir libremente a quien escribió en las últimas 24 horas. Si la persona habló con Copiloto ese día, el resumen llega completo y gratis. Si no, sale con la plantilla (Meta la cobra, categoría <b>Utilidad</b>).</p>
+          <p>WhatsApp solo deja escribir libremente a quien escribió en las últimas 24 horas. Si la persona habló con Cometa ese día, el resumen llega completo y gratis. Si no, sale con la plantilla (Meta la cobra, categoría <b>Utilidad</b>).</p>
           <p>Créalas en <b>WhatsApp Manager → Plantillas</b> con exactamente <b>2 variables</b> y <b>1 botón de respuesta rápida</b>. Por ejemplo:</p>
           <p className="rounded-lg bg-sea-50 p-2 font-mono">Buenos días, {'{{1}}'} ☀️ Tu día en Parasail Cartagena: {'{{2}}'}. Toca el botón para ver el detalle.<br />[Botón: Ver detalle]</p>
           <p className="rounded-lg bg-sea-50 p-2 font-mono">Cierre del día, {'{{1}}'} 🌙 {'{{2}}'}. Toca el botón para ver cómo te fue hoy.<br />[Botón: Ver detalle]</p>
-          <p>{'{{1}}'} es el nombre y {'{{2}}'} el resumen en una línea (ej.: «hoy 3 reservas (12 personas) · mañana 2 reservas (1 con saldo) · 4 pendientes»). Al tocar el botón, Copiloto responde el resumen completo. Sin plantilla, ese día no le llega a quien no haya escrito.</p>
+          <p>{'{{1}}'} es el nombre y {'{{2}}'} el resumen en una línea (ej.: «hoy 3 reservas (12 personas) · mañana 2 reservas (1 con saldo) · 4 pendientes»). Al tocar el botón, Cometa responde el resumen completo. Sin plantilla, ese día no le llega a quien no haya escrito.</p>
         </div>
       </details>
       <p className="text-xs text-slate-600">Hora de Colombia. Cada persona lo recibe una vez al día (hasta 3 horas después de la hora) y puede apagar los suyos.</p>
@@ -114,7 +114,7 @@ export function WhatsappSettings() {
     res.reload()
   })
   const revoke = useAction(async (row: LinkRow) => {
-    if (!window.confirm(`¿Revocar el acceso de ${row.name} a Copiloto por WhatsApp? Deja de responderle y se borra su conversación. Puede volver a vincularse con un código nuevo.`)) return
+    if (!window.confirm(`¿Revocar el acceso de ${row.name} a Cometa por WhatsApp? Deja de responderle y se borra su conversación. Puede volver a vincularse con un código nuevo.`)) return
     await api.post('whatsapp/unlink', { user_id: row.user_id })
     res.reload()
   })
@@ -126,19 +126,19 @@ export function WhatsappSettings() {
   return (
     <div className="space-y-4 text-sm">
       <p className="text-slate-700">
-        El mismo Copiloto por un número de WhatsApp <b>solo para el equipo</b> (no el de ventas: los clientes siguen en Superchat). Cada persona vincula su
-        WhatsApp con un código y Copiloto le responde con sus mismos permisos del panel. Lo que prepare llega con botones para confirmar o cancelar.
+        El mismo Cometa por un número de WhatsApp <b>solo para el equipo</b> (no el de ventas: los clientes siguen en Superchat). Cada persona vincula su
+        WhatsApp con un código y Cometa le responde con sus mismos permisos del panel. Lo que prepare llega con botones para confirmar o cancelar.
       </p>
 
       {/* 1. El número */}
       <div className="space-y-2 rounded-2xl bg-white p-3 ring-1 ring-navy/10">
-        <p className="flex items-center gap-1.5 font-bold text-navy"><PlugZap className="size-4 text-deep" aria-hidden /> El número de Copiloto</p>
+        <p className="flex items-center gap-1.5 font-bold text-navy"><PlugZap className="size-4 text-deep" aria-hidden /> El número de Cometa</p>
         {!d.configured ? (
           <Notice tone="warning">
             Faltan en <b>Vercel → Settings → Environment Variables</b> (Producción, marcadas como sensibles):{' '}
             {(d.missing ?? []).map((m, i) => <span key={m}>{i ? ', ' : ''}<code className="rounded bg-white/70 px-1">{m}</code></span>)}. Opcionales para conectar
             todo solo: <code className="rounded bg-white/70 px-1">WHATSAPP_CRABY_APP_ID</code> y <code className="rounded bg-white/70 px-1">WHATSAPP_CRABY_WABA_ID</code>.
-            Los pasos completos están en la guía de Copiloto (docs/dashboard/craby.md). No las pegues aquí ni en el chat.
+            Los pasos completos están en la guía de Cometa (docs/dashboard/craby.md). No las pegues aquí ni en el chat.
           </Notice>
         ) : (
           <>
@@ -184,7 +184,7 @@ export function WhatsappSettings() {
 
       {/* 4. Personas */}
       {links.length ? (
-        <ul className="divide-y divide-navy/10 rounded-2xl bg-white ring-1 ring-navy/10" aria-label="Personas vinculadas a Copiloto por WhatsApp">
+        <ul className="divide-y divide-navy/10 rounded-2xl bg-white ring-1 ring-navy/10" aria-label="Personas vinculadas a Cometa por WhatsApp">
           {links.map((l) => (
             <li key={l.user_id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5">
               <span className={l.active ? 'rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-extrabold text-emerald-900' : 'rounded-full bg-slate-100 px-2 py-0.5 text-xs font-extrabold text-slate-700'}>{l.active ? 'Activo' : 'Revocado'}</span>
@@ -206,7 +206,7 @@ export function WhatsappSettings() {
       {revoke.error && <Notice tone="danger">{revoke.error}</Notice>}
       <p className="text-xs text-slate-600">
         Los errores (mensajes que no salieron, resúmenes que fallaron) quedan en <b>Auditoría → Errores</b>. La conversación de cada persona se guarda solo para que
-        Copiloto la recuerde: las últimas 30 líneas, máximo 3 días, y se borra al desvincular.
+        Cometa la recuerde: las últimas 30 líneas, máximo 3 días, y se borra al desvincular.
       </p>
     </div>
   )

@@ -1,4 +1,4 @@
--- Pruebas de Copiloto EN WHATSAPP: vinculación con códigos de un solo uso, quién escribe, mensajes duplicados, memoria aislada por persona,
+-- Pruebas de Cometa EN WHATSAPP: vinculación con códigos de un solo uso, quién escribe, mensajes duplicados, memoria aislada por persona,
 -- resúmenes programados con la ventana de 24 horas, ajustes y plantillas, revocar y el canal de las acciones.
 -- Contra Postgres real (supabase/tests/run.sh). Autónomo.
 \set ON_ERROR_STOP on
@@ -61,13 +61,13 @@ select pg_temp.q(:'adm', $$select save_craby_wa_settings(true, true, '07:30', tr
 select pg_temp.ok((select enabled and template_morning = 'craby_resumen' and template_evening is null and template_lang = 'es_CO' from craby_wa_settings),
   'A7. el administrador lo enciende; una plantilla vacía queda sin plantilla');
 select pg_temp.ok(pg_temp.serr($$select craby_wa_set_number('+57 300', '0573', 'x')$$) = 'invalid_data', 'A8. el número tiene que ser válido');
-select craby_wa_set_number('+57 300 111 2233', '573001112233', 'Copiloto Parasail Cartagena');
+select craby_wa_set_number('+57 300 111 2233', '573001112233', 'Cometa Parasail Cartagena');
 select pg_temp.ok(pg_temp.err(:'adm', $$select craby_wa_set_number('+1', '15550001111', 'x')$$) like 'permission denied%', 'A9. el número lo guarda solo el servidor');
 
 -- ---------- Código para vincular ----------
 select pg_temp.q(:'laura', 'select craby_wa_link_code()::text') as c1 \gset
 select pg_temp.ok((:'c1'::jsonb ->> 'code') ~ '^[A-HJ-NP-Z2-9]{8}$' and (:'c1'::jsonb ->> 'phone_digits') = '573001112233'
-  and (:'c1'::jsonb ->> 'expires_at')::timestamptz between now() + interval '9 minutes' and now() + interval '11 minutes', 'V1. código de 8 caracteres con el número de Copiloto, vence en 10 minutos');
+  and (:'c1'::jsonb ->> 'expires_at')::timestamptz between now() + interval '9 minutes' and now() + interval '11 minutes', 'V1. código de 8 caracteres con el número de Cometa, vence en 10 minutos');
 select pg_temp.ok(not exists (select 1 from craby_wa_link_codes where code_hash = :'c1'::jsonb ->> 'code'), 'V2. solo se guarda su huella');
 select pg_temp.q(:'laura', 'select craby_wa_link_code()::text') as c2 \gset
 select pg_temp.ok(pg_temp.claim(:'c1'::jsonb ->> 'code', '573001000002', 'Laura') = 'invalid_code', 'V3. pedir otro reemplaza al anterior');

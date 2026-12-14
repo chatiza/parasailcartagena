@@ -109,7 +109,7 @@ export const clearButtons = (token: string, chatId: number, messageId: number) =
 export const answerCallback = (token: string, id: string, text?: string) =>
   tg(token, 'answerCallbackQuery', { callback_query_id: id, ...(text ? { text: text.slice(0, 190) } : {}) }).catch(() => undefined)
 
-/** «Escribiendo…» mientras Copiloto piensa (Telegram lo muestra 5 segundos: se repite hasta que termina). */
+/** «Escribiendo…» mientras Cometa piensa (Telegram lo muestra 5 segundos: se repite hasta que termina). */
 export function typing(token: string, chatId: number): () => void {
   const ping = () => void tg(token, 'sendChatAction', { chat_id: chatId, action: 'typing' }, 5_000).catch(() => undefined)
   ping()

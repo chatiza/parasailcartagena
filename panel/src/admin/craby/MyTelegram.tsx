@@ -5,7 +5,7 @@ import { useAction, useQuery } from '../hooks'
 import { Button, LINK_BTN_MD, Notice } from '../ui'
 
 /**
- * Copiloto → Telegram: cada persona vincula SU Telegram con un código de un solo uso (vence en 10 minutos), elige si recibe los resúmenes y
+ * Cometa → Telegram: cada persona vincula SU Telegram con un código de un solo uso (vence en 10 minutos), elige si recibe los resúmenes y
  * puede desvincularlo. El bot la reconoce por su cuenta de Telegram (no por su @nombre) y responde con sus mismos permisos del panel.
  */
 
@@ -56,9 +56,9 @@ export function MyTelegram({ isAdmin, onSettings }: { isAdmin: boolean; onSettin
   return (
     <section aria-labelledby="tg-title" className="space-y-3 text-sm">
       <div className="rounded-2xl bg-white p-3.5 ring-1 ring-navy/10">
-        <h3 id="tg-title" className="font-brand text-lg text-navy">Copiloto en Telegram</h3>
+        <h3 id="tg-title" className="font-brand text-lg text-navy">Cometa en Telegram</h3>
         <p className="mt-1 text-slate-700">
-          El mismo Copiloto en tu celular: pregúntale por reservas, cupos, clientes o ventas, y confirma lo que te prepare con un botón. Ves y haces
+          El mismo Cometa en tu celular: pregúntale por reservas, cupos, clientes o ventas, y confirma lo que te prepare con un botón. Ves y haces
           exactamente lo mismo que aquí, ni más ni menos.
         </p>
       </div>
@@ -66,7 +66,7 @@ export function MyTelegram({ isAdmin, onSettings }: { isAdmin: boolean; onSettin
       {off ? (
         <Notice tone="info">
           {isAdmin ? (
-            <>Todavía no está conectado. Conéctalo en <button type="button" className="font-bold text-deep underline" onClick={onSettings}>Ajustes → Asistente IA → Copiloto en Telegram</button>.</>
+            <>Todavía no está conectado. Conéctalo en <button type="button" className="font-bold text-deep underline" onClick={onSettings}>Ajustes → Asistente IA → Cometa en Telegram</button>.</>
           ) : (
             'Todavía no está encendido: el administrador lo conecta en el panel.'
           )}
@@ -95,7 +95,7 @@ export function MyTelegram({ isAdmin, onSettings }: { isAdmin: boolean; onSettin
           </fieldset>
           {sales.error && <Notice tone="danger">{sales.error}</Notice>}
           {prefs.error && <Notice tone="danger">{prefs.error}</Notice>}
-          <Button busy={unlink.busy} onClick={() => { if (window.confirm('¿Desvincular tu Telegram? Copiloto dejará de responderte allí y se borra la conversación.')) void unlink.run() }}>
+          <Button busy={unlink.busy} onClick={() => { if (window.confirm('¿Desvincular tu Telegram? Cometa dejará de responderte allí y se borra la conversación.')) void unlink.run() }}>
             <Link2Off className="size-4" aria-hidden /> Desvincular
           </Button>
           {unlink.error && <Notice tone="danger">{unlink.error}</Notice>}

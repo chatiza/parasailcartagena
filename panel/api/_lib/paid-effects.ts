@@ -16,7 +16,7 @@ export async function runPaidEffects(updated: BookingRow, sheetEvent: string): P
   waitUntil(sendPaidEmails(updated).catch((e: unknown) => console.error('[paid] correo de pago confirmado', e)))
   waitUntil(sendPurchaseConversions(updated).catch((e: unknown) => console.error('[paid] conversiones de pago confirmado', e)))
   waitUntil(backupToSheet(updated, sheetEvent).catch((e: unknown) => console.error('[paid] respaldo en la hoja', e)))
-  // Copiloto: el reporte para el grupo (una vez por compra).
+  // Cometa: el reporte para el grupo (una vez por compra).
   waitUntil(sendSaleReport(updated.id))
   const list = buildPaidMessages(updated, await bookingAlertNumbers('paidAdvisor', [updated]))
   return sendMessages(list, updated.id).then(

@@ -7,7 +7,7 @@ export const MAX_MESSAGE = 3_800
 export const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const attr = (s: string): string => esc(s).replace(/"/g, '&quot;')
 
-/** El formato de Copiloto (el mismo del panel) al HTML de Telegram: **negrita**, `código` y los bloques de mensaje para copiar. */
+/** El formato de Cometa (el mismo del panel) al HTML de Telegram: **negrita**, `código` y los bloques de mensaje para copiar. */
 export function toHtml(text: string): string {
   const out: string[] = []
   const FENCE = /```([a-z]*)\n?([\s\S]*?)```/g

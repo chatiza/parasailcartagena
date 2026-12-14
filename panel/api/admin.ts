@@ -129,7 +129,7 @@ export function GET(request: Request): Promise<Response> {
     const p = url.searchParams
     const [a, b, c] = parts
 
-    // Meta verifica la dirección del aviso de Copiloto en WhatsApp (sin sesión: la clave de verificación sale del secreto de la app).
+    // Meta verifica la dirección del aviso de Cometa en WhatsApp (sin sesión: la clave de verificación sale del secreto de la app).
     if (a === 'whatsapp' && b === 'webhook' && !c) return whatsappVerify(p)
     if (a === 'auth' && b === 'me') {
       const s = await requireSession(request)
@@ -228,7 +228,7 @@ export function POST(request: Request): Promise<Response> {
     if (a === 'auth' && b === 'login') return login(request)
     // El aviso del bot de Telegram: no viene de un navegador ni trae sesión; lo autentica el secreto de Telegram (handler.ts).
     if (a === 'telegram' && b === 'webhook' && !c) return telegramWebhook(request)
-    // El aviso de Meta para Copiloto en WhatsApp: tampoco trae sesión; lo autentica la firma con el secreto de la app (whatsapp/handler.ts).
+    // El aviso de Meta para Cometa en WhatsApp: tampoco trae sesión; lo autentica la firma con el secreto de la app (whatsapp/handler.ts).
     if (a === 'whatsapp' && b === 'webhook' && !c) return whatsappWebhook(request)
     if (a === 'auth' && b === 'logout') {
       assertCsrf(request)

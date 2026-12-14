@@ -1,4 +1,4 @@
--- Pruebas del RADAR DE CHATS de Copiloto: sin responder, me dejaron en visto, en Cartagena y llegan; los que se fueron no salen; dueño por correo,
+-- Pruebas del RADAR DE CHATS de Cometa: sin responder, me dejaron en visto, en Cartagena y llegan; los que se fueron no salen; dueño por correo,
 -- permisos y descartar. Contra Postgres real (supabase/tests/run.sh). Autónomo.
 \set ON_ERROR_STOP on
 \set QUIET on

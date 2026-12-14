@@ -8,7 +8,7 @@ import { addDaysISO } from '../src/lib/dates.js'
 import type { Session } from './_lib/admin/session.js'
 
 /**
- * Copiloto (Etapa 1): el copiloto consulta el panel con herramientas (tool use) usando el ciclo REAL de la librería de Claude; aquí Claude
+ * Cometa (Etapa 1): el copiloto consulta el panel con herramientas (tool use) usando el ciclo REAL de la librería de Claude; aquí Claude
  * y Supabase son falsos (respuestas guionadas) para comprobar las herramientas, los límites y lo que queda anotado.
  */
 
@@ -81,7 +81,7 @@ afterEach(() => {
 })
 
 const ask = (s: Session, q: string, extra: Record<string, unknown> = {}) => crabyAsk(s, { messages: [{ role: 'user', text: q }], ...extra }).then((r) => r.json() as Promise<{ reply: string; cards: CrabyCard[]; used_today: number; daily_limit: number }>)
-/** Lo que Copiloto le devolvió a Claude como resultado de una herramienta (en la vuelta siguiente). */
+/** Lo que Cometa le devolvió a Claude como resultado de una herramienta (en la vuelta siguiente). */
 const toolResult = (turn: number): string => {
   const msgs = claude[turn]!.messages as { role: string; content: unknown }[]
   const last = msgs[msgs.length - 1]!
@@ -89,7 +89,7 @@ const toolResult = (turn: number): string => {
 }
 const finishCall = () => sb.find((c) => c.url.endsWith('/rpc/copilot_finish'))?.body
 
-describe('Copiloto: escenarios con herramientas', () => {
+describe('Cometa: escenarios con herramientas', () => {
   it('«¿Hay cupo para 5 en el velero mañana?»: consulta los cupos reales y dice dónde caben', async () => {
     script = [[toolUse('check_availability', { product: 'velero', date_from: tomorrow, people: 5 })], [text('¡Sí! Mañana a las 5:30 hay 6 cupos libres: caben los 5. Ojo, el cupo no queda apartado hasta registrar la venta.')]]
     const r = await ask(advisor, '¿Hay cupo para 5 en el velero mañana?')
@@ -197,7 +197,7 @@ describe('Copiloto: escenarios con herramientas', () => {
   })
 })
 
-describe('Copiloto: límites y errores', () => {
+describe('Cometa: límites y errores', () => {
   it('sin la llave de Claude no responde', async () => {
     vi.stubEnv('ANTHROPIC_API_KEY', '')
     await expect(ask(advisor, 'hola')).rejects.toMatchObject({ status: 503, code: 'ai_not_configured' })
@@ -244,7 +244,7 @@ describe('Copiloto: límites y errores', () => {
 
   it('las instrucciones: personalidad, reglas de datos, preparar (no hacer), mensajes listos y catálogo con ids de cupos', () => {
     const s = buildCrabySystem({ guide: 'Tuteamos.', catalog: [{ name: 'Velero', price_cop: 160000, duration_min: 180, times: ['05:30'], experience_id: 'velero' }] })
-    expect(s).toContain('Eres Copiloto')
+    expect(s).toContain('Eres Cometa')
     expect(s).toContain('Nunca inventes reservas, cupos')
     expect(s).toContain('Preparar NO es hacer')
     expect(s).toContain('NUNCA digas «listo, ya lo hice»')
@@ -259,7 +259,7 @@ describe('Copiloto: límites y errores', () => {
   })
 })
 
-describe('Copiloto: estado y resumen al abrir (sin IA)', () => {
+describe('Cometa: estado y resumen al abrir (sin IA)', () => {
   it('el estado: encendido, la llave y cuántas lleva', async () => {
     expect(await (await crabyStatus(advisor)).json()).toEqual({ enabled: true, daily_limit: 40, used_today: 5, configured: true })
   })

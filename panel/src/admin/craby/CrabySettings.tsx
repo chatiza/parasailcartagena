@@ -6,10 +6,10 @@ import { useAction, useQuery } from '../hooks'
 import { Button, Field, Notice, TextInput } from '../ui'
 
 /**
- * Ajustes de Copiloto (copiloto) y de la ficha del cliente en Superchat, dentro de Ajustes → Asistente IA (solo el administrador).
+ * Ajustes de Cometa (copiloto) y de la ficha del cliente en Superchat, dentro de Ajustes → Asistente IA (solo el administrador).
  */
 
-/** Nombres en palabras de lo que consulta Copiloto (para «Lo que más consulta el equipo»). */
+/** Nombres en palabras de lo que consulta Cometa (para «Lo que más consulta el equipo»). */
 export const TOOL_LABEL: Record<string, string> = {
   search_clients: 'Buscar clientes',
   get_client_profile: 'Ficha del cliente',
@@ -58,10 +58,10 @@ export function CopilotSettings({ enabled: on, limit: lim, aiOn, onSaved }: { en
   })
   return (
     <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void save.run() }}>
-      {!aiOn && <Notice tone="warning">Copiloto se enciende junto con el asistente de IA: primero enciende el asistente arriba.</Notice>}
+      {!aiOn && <Notice tone="warning">Cometa se enciende junto con el asistente de IA: primero enciende el asistente arriba.</Notice>}
       <label className="flex items-start gap-2.5 text-sm font-bold text-navy">
         <input type="checkbox" className="mt-0.5 size-4" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
-        <span>Copiloto encendido<span className="block text-xs font-medium text-slate-600">El botón «Copiloto» en el panel del administrador y de los asesores: consulta reservas, saldos, cupos, clientes, «Hoy», ventas y la conversación de WhatsApp, con los mismos permisos de cada persona, y prepara acciones (seguimientos, potenciales, cotizaciones, plantillas) que solo se hacen cuando la persona toca «Confirmar».</span></span>
+        <span>Cometa encendido<span className="block text-xs font-medium text-slate-600">El botón «Cometa» en el panel del administrador y de los asesores: consulta reservas, saldos, cupos, clientes, «Hoy», ventas y la conversación de WhatsApp, con los mismos permisos de cada persona, y prepara acciones (seguimientos, potenciales, cotizaciones, plantillas) que solo se hacen cuando la persona toca «Confirmar».</span></span>
       </label>
       <Field label="Preguntas por persona al día" hint="Aparte del tope de «Sugerir respuesta». Las que fallan no cuentan.">
         {(id) => <TextInput id={id} inputMode="numeric" value={limit} onChange={(e) => setLimit(e.target.value.replace(/\D/g, ''))} maxLength={3} aria-invalid={!ok} className="max-w-32" />}
@@ -77,7 +77,7 @@ export function CopilotSettings({ enabled: on, limit: lim, aiOn, onSaved }: { en
 
 export function CopilotUsage({ tools }: { tools: Record<string, number> }) {
   const rows = Object.entries(tools).sort((a, b) => b[1] - a[1])
-  if (!rows.length) return <p className="text-sm text-slate-600">Todavía nadie le ha preguntado a Copiloto este mes.</p>
+  if (!rows.length) return <p className="text-sm text-slate-600">Todavía nadie le ha preguntado a Cometa este mes.</p>
   const max = rows[0]![1]
   return (
     <ul className="space-y-1.5" aria-label="Lo que más consulta el equipo">
@@ -169,7 +169,7 @@ export function SuperchatCardSettings() {
   )
 }
 
-/* ------------------------------------------ Acciones de Copiloto ------------------------------------------ */
+/* ------------------------------------------ Acciones de Cometa ------------------------------------------ */
 
 interface ActionRow { id: string; kind: string; channel?: string; summary: string; status: string; error: string | null; user: string; created_at: string; finished_at: string | null }
 interface ActionsLog { counts: { done: number; failed: number; cancelled: number; expired: number; pending: number }; rows: ActionRow[] }
@@ -184,7 +184,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   unknown: { label: 'Sin resultado', cls: 'bg-amber-100 text-amber-900' },
 }
 
-/** Lo que Copiloto preparó y qué pasó: quién lo confirmó, cuándo y cómo salió (el registro de lo que hace la IA). */
+/** Lo que Cometa preparó y qué pasó: quién lo confirmó, cuándo y cómo salió (el registro de lo que hace la IA). */
 export function CrabyActionsLog() {
   const res = useQuery<ActionsLog>('craby/actions')
   const d = res.data
@@ -197,7 +197,7 @@ export function CrabyActionsLog() {
         Este mes: <b className="text-navy">{num(k.done ?? 0)} hechas</b> · {num(k.failed ?? 0)} fallaron · {num(k.cancelled ?? 0)} canceladas · {num(k.expired ?? 0)} vencieron sin confirmar
       </p>
       {rows.length ? (
-        <ul className="divide-y divide-navy/10 rounded-2xl bg-white ring-1 ring-navy/10" aria-label="Últimas acciones de Copiloto">
+        <ul className="divide-y divide-navy/10 rounded-2xl bg-white ring-1 ring-navy/10" aria-label="Últimas acciones de Cometa">
           {rows.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5">
               <span className={`rounded-full px-2 py-0.5 text-xs font-extrabold ${(STATUS[r.status] ?? STATUS.pending!).cls}`}>{(STATUS[r.status] ?? STATUS.pending!).label}</span>
@@ -207,7 +207,7 @@ export function CrabyActionsLog() {
           ))}
         </ul>
       ) : (
-        <p className="text-slate-600">Todavía Copiloto no ha preparado acciones.</p>
+        <p className="text-slate-600">Todavía Cometa no ha preparado acciones.</p>
       )}
     </div>
   )

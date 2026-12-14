@@ -18,7 +18,7 @@ import { reportText, saleOf } from './crabySaleReport.js'
 import type { TemplateView } from './admin/campaigns.js'
 
 /**
- * Copiloto · el copiloto de Parasail Cartagena (Etapa 1: consulta · Etapa 2: acciones con confirmación, en crabyActions.ts).
+ * Cometa · el copiloto de Parasail Cartagena (Etapa 1: consulta · Etapa 2: acciones con confirmación, en crabyActions.ts).
  *
  * Un chat en el panel donde el asesor pregunta en palabras normales y Claude responde CONSULTANDO EL PANEL con herramientas
  * (tool use): reservas con abonos y saldos, cupos reales (el mismo motor de la web, con su candado contra sobreventa), clientes,
@@ -42,10 +42,10 @@ const BUDGET_MS = 48_000
 const MAX_TOOL_CHARS = 7_000
 /** Rango máximo de fechas por consulta. */
 const MAX_RANGE_DAYS = 62
-/** Mensajes de la conversación con Copiloto que se mandan (los últimos). */
+/** Mensajes de la conversación con Cometa que se mandan (los últimos). */
 const MAX_TURNS = 16
 
-/** Por dónde le escriben a Copiloto: el mismo cerebro, las mismas herramientas y los mismos permisos en los dos. */
+/** Por dónde le escriben a Cometa: el mismo cerebro, las mismas herramientas y los mismos permisos en los dos. */
 export type CrabyChannel = 'panel' | 'telegram' | 'whatsapp'
 
 export type CardKind = 'reserva' | 'cliente' | 'cotizacion' | 'potencial' | 'chat'
@@ -79,11 +79,11 @@ const QST: Record<string, string> = { open: 'abierta', sold: 'vendida', cancelle
 
 /* ============================== Contexto de una pregunta ============================== */
 
-/** Lo que se acumula mientras Copiloto responde: las tarjetas que puede mostrar (solo registros que devolvieron las herramientas). */
+/** Lo que se acumula mientras Cometa responde: las tarjetas que puede mostrar (solo registros que devolvieron las herramientas). */
 export class CrabyCtx {
   readonly cards = new Map<string, CrabyCard>()
   readonly tools: string[] = []
-  /** Las acciones que Copiloto dejó preparadas en esta respuesta (con su botón «Confirmar»). */
+  /** Las acciones que Cometa dejó preparadas en esta respuesta (con su botón «Confirmar»). */
   readonly actions: ProposedAction[] = []
   /** Las plantillas de WhatsApp (se leen de Superchat una vez por pregunta). */
   templates?: Promise<TemplateView[]>
@@ -554,7 +554,7 @@ export interface CatalogRow extends CatalogItem { experience_id: string | null }
 
 const ROLE: Record<string, string> = { admin: 'administrador (ve todo el negocio)', advisor: 'asesor comercial' }
 
-/** Lo propio de Telegram (el resto de las instrucciones es el mismo Copiloto). */
+/** Lo propio de Telegram (el resto de las instrucciones es el mismo Cometa). */
 const TELEGRAM_NOTES = [
   'Canal: TELEGRAM. Te escriben desde el celular por Telegram, no desde el panel:',
   '- Respuestas todavía más cortas (unas 12 líneas como máximo). Sin tablas.',
@@ -564,9 +564,9 @@ const TELEGRAM_NOTES = [
   '- No tiene el panel abierto: si algo hay que hacerlo en el panel, dile qué abrir.',
 ]
 
-/** Lo propio de WhatsApp (el número exclusivo del equipo; el resto de las instrucciones es el mismo Copiloto). */
+/** Lo propio de WhatsApp (el número exclusivo del equipo; el resto de las instrucciones es el mismo Cometa). */
 const WHATSAPP_NOTES = [
-  'Canal: WHATSAPP. Te escriben desde el celular por el WhatsApp de Copiloto (el número interno del equipo, no el de clientes), no desde el panel:',
+  'Canal: WHATSAPP. Te escriben desde el celular por el WhatsApp de Cometa (el número interno del equipo, no el de clientes), no desde el panel:',
   '- Respuestas todavía más cortas (unas 12 líneas como máximo). Sin tablas.',
   '- Cada acción que prepares le aparece debajo de tu respuesta con sus botones «Confirmar» y «Cancelar» (vence en 15 minutos).',
   '- Las tarjetas [[ref:ID]] le aparecen como enlaces para abrir ese registro en el panel.',
@@ -579,7 +579,7 @@ export function buildCrabySystem(input: { guide: string; catalog: CatalogRow[]; 
     ? input.catalog.map((p) => `- ${p.name}: ${money(p.price_cop)} por persona${p.duration_min ? ` · ${p.duration_min} min` : ''}${p.times?.length ? ` · horarios ${p.times.join(', ')}` : ''}${p.experience_id ? ` · id para reservas y cupos: ${p.experience_id}` : ''}`).join('\n')
     : '- (el catálogo está vacío)'
   return [
-    'Eres Copiloto 🪂, el copiloto del equipo de Parasail Cartagena: vuelos en parasail sobre la bahía de Cartagena de Indias, Colombia (opera Marine Parasail).',
+    'Eres Cometa 🪁, el copiloto del equipo de Parasail Cartagena: vuelos en parasail sobre la bahía de Cartagena de Indias, Colombia (opera Marine Parasail).',
     'Acompañas a los asesores comerciales y al administrador dentro del panel de reservas: consultas el sistema por ellos, los ayudas a organizarse, a hacer seguimiento y a cerrar ventas.',
     '',
     'Tu personalidad:',
@@ -690,7 +690,7 @@ const longDay = (iso: string): string => {
 export interface CrabyAnswer { reply: string; cards: CrabyCard[]; actions: ProposedAction[]; used_today: number; daily_limit: number }
 
 /**
- * Una respuesta de Copiloto, venga del panel o de Telegram: la base dice si se puede (encendido y tope del día); Claude consulta con las
+ * Una respuesta de Cometa, venga del panel o de Telegram: la base dice si se puede (encendido y tope del día); Claude consulta con las
  * herramientas CON LA SESIÓN de quien pregunta y queda anotado el costo y qué consultó. Lanza ApiError con el código para el canal.
  */
 export async function runCraby(session: Session, turns: ChatTurn[], opts: { channel: CrabyChannel; context?: unknown }): Promise<CrabyAnswer> {
@@ -756,7 +756,7 @@ export async function runCraby(session: Session, turns: ChatTurn[], opts: { chan
 }
 
 /**
- * POST /api/admin/craby/ask { messages: [{ role, text }], context?: { page, id } } · una respuesta de Copiloto en el panel (administrador y
+ * POST /api/admin/craby/ask { messages: [{ role, text }], context?: { page, id } } · una respuesta de Cometa en el panel (administrador y
  * asesores).
  */
 export async function crabyAsk(session: Session, body: Record<string, unknown>): Promise<Response> {
@@ -765,7 +765,7 @@ export async function crabyAsk(session: Session, body: Record<string, unknown>):
   return json(await runCraby(session, turns, { channel: 'panel', context: body.context }))
 }
 
-/** GET /api/admin/craby/status · si se muestra Copiloto: encendido, la llave puesta y cuántas preguntas lleva hoy la persona. */
+/** GET /api/admin/craby/status · si se muestra Cometa: encendido, la llave puesta y cuántas preguntas lleva hoy la persona. */
 export async function crabyStatus(session: Session): Promise<Response> {
   requireRole(session, 'admin', 'advisor')
   const s = await userRpc<{ enabled: boolean; daily_limit: number; used_today: number }>(session.token, 'copilot_status')
@@ -776,7 +776,7 @@ export interface BriefingAlert {
   id: string
   tone: 'danger' | 'warn' | 'info' | 'ok'
   text: string
-  /** Lo que se le pregunta a Copiloto al tocarla (o la página del panel a la que lleva). */
+  /** Lo que se le pregunta a Cometa al tocarla (o la página del panel a la que lleva). */
   ask?: string
   go?: string
 }
@@ -792,8 +792,8 @@ export interface Briefing {
 }
 
 /**
- * GET /api/admin/craby/briefing · el resumen al abrir Copiloto, SIN IA (no gasta): pendientes de «Hoy», reservas de hoy y de mañana y las de
- * mañana con saldo. Cada alerta trae la pregunta para Copiloto o la página del panel.
+ * GET /api/admin/craby/briefing · el resumen al abrir Cometa, SIN IA (no gasta): pendientes de «Hoy», reservas de hoy y de mañana y las de
+ * mañana con saldo. Cada alerta trae la pregunta para Cometa o la página del panel.
  */
 export async function crabyBriefing(session: Session): Promise<Response> {
   return json(await briefingData(session))

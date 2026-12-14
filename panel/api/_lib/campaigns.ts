@@ -419,7 +419,7 @@ export async function handleCampaignWebhook(body: HookBody): Promise<{ action: s
     return { action: 'failed' }
   }
   if (event === 'message_outbound') {
-    // Solo para el radar de chats de Copiloto (el equipo respondió: ya no está «sin responder»).
+    // Solo para el radar de chats de Cometa (el equipo respondió: ya no está «sin responder»).
     const channel = body.message?.from?.channel_id
     const mine = env.superchatChannelId()
     if (!(channel && mine && channel !== mine)) await radarTouch(event, body.message)
@@ -429,7 +429,7 @@ export async function handleCampaignWebhook(body: HookBody): Promise<{ action: s
     const channel = body.message?.to?.channel_id
     const mine = env.superchatChannelId()
     if (channel && mine && channel !== mine) return { action: 'ignored' }
-    // Radar de chats de Copiloto: el cliente escribió (queda «sin responder» hasta que el equipo conteste).
+    // Radar de chats de Cometa: el cliente escribió (queda «sin responder» hasta que el equipo conteste).
     await radarTouch(event, body.message)
     // Respuesta al recordatorio del día anterior («Sí, ahí estaré» / «Necesito cambiar la fecha»): queda en la reserva.
     if (await handleDayBeforeReply(body.message)) return { action: 'day_before_reply' }

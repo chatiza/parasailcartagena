@@ -1,4 +1,4 @@
-# Radar de chats (Copiloto)
+# Radar de chats (Cometa)
 
 De **todos** los chats de WhatsApp de la línea, el radar encuentra los clientes que todavía pueden comprar:
 
@@ -14,8 +14,8 @@ De **todos** los chats de WhatsApp de la línea, el radar encuentra los clientes
 ## Dónde se usa
 
 - **Panel → Vender → Radar de chats** (`#/admin/radar`): cifras, filtros, el chat en Superchat y «Ya no importa».
-- **Copiloto** en el panel, Telegram y WhatsApp: «¿a quién dejé en visto?», «¿quién me dejó en visto y llega esta semana?», «¿quién está en Cartagena con intención alta?». Herramienta `get_chat_radar`.
-- **Resumen de la mañana / «/hoy»**: «N chats sin responder» y «N clientes te dejaron en visto», con la pregunta lista para Copiloto.
+- **Cometa** en el panel, Telegram y WhatsApp: «¿a quién dejé en visto?», «¿quién me dejó en visto y llega esta semana?», «¿quién está en Cartagena con intención alta?». Herramienta `get_chat_radar`.
+- **Resumen de la mañana / «/hoy»**: «N chats sin responder» y «N clientes te dejaron en visto», con la pregunta lista para Cometa.
 
 El administrador ve todo; cada asesor ve **solo** los chats asignados a él en Superchat (los que no tienen asesor los ve solo el administrador). El dueño se cruza por el correo: el del panel tiene que ser el mismo con que la persona entra a Superchat.
 

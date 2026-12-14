@@ -1,4 +1,4 @@
--- Pruebas de Copiloto EN TELEGRAM: vinculación con códigos de un solo uso (vencen, no se adivinan, no se suplanta), quién escribe, mensajes
+-- Pruebas de Cometa EN TELEGRAM: vinculación con códigos de un solo uso (vencen, no se adivinan, no se suplanta), quién escribe, mensajes
 -- duplicados, memoria aislada por persona, resúmenes programados sin duplicados, ajustes, revocar y el canal de las acciones.
 -- Contra Postgres real (supabase/tests/run.sh). Autónomo.
 \set ON_ERROR_STOP on
@@ -103,7 +103,7 @@ update staff set active = false where user_id = :'pedro';
 select pg_temp.ok(telegram_identity(222) = '{"status": "not_allowed"}'::jsonb, 'I4. si sale del equipo, ya no puede (aunque siga vinculada)');
 update staff set active = true where user_id = :'pedro';
 select pg_temp.q(:'adm', $$select save_telegram_settings(false, true, '07:30', true, '19:00')::text$$) as _ \gset
-select pg_temp.ok(telegram_identity(111) = '{"status": "off"}'::jsonb, 'I5. con Copiloto en Telegram apagado, nadie');
+select pg_temp.ok(telegram_identity(111) = '{"status": "off"}'::jsonb, 'I5. con Cometa en Telegram apagado, nadie');
 select pg_temp.q(:'adm', $$select save_telegram_settings(true, true, '07:30', true, '19:00')::text$$) as _ \gset
 select pg_temp.ok(pg_temp.err(:'laura', 'select telegram_identity(111)') like 'permission denied%', 'I6. saber quién es quién es solo del servidor');
 
@@ -125,7 +125,7 @@ update telegram_messages set created_at = now() - interval '4 days' where user_i
 select pg_temp.ok(telegram_history(:'pedro', 12) = '[]'::jsonb, 'M4. lo de más de 3 días no se usa');
 select telegram_forget(:'laura');
 select pg_temp.ok(telegram_history(:'laura', 12) = '[]'::jsonb, 'M5. «/nuevo» empieza de cero');
-select pg_temp.ok(pg_temp.serr($$select telegram_remember('ae000000-0000-0000-0000-000000000002', 'system', 'x')$$) = 'invalid_data', 'M6. solo usuario o Copiloto');
+select pg_temp.ok(pg_temp.serr($$select telegram_remember('ae000000-0000-0000-0000-000000000002', 'system', 'x')$$) = 'invalid_data', 'M6. solo usuario o Cometa');
 select pg_temp.ok(pg_temp.err(:'laura', format('select telegram_history(%L, 5)', :'pedro')) like 'permission denied%', 'M7. nadie lee la memoria de otro');
 
 -- ---------- Resúmenes programados ----------

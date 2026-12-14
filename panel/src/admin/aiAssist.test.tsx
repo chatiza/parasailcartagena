@@ -124,7 +124,7 @@ describe('Ajustes → Asistente IA (administrador)', () => {
     await user.clear(limit)
     await user.type(limit, '25')
     await user.type(screen.getByLabelText('Guía de ventas'), 'Tuteamos.')
-    // (la página también tiene los ajustes de Copiloto: se guarda el formulario de la guía)
+    // (la página también tiene los ajustes de Cometa: se guarda el formulario de la guía)
     await user.click(within(limit.closest('form')!).getByRole('button', { name: 'Guardar' }))
     await waitFor(() => expect(posts.find((p) => p.path === 'rpc/save_ai_settings')?.body).toEqual({ p_enabled: true, p_daily_limit: 25, p_guide: 'Tuteamos.' }))
   })

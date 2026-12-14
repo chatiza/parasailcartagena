@@ -77,10 +77,10 @@ export const env = {
   anthropicApiKey: () => read('ANTHROPIC_API_KEY'),
   /** Radar de chats: la IA que clasifica los chats (CHAT_RADAR_AI=off la apaga; las estadísticas de «visto» siguen). */
   chatRadarAi: (): boolean => (read('CHAT_RADAR_AI') ?? '').trim().toLowerCase() !== 'off',
-  /** Copiloto en Telegram: la llave del bot (de @BotFather). Solo aquí, nunca en la base ni en el navegador. */
+  /** Cometa en Telegram: la llave del bot (de @BotFather). Solo aquí, nunca en la base ni en el navegador. */
   telegramBotToken: () => read('TELEGRAM_BOT_TOKEN'),
   /**
-   * Copiloto en WhatsApp: un número EXCLUSIVO del equipo con la API oficial de Meta (Cloud API), no el de ventas. La llave (token de un
+   * Cometa en WhatsApp: un número EXCLUSIVO del equipo con la API oficial de Meta (Cloud API), no el de ventas. La llave (token de un
    * usuario del sistema), el id del número y el secreto de la app solo viven aquí. El id de la app y el de la cuenta de WhatsApp Business
    * son opcionales: con ellos «Conectar» registra el aviso solo; sin ellos se registra a mano en Meta.
    */

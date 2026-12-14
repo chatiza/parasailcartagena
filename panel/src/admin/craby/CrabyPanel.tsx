@@ -11,12 +11,12 @@ import { MyTelegram } from './MyTelegram'
 import { MyWhatsapp } from './MyWhatsapp'
 
 /**
- * Copiloto · el panel: saludo con el resumen del día (sin gastar IA), alertas que se pueden tocar, accesos rápidos y el chat. Las respuestas
+ * Cometa · el panel: saludo con el resumen del día (sin gastar IA), alertas que se pueden tocar, accesos rápidos y el chat. Las respuestas
  * traen tarjetas que abren el registro en el panel y mensajes listos para copiar. La conversación vive en esta pestaña (no se guarda).
  */
 
 export interface CrabyCard { kind: 'reserva' | 'cliente' | 'cotizacion' | 'potencial' | 'chat'; id: string; title: string; subtitle: string; badge?: string; tone?: 'ok' | 'warn' | 'danger' | 'info'; href: string }
-/** Una acción que Copiloto dejó preparada: solo se hace al confirmarla (y su resultado lo dice el servidor). */
+/** Una acción que Cometa dejó preparada: solo se hace al confirmarla (y su resultado lo dice el servidor). */
 export interface CrabyAction {
   id: string; kind: string; summary: string; details: string[]; confirm: string; tone: 'normal' | 'send' | 'danger'; expires_at: string
   state?: 'pending' | 'busy' | 'done' | 'failed' | 'cancelled'
@@ -71,7 +71,7 @@ function quick(role: string): { label: string; send?: string; draft?: string }[]
   ]
 }
 
-/* ------------------------------------------ El texto de Copiloto ------------------------------------------ */
+/* ------------------------------------------ El texto de Cometa ------------------------------------------ */
 
 /** **negrita** dentro de una línea (nada de HTML: React lo escapa todo). */
 function inline(text: string): ReactNode[] {
@@ -177,7 +177,7 @@ export function ActionCard({ a, onConfirm, onCancel, onOpen }: { a: CrabyAction;
           <span className="text-xs font-semibold text-slate-500">Vence a las {hour(a.expires_at)}</span>
         </div>
       )}
-      {expired && <p className="mt-1 text-xs font-semibold text-slate-600">Pasaron 15 minutos. Pídele a Copiloto que la prepare de nuevo si todavía la necesitas.</p>}
+      {expired && <p className="mt-1 text-xs font-semibold text-slate-600">Pasaron 15 minutos. Pídele a Cometa que la prepare de nuevo si todavía la necesitas.</p>}
       {state === 'busy' && <p role="status" className="mt-2 flex items-center gap-1.5 text-sm font-bold text-navy"><Loader2 className="size-4 animate-spin" aria-hidden /> Haciéndolo…</p>}
       {state === 'done' && <p role="status" className="mt-1.5 flex items-start gap-1.5 text-sm font-bold text-emerald-900"><CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden /> {a.message}</p>}
       {state === 'done' && a.open && /^#\/admin\/[a-z-]+\/[0-9a-f-]{36}$/.test(a.open.href) && (
@@ -190,7 +190,7 @@ export function ActionCard({ a, onConfirm, onCancel, onOpen }: { a: CrabyAction;
   )
 }
 
-/** Una respuesta de Copiloto: texto, mensajes para copiar (```mensaje … ```), tarjetas y acciones para confirmar. */
+/** Una respuesta de Cometa: texto, mensajes para copiar (```mensaje … ```), tarjetas y acciones para confirmar. */
 export function AnswerView({ turn, onOpen, onAction }: { turn: Turn; onOpen: () => void; onAction?: (id: string, what: 'confirm' | 'cancel') => void }) {
   const parts = turn.text.split(/```mensaje[^\n]*\n([\s\S]*?)```/g)
   return (
@@ -202,7 +202,7 @@ export function AnswerView({ turn, onOpen, onAction }: { turn: Turn; onOpen: () 
   )
 }
 
-/** Cómo salió cada acción, para que Copiloto lo sepa en la próxima pregunta (no lo que dijo antes). */
+/** Cómo salió cada acción, para que Cometa lo sepa en la próxima pregunta (no lo que dijo antes). */
 export function withOutcomes(t: Turn): string {
   if (t.role !== 'assistant' || !t.actions?.length) return t.text
   const st = (a: CrabyAction) => {
@@ -276,7 +276,7 @@ export default function CrabyPanel({ status, onStatus, onClose }: { status: Crab
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  /** El chat o «Copiloto en Telegram y WhatsApp» (vincular el celular). */
+  /** El chat o «Cometa en Telegram y WhatsApp» (vincular el celular). */
   const [view, setView] = useState<'chat' | 'telegram'>('chat')
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const endRef = useRef<HTMLDivElement>(null)
@@ -313,7 +313,7 @@ export default function CrabyPanel({ status, onStatus, onClose }: { status: Crab
       // La pregunta vuelve al campo para intentarla otra vez.
       setTurns(turns)
       setInput(q)
-      setError(e instanceof ApiFail ? e.message : 'Copiloto no pudo responder. Intenta de nuevo.')
+      setError(e instanceof ApiFail ? e.message : 'Cometa no pudo responder. Intenta de nuevo.')
     } finally {
       setBusy(false)
       inputRef.current?.focus()
@@ -322,7 +322,7 @@ export default function CrabyPanel({ status, onStatus, onClose }: { status: Crab
 
   const patchAction = (id: string, patch: Partial<CrabyAction>) =>
     setTurns((all) => all.map((t) => (t.actions?.some((a) => a.id === id) ? { ...t, actions: t.actions.map((a) => (a.id === id ? { ...a, ...patch } : a)) } : t)))
-  /** Confirmar o cancelar: lo hace el servidor y el resultado es lo que él responde (nunca lo que dijo Copiloto). */
+  /** Confirmar o cancelar: lo hace el servidor y el resultado es lo que él responde (nunca lo que dijo Cometa). */
   const act = async (id: string, what: 'confirm' | 'cancel') => {
     patchAction(id, { state: 'busy' })
     try {
@@ -367,12 +367,12 @@ export default function CrabyPanel({ status, onStatus, onClose }: { status: Crab
   const left = Math.max(status.daily_limit - status.used_today, 0)
 
   return (
-    <div role="dialog" aria-modal="false" aria-label="Copiloto, tu asistente"
+    <div role="dialog" aria-modal="false" aria-label="Cometa, tu asistente"
       className="fixed inset-0 z-50 flex flex-col bg-cream lg:inset-y-3 lg:left-auto lg:right-3 lg:w-[440px] lg:overflow-hidden lg:rounded-[1.75rem] lg:border-[3px] lg:border-navy lg:shadow-card">
       <header className="flex items-center gap-2.5 border-b-[3px] border-navy bg-sun px-3 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
         <span aria-hidden className="grid size-11 place-items-center rounded-full bg-white ring-2 ring-navy/20"><Mascot name="paracaidas" className="w-9" /></span>
         <div className="min-w-0 flex-1">
-          <h2 className="font-brand text-xl leading-tight text-navy">Copiloto</h2>
+          <h2 className="font-brand text-xl leading-tight text-navy">Cometa</h2>
           <p className="truncate text-xs font-bold text-navy/70">
             <span aria-hidden className="mr-1 inline-block size-2 rounded-full bg-palm align-middle" />Tu copiloto · consulta y prepara en vivo
           </p>
@@ -381,11 +381,11 @@ export default function CrabyPanel({ status, onStatus, onClose }: { status: Crab
           <button type="button" onClick={reset} className="grid size-10 place-items-center rounded-full text-navy hover:bg-white/60" aria-label="Nueva conversación" title="Nueva conversación"><RotateCcw className="size-5" aria-hidden /></button>
         )}
         {view === 'chat' ? (
-          <button type="button" onClick={() => setView('telegram')} className="grid size-10 place-items-center rounded-full text-navy hover:bg-white/60" aria-label="Copiloto en Telegram y WhatsApp" title="Copiloto en Telegram y WhatsApp"><Send className="size-5" aria-hidden /></button>
+          <button type="button" onClick={() => setView('telegram')} className="grid size-10 place-items-center rounded-full text-navy hover:bg-white/60" aria-label="Cometa en Telegram y WhatsApp" title="Cometa en Telegram y WhatsApp"><Send className="size-5" aria-hidden /></button>
         ) : (
           <button type="button" onClick={() => setView('chat')} className="grid size-10 place-items-center rounded-full text-navy hover:bg-white/60" aria-label="Volver al chat" title="Volver al chat"><ArrowLeft className="size-5" aria-hidden /></button>
         )}
-        <button type="button" onClick={onClose} className="grid size-10 place-items-center rounded-full text-navy hover:bg-white/60" aria-label="Cerrar Copiloto"><X className="size-5" aria-hidden /></button>
+        <button type="button" onClick={onClose} className="grid size-10 place-items-center rounded-full text-navy hover:bg-white/60" aria-label="Cerrar Cometa"><X className="size-5" aria-hidden /></button>
       </header>
 
       {view === 'telegram' ? (
@@ -421,7 +421,7 @@ export default function CrabyPanel({ status, onStatus, onClose }: { status: Crab
 
       <form className="border-t-2 border-navy/10 bg-white px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2" onSubmit={(e) => { e.preventDefault(); void send(input) }}>
         <div className="flex items-end gap-2">
-          <label htmlFor="craby-input" className="sr-only">Escríbele a Copiloto</label>
+          <label htmlFor="craby-input" className="sr-only">Escríbele a Cometa</label>
           <textarea
             id="craby-input"
             ref={inputRef}
@@ -436,7 +436,7 @@ export default function CrabyPanel({ status, onStatus, onClose }: { status: Crab
                 void send(input)
               }
             }}
-            placeholder={left === 0 ? 'Llegaste al tope de preguntas de hoy' : 'Pregúntale a Copiloto…'}
+            placeholder={left === 0 ? 'Llegaste al tope de preguntas de hoy' : 'Pregúntale a Cometa…'}
             className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl bg-sea-50 px-3.5 py-2.5 text-[16px] text-ink outline-none ring-2 ring-navy/10 placeholder:text-slate-500 focus:ring-deep/50 sm:text-sm"
           />
           <button type="submit" disabled={busy || !input.trim() || left === 0} aria-label="Enviar" className="grid size-11 shrink-0 place-items-center rounded-full bg-navy text-white transition hover:bg-deep disabled:opacity-40">
@@ -444,7 +444,7 @@ export default function CrabyPanel({ status, onStatus, onClose }: { status: Crab
           </button>
         </div>
         <p className="mt-1.5 text-[0.7rem] font-semibold text-slate-500">
-          {left} de {status.daily_limit} preguntas hoy · Copiloto consulta y prepara; nada se hace sin tu «Confirmar».
+          {left} de {status.daily_limit} preguntas hoy · Cometa consulta y prepara; nada se hace sin tu «Confirmar».
         </p>
       </form>
       </>)}

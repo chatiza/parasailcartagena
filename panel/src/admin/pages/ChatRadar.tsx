@@ -12,7 +12,7 @@ import { RADAR_UI } from '../../lib/chatRadar'
 /**
  * Vender → RADAR DE CHATS (#/admin/radar): de TODOS los chats de WhatsApp de la línea, los clientes que todavía pueden comprar, ordenados
  * por prioridad: los que escribieron y nadie les contestó, los que nos dejaron en visto, los que están en el destino y los que llegan.
- * Lo llena la tarea del radar cada 15 minutos (api/_lib/chatRadar.ts) y lo mismo le pregunta el equipo a Copiloto (panel, Telegram, WhatsApp).
+ * Lo llena la tarea del radar cada 15 minutos (api/_lib/chatRadar.ts) y lo mismo le pregunta el equipo a Cometa (panel, Telegram, WhatsApp).
  * El administrador ve todo; cada asesor, solo lo asignado a él en Superchat.
  */
 
@@ -191,7 +191,7 @@ export default function ChatRadar() {
     setAsking(null)
   })
 
-  // Desde Copiloto o el resumen (#/admin/radar/<id>): lleva a ese cliente.
+  // Desde Cometa o el resumen (#/admin/radar/<id>): lleva a ese cliente.
   useEffect(() => {
     if (route.id && data) document.getElementById(`radar-${route.id}`)?.scrollIntoView({ block: 'center' })
   }, [route.id, data])

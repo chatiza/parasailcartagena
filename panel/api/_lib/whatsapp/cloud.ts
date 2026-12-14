@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 import { env } from '../env.js'
 
 /**
- * WhatsApp Cloud API de Meta (https://developers.facebook.com/docs/whatsapp/cloud-api) para el número EXCLUSIVO de Copiloto (no el de ventas,
+ * WhatsApp Cloud API de Meta (https://developers.facebook.com/docs/whatsapp/cloud-api) para el número EXCLUSIVO de Cometa (no el de ventas,
  * que sigue en Superchat). La llave (token de usuario del sistema), el id del número y el secreto de la app solo viven en Vercel: no se
  * guardan en la base, no llegan al navegador y NUNCA se escriben en un error ni en los registros (los errores llevan solo el código y el
  * mensaje que devuelve Meta).
@@ -94,7 +94,7 @@ export const sendText = (c: WaConfig, to: string, text: string) => send(c, { to,
 
 export interface ReplyButton { id: string; title: string }
 
-/** Un mensaje con hasta 3 botones de respuesta (solo dentro de la ventana de 24 horas, que es cuando Copiloto responde). */
+/** Un mensaje con hasta 3 botones de respuesta (solo dentro de la ventana de 24 horas, que es cuando Cometa responde). */
 export const sendButtons = (c: WaConfig, to: string, text: string, buttons: ReplyButton[]) =>
   send(c, {
     to,
@@ -127,7 +127,7 @@ export const sendTemplate = (c: WaConfig, to: string, name: string, lang: string
 /** Una variable de plantilla: una sola línea, sin tabulaciones ni más de 4 espacios seguidos. */
 export const oneLine = (s: string): string => s.replace(/[\t\r\n]+/g, ' · ').replace(/ {2,}/g, ' ').trim()
 
-/** Marca el mensaje como leído y muestra «escribiendo…» (dura hasta 25 s o hasta que Copiloto responda). Nunca lanza. */
+/** Marca el mensaje como leído y muestra «escribiendo…» (dura hasta 25 s o hasta que Cometa responda). Nunca lanza. */
 export const readAndTyping = (c: WaConfig, messageId: string) =>
   graph(c, c.token, `${c.phoneId}/messages`, { body: { messaging_product: 'whatsapp', status: 'read', message_id: messageId, typing_indicator: { type: 'text' } } }, 5_000)
     .catch(() => undefined)

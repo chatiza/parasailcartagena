@@ -14,7 +14,7 @@ import { withSession, type Identity } from './session.js'
 import { morningHtml } from './summary.js'
 
 /**
- * Copiloto en Telegram: otro canal para el MISMO Copiloto (runCraby): mismas instrucciones, herramientas, permisos, topes y acciones con
+ * Cometa en Telegram: otro canal para el MISMO Cometa (runCraby): mismas instrucciones, herramientas, permisos, topes y acciones con
  * confirmación. Aquí solo está lo propio de Telegram: quién escribe (por su id de Telegram, nunca por su @nombre), los comandos, los
  * botones de confirmar y la memoria de la conversación por persona.
  *
@@ -37,7 +37,7 @@ type IdentityResult = ({ status: 'ok' } & Identity) | { status: 'unlinked' | 're
 
 /** Preguntas más largas no (igual que en el panel). */
 const MAX_QUESTION = 1_500
-/** Mensajes anteriores de la conversación que se le pasan a Copiloto. */
+/** Mensajes anteriores de la conversación que se le pasan a Cometa. */
 const HISTORY = 12
 
 async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
@@ -62,7 +62,7 @@ const codeOf = (e: unknown): string => (e instanceof ApiError ? e.code : e insta
 /* ============================== Textos ============================== */
 
 const HELP = [
-  '🪂 <b>Soy Copiloto</b>, el copiloto de Parasail Cartagena. Escríbeme como a un compañero:',
+  '🪁 <b>Soy Cometa</b>, el copiloto de Parasail Cartagena. Escríbeme como a un compañero:',
   '«¿hay cupo para 5 en el parasail el sábado?», «¿qué reservas de mañana deben saldo?», «déjame un seguimiento con Ana para el viernes», «¿qué anuncio vendió más esta semana?».',
   'También hago cambios en el panel: «registra la venta de Ana, parasail el sábado, abonó 100 mil por Nequi», «Ana llegó», «pásale la reserva de Luis al domingo», «recuérdame mañana llamar a Eva».',
   '',
@@ -86,25 +86,25 @@ const HELP = [
 ].join('\n')
 
 const HOW_TO_LINK = [
-  '🪂 Hola, soy Copiloto, el copiloto del equipo de Parasail Cartagena.',
+  '🪁 Hola, soy Cometa, el copiloto del equipo de Parasail Cartagena.',
   '',
-  'Para usarme, vincula tu cuenta desde el panel: abre Copiloto → <b>Telegram</b> → <b>Vincular</b> y mándame el código que te da (vence en 10 minutos).',
+  'Para usarme, vincula tu cuenta desde el panel: abre Cometa → <b>Telegram</b> → <b>Vincular</b> y mándame el código que te da (vence en 10 minutos).',
 ].join('\n')
 
 const DENIED: Record<string, string> = {
-  revoked: '🔒 Tu acceso a Copiloto por Telegram está desactivado. Si crees que es un error, habla con el administrador.',
-  not_allowed: '🔒 Tu cuenta del panel no puede usar Copiloto (solo administradores y asesores activos).',
-  off: '😴 Copiloto en Telegram está apagado por ahora. El administrador lo enciende en el panel.',
+  revoked: '🔒 Tu acceso a Cometa por Telegram está desactivado. Si crees que es un error, habla con el administrador.',
+  not_allowed: '🔒 Tu cuenta del panel no puede usar Cometa (solo administradores y asesores activos).',
+  off: '😴 Cometa en Telegram está apagado por ahora. El administrador lo enciende en el panel.',
 }
 
 const LINK_REPLY: Record<string, string> = {
-  invalid_code: '❌ Ese código no sirve o ya venció. Pide uno nuevo en el panel: Copiloto → Telegram → Vincular.',
+  invalid_code: '❌ Ese código no sirve o ya venció. Pide uno nuevo en el panel: Cometa → Telegram → Vincular.',
   too_many_attempts: '⏳ Demasiados intentos con códigos que no sirven. Espera una hora y pide un código nuevo.',
   not_allowed: DENIED.not_allowed!,
   tg_in_use: '⚠️ Este Telegram ya está vinculado a otra persona del equipo. Pídele al administrador que lo desvincule primero.',
 }
 
-/** Atajos que son preguntas a Copiloto (gastan una pregunta del tope del día, como en el panel). `null`: falta un dato. */
+/** Atajos que son preguntas a Cometa (gastan una pregunta del tope del día, como en el panel). `null`: falta un dato. */
 export const PROMPTS: Record<string, (arg: string) => string | null> = {
   pendientes: () => '¿Qué tengo pendiente hoy? Seguimientos atrasados y de hoy, cotizaciones que están mirando o por vencer y potenciales sin tomar. Dime por cuál empiezo.',
   reservas: (a) => (a ? `¿Qué reservas hay ${a}? Con su estado de pago.` : '¿Qué reservas hay hoy? Con su estado de pago y quién falta por llegar.'),
@@ -127,7 +127,7 @@ const displayName = (u: TgUser): string =>
 /* ============================== La conversación ============================== */
 
 /**
- * La memoria + la pregunta nueva, como la espera Copiloto: alternada (se juntan los mensajes seguidos del mismo lado, por ejemplo el
+ * La memoria + la pregunta nueva, como la espera Cometa: alternada (se juntan los mensajes seguidos del mismo lado, por ejemplo el
  * resultado de una acción), empieza y termina con quien pregunta.
  */
 export function buildTurns(history: unknown, text: string): ChatTurn[] {
@@ -149,7 +149,7 @@ async function reply(token: string, chatId: number, html: string): Promise<void>
   for (const part of chunks(html)) await sendMessage(token, chatId, part)
 }
 
-/** Lo que queda en la memoria de lo que respondió Copiloto (con las acciones que dejó listas, para que sepa qué está pendiente). */
+/** Lo que queda en la memoria de lo que respondió Cometa (con las acciones que dejó listas, para que sepa qué está pendiente). */
 const memo = (a: CrabyAnswer): string =>
   a.reply + (a.actions.length ? `\n\n[Acciones que preparaste, cada una con su botón para confirmar o cancelar: ${a.actions.map((x) => `«${x.summary}»`).join('; ')}]` : '')
 
@@ -167,7 +167,7 @@ async function ask(token: string, who: Identity, chatId: number, question: strin
     })
   } catch (e) {
     stop()
-    // Si Copiloto no respondió, la pregunta no queda en la memoria (la persona la puede repetir tal cual).
+    // Si Cometa no respondió, la pregunta no queda en la memoria (la persona la puede repetir tal cual).
     await sendMessage(token, chatId, `⚠️ ${esc(errorText(codeOf(e)))}`)
     return
   }
@@ -194,9 +194,9 @@ async function link(token: string, msg: TgMessage, from: TgUser, code: string): 
     await sendMessage(token, msg.chat.id, LINK_REPLY[r.status] ?? LINK_REPLY.invalid_code!)
     return
   }
-  await logIntegration('telegram', 'info', `Copiloto en Telegram: ${r.name ?? 'una persona'} vinculó su cuenta (${displayName(from)}).`)
+  await logIntegration('telegram', 'info', `Cometa en Telegram: ${r.name ?? 'una persona'} vinculó su cuenta (${displayName(from)}).`)
   const first = (r.name ?? '').split(' ')[0] ?? ''
-  await sendMessage(token, msg.chat.id, `✅ <b>Listo${first ? `, ${esc(first)}` : ''}.</b> Tu Telegram quedó vinculado a Copiloto como ${r.role === 'admin' ? 'administrador' : 'asesor'}: aquí ves y haces lo mismo que en el panel, ni más ni menos.\n\n${HELP}`)
+  await sendMessage(token, msg.chat.id, `✅ <b>Listo${first ? `, ${esc(first)}` : ''}.</b> Tu Telegram quedó vinculado a Cometa como ${r.role === 'admin' ? 'administrador' : 'asesor'}: aquí ves y haces lo mismo que en el panel, ni más ni menos.\n\n${HELP}`)
 }
 
 export async function onMessage(token: string, msg: TgMessage): Promise<void> {
@@ -245,7 +245,7 @@ export async function onMessage(token: string, msg: TgMessage): Promise<void> {
     }
     case 'desvincular':
       await withSession(who, (s) => userRpc(s.token, 'telegram_unlink', {}))
-      await logIntegration('telegram', 'info', `Copiloto en Telegram: ${who.name} desvinculó su cuenta desde Telegram.`)
+      await logIntegration('telegram', 'info', `Cometa en Telegram: ${who.name} desvinculó su cuenta desde Telegram.`)
       await sendMessage(token, msg.chat.id, '👋 Listo: este Telegram ya no está vinculado a tu cuenta y borré nuestra conversación. Para volver, pide un código nuevo en el panel.')
       return
   }
@@ -285,7 +285,7 @@ export async function onCallback(token: string, q: TgCallback): Promise<void> {
   }
   const who = await identity(q.from.id)
   if (who.status !== 'ok') {
-    await answerCallback(token, q.id, who.status === 'unlinked' ? 'Tu Telegram no está vinculado.' : 'No tienes acceso a Copiloto.')
+    await answerCallback(token, q.id, who.status === 'unlinked' ? 'Tu Telegram no está vinculado.' : 'No tienes acceso a Cometa.')
     return
   }
   const confirm = m[1] === 'ok'
@@ -332,7 +332,7 @@ export async function processUpdate(token: string, update: TgUpdate): Promise<vo
   } catch (e) {
     const code = codeOf(e)
     console.error('[telegram] no se pudo procesar', code, e instanceof TelegramError ? e.description : e instanceof Error ? e.message : e)
-    await logIntegration('telegram', 'error', `Copiloto en Telegram: no se pudo responder un mensaje (${e instanceof TelegramError ? `Telegram ${e.code}: ${e.description}` : code})`, { detail: { update: update.update_id, code } })
+    await logIntegration('telegram', 'error', `Cometa en Telegram: no se pudo responder un mensaje (${e instanceof TelegramError ? `Telegram ${e.code}: ${e.description}` : code})`, { detail: { update: update.update_id, code } })
     const chat = update.message?.chat.type === 'private' ? update.message.chat.id : null
     if (chat && !(e instanceof TelegramError)) await sendMessage(token, chat, `⚠️ ${esc(errorText(code))}`).catch(() => undefined)
   }

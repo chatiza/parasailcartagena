@@ -17,7 +17,7 @@ import { CHANGE_KINDS } from '../../src/admin/labels.js'
 import { day, need, type CrabyCtx } from './craby.js'
 
 /**
- * Copiloto · lo que muestra el resto del panel: anuncios de Meta con las ventas que se les atribuyen, leads de anuncios, el resumen del
+ * Cometa · lo que muestra el resto del panel: anuncios de Meta con las ventas que se les atribuyen, leads de anuncios, el resumen del
  * negocio, el mes (metas y cierre), pagos, proveedores, embudo, postventa, referidos, campañas de WhatsApp, operación,
  * cotizaciones, novedades y grupos de clientes.
  *

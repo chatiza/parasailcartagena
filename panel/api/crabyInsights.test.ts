@@ -8,7 +8,7 @@ import { addDaysISO } from '../src/lib/dates.js'
 import type { Session } from './_lib/admin/session.js'
 
 /**
- * Copiloto · el resto del panel: cada herramienta llama a la MISMA función de su pantalla (aquí falsas, para ver qué se les pide y cómo se
+ * Cometa · el resto del panel: cada herramienta llama a la MISMA función de su pantalla (aquí falsas, para ver qué se les pide y cómo se
  * resume lo que devuelven), con la sesión de quien pregunta. Las del administrador ni se le ofrecen a un asesor.
  */
 
@@ -215,7 +215,7 @@ describe('el resto del panel (administrador)', () => {
     const { out } = await call(admin, 'get_payments', { status: 'pending_verification' })
     expect(calls('list:payments')[0]).toEqual({ fn: 'list:payments', token: 'jwt-admin', p: { status: 'pending_verification', size: '50', sort: 'occurred.desc' } })
     expect(out).toContain('3 pagos por verificar; los 3 más recientes suman $468.000:')
-    // el id de cada pago: sin él Copiloto no puede preparar «Verificar un abono» (verify_payment)
+    // el id de cada pago: sin él Cometa no puede preparar «Verificar un abono» (verify_payment)
     expect(out).toContain('- id p1 · mié 18 nov (2026-11-18) · $200.000 · manual · por verificar · transferencia · lo recibió el proveedor · Ana Ruiz (parasail sáb 21 nov) · reportó Laura Asesora')
     expect(out).toContain('- id p3 · sáb 21 nov (2026-11-21) · $168.000')
     expect(out).not.toContain('2026-11-22')
@@ -235,7 +235,7 @@ describe('el resto del panel (administrador)', () => {
     for (const fn of ['providerSummary', 'crmFunnel', 'reviewsSummary']) expect(calls(fn)[0]!.p).toEqual({ from: monthStart, to: today })
   })
 
-  it('si el panel le dice que no (permisos), Copiloto lo dice sin inventar', async () => {
+  it('si el panel le dice que no (permisos), Cometa lo dice sin inventar', async () => {
     h.state.fail.dashboard = new ApiError(403, 'forbidden')
     expect((await call(admin, 'get_business_report')).out).toBe('Error: esta persona no tiene permiso para consultar eso en el panel.')
   })

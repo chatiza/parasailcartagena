@@ -4,7 +4,7 @@ import type { Me, Session } from '../admin/session.js'
 import { serviceFetch, userRpc } from '../admin/supabase.js'
 
 /**
- * Copiloto en Telegram consulta y actúa CON LA SESIÓN de la persona vinculada, igual que en el panel: el RLS, los permisos de cada función y
+ * Cometa en Telegram consulta y actúa CON LA SESIÓN de la persona vinculada, igual que en el panel: el RLS, los permisos de cada función y
  * la Auditoría son los de siempre (un asesor ve en Telegram exactamente lo que ve en el panel, ni una fila más).
  *
  * Cómo: el servidor (llave de servicio) pide un enlace de acceso de un solo uso para el correo de esa persona — NO se envía ningún correo —

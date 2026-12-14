@@ -1,7 +1,7 @@
 # Parasail Cartagena · Panel de reservas
 
 Panel comercial y operativo de **Parasail Cartagena** (Cartagena de Indias): ventas por WhatsApp, cotizaciones con pago en línea,
-potenciales de Superchat, operación del día, liquidación con el proveedor, anuncios de Meta y el asistente **Copiloto**.
+potenciales de Superchat, operación del día, liquidación con el proveedor, anuncios de Meta y el asistente **Cometa**.
 
 - **Único producto:** Parasail. **Proveedor (operador):** Marine Parasail.
 - Es una réplica del panel de Mr. Crab: se quitó todo lo de San Andrés (productos, hoteles, textos), las visitas al club (rol
@@ -93,7 +93,7 @@ Contraste: nunca texto blanco sobre sol, lima o turquesa.
 - Panel completo (roles, reglas de cálculo, módulos): [`docs/dashboard/README.md`](docs/dashboard/README.md)
 - Plantillas de WhatsApp: [`docs/whatsapp-plantillas.md`](docs/whatsapp-plantillas.md) · Cotizaciones: [`docs/cotizaciones.md`](docs/cotizaciones.md)
 - Campañas: [`docs/campanas-whatsapp.md`](docs/campanas-whatsapp.md) · Radar de chats: [`docs/radar-de-chats.md`](docs/radar-de-chats.md)
-- Copiloto: [`docs/dashboard/craby.md`](docs/dashboard/craby.md) · Reporte diario de anuncios: [`docs/dashboard/reporte-diario.md`](docs/dashboard/reporte-diario.md)
+- Cometa: [`docs/dashboard/craby.md`](docs/dashboard/craby.md) · Reporte diario de anuncios: [`docs/dashboard/reporte-diario.md`](docs/dashboard/reporte-diario.md)
 
 ## Pendientes del negocio
 | Dato | Dónde se pone |

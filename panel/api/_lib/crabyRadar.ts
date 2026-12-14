@@ -4,7 +4,7 @@ import { day, need, type CrabyCtx } from './craby.js'
 import { RADAR_PLACE } from './chatRadar.js'
 
 /**
- * Copiloto · RADAR DE CHATS: de todos los chats de WhatsApp de la línea, los clientes que todavía pueden comprar — los que dejamos sin
+ * Cometa · RADAR DE CHATS: de todos los chats de WhatsApp de la línea, los clientes que todavía pueden comprar — los que dejamos sin
  * responder, los que nos dejaron en visto, los que están en el destino y los que llegan pronto — ordenados por prioridad. Los que ya se
  * fueron, compraron o no tienen interés no salen. Lee lo que dejó listo la tarea del radar (api/_lib/chatRadar.ts) con la sesión de quien
  * pregunta: el asesor ve solo lo asignado a él en Superchat; el administrador, todo (también lo que no tiene asesor).

@@ -13,7 +13,7 @@ import { withSession } from './session.js'
 
 /**
  * Resúmenes SIN IA (no gastan): «/hoy» y los programados de la mañana y del cierre del día. Salen de los mismos datos que el resumen al
- * abrir Copiloto en el panel, consultados con la sesión de cada persona (cada asesor ve lo suyo).
+ * abrir Cometa en el panel, consultados con la sesión de cada persona (cada asesor ve lo suyo).
  */
 
 const DOW = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
@@ -120,7 +120,7 @@ export async function runTelegramSummaries(max = 6): Promise<{ sent: number; fai
         const code = e instanceof TelegramError ? `telegram_${e.code}` : e instanceof ApiError ? e.code : 'error'
         await rpc('telegram_notification_done', { p_user: u.user_id, p_kind: kind, p_status: 'failed', p_error: code }).catch(() => undefined)
         // 403 de Telegram: la persona bloqueó el bot o borró el chat.
-        await logIntegration('telegram', 'warning', `Resumen ${kind === 'morning' ? 'de la mañana' : 'del cierre'} de Copiloto por Telegram NO salió para ${u.name} (${e instanceof TelegramError ? e.description : code})`, {
+        await logIntegration('telegram', 'warning', `Resumen ${kind === 'morning' ? 'de la mañana' : 'del cierre'} de Cometa por Telegram NO salió para ${u.name} (${e instanceof TelegramError ? e.description : code})`, {
           detail: { user: u.user_id, kind, code },
         })
       }

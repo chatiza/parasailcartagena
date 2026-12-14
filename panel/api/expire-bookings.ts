@@ -122,26 +122,26 @@ export function GET(request: Request): Promise<Response> {
     } catch (e) {
       console.error('[expire-bookings] ficha del cliente en Superchat', e)
     }
-    // 1h) Copiloto en Telegram: el resumen de la mañana y el cierre del día (a la hora de los ajustes, una vez por persona y día). Nunca
+    // 1h) Cometa en Telegram: el resumen de la mañana y el cierre del día (a la hora de los ajustes, una vez por persona y día). Nunca
     //     frena lo demás.
     let telegram = 0
     try {
       telegram = (await runTelegramSummaries(4)).sent
     } catch (e) {
-      console.error('[expire-bookings] resúmenes de Copiloto por Telegram', e)
+      console.error('[expire-bookings] resúmenes de Cometa por Telegram', e)
     }
-    // 1i) Copiloto en WhatsApp: los mismos resúmenes por el número del equipo (texto si la persona escribió en 24 horas; si no, plantilla).
+    // 1i) Cometa en WhatsApp: los mismos resúmenes por el número del equipo (texto si la persona escribió en 24 horas; si no, plantilla).
     let whatsapp = 0
     try {
       whatsapp = (await runWhatsappSummaries(4)).sent
     } catch (e) {
-      console.error('[expire-bookings] resúmenes de Copiloto por WhatsApp', e)
+      console.error('[expire-bookings] resúmenes de Cometa por WhatsApp', e)
     }
     // 2) Reservas cuyo link ya venció: pasan a "vencida".
     const expired = await expireStaleBookings()
     waitUntil(Promise.all(expired.map((b) => backupToSheet(b, 'EXPIRED'))))
     // Una línea por ejecución (cada 5 min): permite comprobar en los registros de Vercel que la tarea corre.
-    console.info(`[expire-bookings] revisión completada: ${expired.length} reserva(s) pasaron a vencida, ${abandoned.length} aviso(s) de pago pendiente, ${skipped.length} sin aviso porque el cliente ya pagó, ${leads} cliente(s) que dejaron sus datos sin pagar, ${dayBefore} recordatorio(s) de reserva sin pago para mañana, ${unanswered} sin respuesta al recordatorio, ${prospects} recordatorio(s) de potenciales, ${hotQuotes} aviso(s) de cotización abierta, ${expiryReminders} recordatorio(s) de vencimiento, ${renewRequests} pedido(s) de renovación, ${reviews} encuesta(s) de postventa, ${owners} potencial(es) con dueño desde Superchat, ${cards} ficha(s) escritas en Superchat, ${telegram} resumen(es) de Copiloto por Telegram, ${whatsapp} por WhatsApp, ${reconciled} confirmada(s) consultando a Bold`)
+    console.info(`[expire-bookings] revisión completada: ${expired.length} reserva(s) pasaron a vencida, ${abandoned.length} aviso(s) de pago pendiente, ${skipped.length} sin aviso porque el cliente ya pagó, ${leads} cliente(s) que dejaron sus datos sin pagar, ${dayBefore} recordatorio(s) de reserva sin pago para mañana, ${unanswered} sin respuesta al recordatorio, ${prospects} recordatorio(s) de potenciales, ${hotQuotes} aviso(s) de cotización abierta, ${expiryReminders} recordatorio(s) de vencimiento, ${renewRequests} pedido(s) de renovación, ${reviews} encuesta(s) de postventa, ${owners} potencial(es) con dueño desde Superchat, ${cards} ficha(s) escritas en Superchat, ${telegram} resumen(es) de Cometa por Telegram, ${whatsapp} por WhatsApp, ${reconciled} confirmada(s) consultando a Bold`)
     return json({ expired: expired.length, abandonedNotified: abandoned.length, leadsNotified: leads, dayBeforeReminders: dayBefore, dayBeforeUnanswered: unanswered, prospectReminders: prospects, hotQuotes, expiryReminders, renewRequests, reviews, prospectOwners: owners, superchatCards: cards, telegramSummaries: telegram, whatsappSummaries: whatsapp })
   })
 }

@@ -5,5 +5,5 @@ export const RADAR_UI = {
   /** En la tarjeta del cliente. */
   here: 'Está en Cartagena ahora',
   /** El copiloto del panel. */
-  bot: 'Copiloto',
+  bot: 'Cometa',
 }
