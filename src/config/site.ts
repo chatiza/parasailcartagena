@@ -82,7 +82,7 @@ export const site = {
 
   /** Condiciones de operación. Se publican solo cuando están confirmadas. */
   operation: {
-    schedule: null as string | null,
+    schedule: "Salidas a las 9:00 a. m., 11:00 a. m., 2:00 p. m. y 4:00 p. m." as string | null,
     flightDuration: null as string | null,
     totalDuration: null as string | null,
     minAge: null as string | null,

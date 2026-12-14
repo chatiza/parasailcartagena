@@ -48,6 +48,8 @@ select public.bogota_date(now()) as hoy \gset
 insert into providers (id, name) values (:'prov', 'Marine CR');
 insert into commission_rules (provider_id, experience_id, kind, amount_cop, valid_from) values (:'prov', 'parasail', 'fixed_per_pax', 20000, current_date - 60);
 update experience_providers set provider_id = :'prov' where experience_id = 'parasail';
+-- La base trae las 4 salidas reales de Parasail (9:00, 11:00, 14:00 y 16:00, sin cupo); este escenario arma las suyas.
+delete from inventory_turns where experience_id = 'parasail';
 -- El parasail controla cupo: una salida a las 05:30 con 10 cupos (las reservas web sin hora caen en la única salida activa).
 insert into inventory_turns (experience_id, turn, capacity) values ('parasail', '05:30', 10);
 

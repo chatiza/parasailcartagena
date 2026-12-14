@@ -48,7 +48,7 @@ describe('Operación: ventas manuales', () => {
   })
 
   it('una reserva de la web: experiencia · horario, y su hora en la ficha', async () => {
-    // Los horarios de la web de Parasail están PENDIENTES (SLOT_TIME.parasail vacío): la prueba pone uno y deja el real al final.
+    // Para no depender de los horarios reales de Parasail (SLOT_TIME.parasail): la prueba pone uno y deja el real al final.
     const real = SLOT_TIME.parasail!
     SLOT_TIME.parasail = { afternoon: '5:00 p. m.' }
     try {

@@ -9,8 +9,8 @@ import { contactToWa, waToContact } from './availability/ContactFields'
 /* Panel «Control de disponibilidad» y pantallas nuevas del administrador, contra una API simulada. */
 
 /*
- * Parasail Cartagena vende un solo producto (Parasail). Sus horarios de la web están PENDIENTES en el catálogo (slots: []), así que
- * aquí se simula uno con tres salidas: 5:30 a. m., 5:30 p. m. y 6:15 p. m. (esta recoge a las 5:30 p. m.).
+ * Parasail Cartagena vende un solo producto (Parasail). Para no depender de sus horarios reales (9:00, 11:00, 14:00 y 16:00), aquí
+ * se simula uno con tres salidas: 5:30 a. m., 5:30 p. m. y 6:15 p. m. (esta recoge a las 5:30 p. m.).
  */
 vi.mock('../config/experiences', async (importOriginal) => {
   const real = await importOriginal<typeof import('../config/experiences')>()
@@ -678,7 +678,7 @@ describe('administrador', () => {
   it('el detalle de una salida muestra sus reservas: las de otra hora no; las del operador alternativo, aparte', async () => {
     const slot = (turn: string, company: number, n: number) => ({ experience_id: 'parasail', date: today, turn, capacity: 20, overridden: false, override_reason: null, company, company_n: n, held: 0, providers: 0, available: 20 - company, over: 0 })
     routes.board = { from: today, to: addDays(today, 6), role: 'admin', products: ['parasail'], unassigned: [], slots: [slot('05:30', 2, 1), slot('17:30', 5, 2)] }
-    // Los horarios de la web de Parasail están PENDIENTES: cada reserva lleva su hora escrita y con ella se reparte en su salida (como en la base).
+    // Ventas manuales: cada reserva lleva su hora escrita y con ella se reparte en su salida (como en la base).
     const bk = (o: Record<string, unknown>) => ({ date: today, experience_id: 'parasail', slot_id: 'manual', holder_phone: '+57 3001234567', lodging: null, infants: 0, booking_status: 'confirmed', attendance_status: 'pending', advisor_name: 'Marcela Ruiz', plan_name: null, notes: null, fulfillment: 'regular', operator_name: null, ...o })
     routes['slot-bookings'] = {
       total: 4, page: 1, size: 100,

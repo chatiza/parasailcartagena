@@ -82,7 +82,7 @@ describe('Historial de modificaciones (ficha de la reserva)', () => {
 describe('el historial dice el horario en palabras, no con nombres técnicos', () => {
   const base: AuditRow = { id: 1, at: '2026-11-06T10:00:00Z', actor_id: 'u', actor_role: 'admin', action: 'update', table_name: 'bookings', record_id: ID, old_values: null, new_values: null, reason: null }
 
-  // Los horarios de la web de Parasail están PENDIENTES (SLOT_TIME.parasail vacío): el test pone una lista de prueba y la deja como estaba.
+  // Para no depender de los horarios reales de Parasail (SLOT_TIME.parasail): el test pone una lista de prueba y la deja como estaba.
   const real = SLOT_TIME.parasail!
   beforeEach(() => { SLOT_TIME.parasail = { morning: '5:00 a. m.', afternoon: '5:00 p. m.' } })
   afterEach(() => { SLOT_TIME.parasail = real })

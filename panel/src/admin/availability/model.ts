@@ -77,8 +77,8 @@ export const turnLabel = (turn: string): string => timeLabel(turn) || turn
  * producto tiene UNO solo, cuenta en ese. `turns`: horarios activos del producto.
  */
 const WEB_SLOT_TIME: Record<string, Record<string, string>> = {
-  // PENDIENTE: horarios de la web de Parasail (id → 'HH:MM'), iguales a los de la base (inventory_slot_time).
-  parasail: {},
+  // Horarios de la web de Parasail (id → 'HH:MM'), iguales a los de la base (inventory_slot_time).
+  parasail: { morning_0900: '09:00', morning_1100: '11:00', afternoon_1400: '14:00', afternoon_1600: '16:00' },
 }
 export function bookingTurn(b: { experience_id: string; slot_id: string | null; start_time?: string | null }, turns: readonly string[]): string | null {
   const t = b.slot_id === 'manual' ? (b.start_time ?? null) : (WEB_SLOT_TIME[b.experience_id]?.[b.slot_id ?? ''] ?? null)

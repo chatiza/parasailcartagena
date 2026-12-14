@@ -13,6 +13,8 @@ run <<SQL
 insert into auth.users (id, email) values ('$prov', 'conc-prov@x.co'), ('$admin', 'conc-admin@x.co');
 insert into staff (user_id, role, full_name) values ('$prov', 'availability', 'Proveedor Concurrente'), ('$admin', 'admin', 'Admin Concurrente');
 insert into staff_products (user_id, experience_id) values ('$prov', 'parasail');
+-- La base trae las 4 salidas reales de Parasail (sin cupo): la prueba deja una sola, la de 17:30.
+delete from inventory_turns where experience_id = 'parasail';
 insert into inventory_turns (experience_id, turn, capacity) values ('parasail', '17:30', 5)
   on conflict (experience_id, turn) do update set capacity = 5, active = true;
 SQL

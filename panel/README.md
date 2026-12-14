@@ -7,7 +7,7 @@ potenciales de Superchat, operación del día, liquidación con el proveedor, an
 - Es una réplica del panel de Mr. Crab: se quitó todo lo de San Andrés (productos, hoteles, textos), las visitas al club (rol
   Recepción), la carta, la landing y la web de reservas públicas. La web de marca vive en la raíz de este repositorio (Next.js) y **sirve también este panel**: un solo proyecto de Vercel
   (ver «Un solo proyecto en Vercel»).
-- **Nada se inventa:** precio, duración, horarios, punto de encuentro, valor neto del proveedor, Instagram y datos legales están
+- **Nada se inventa:** precio, duración, cupo por salida, punto de encuentro, valor neto del proveedor, Instagram y datos legales están
   PENDIENTES. El panel funciona sin ellos y los omite hasta que se configuren.
 
 React 19 · TypeScript · Tailwind 4 · Vite · funciones de API (`api/`, servidas por la web en Next) · Supabase (Postgres con RLS) · Superchat (WhatsApp) · Bold / Wompi.
@@ -47,7 +47,8 @@ PGHOST=/tmp PGPORT=5432 PGUSER=postgres supabase/tests/run.sh
    lista los canales y las plantillas y sugiere cada variable.
 4. **Primer administrador:** crear el usuario en Supabase → Authentication y darle el rol en `staff`
    (ver `docs/dashboard/README.md` §1).
-5. **Producto:** en *Proveedores → Productos* poner la tarifa real de Parasail, la duración y los horarios, y activarlo. En
+5. **Producto:** en *Proveedores → Productos* poner la tarifa real de Parasail y la duración, y activarlo (los
+   horarios ya vienen cargados). En
    *Proveedores* completar el contacto de Marine Parasail y su valor neto por persona.
 
 ## Un solo proyecto en Vercel
@@ -74,7 +75,8 @@ La web (Next.js, raíz del repositorio) publica el panel; este directorio sigue 
 | Qué | Dónde |
 |---|---|
 | Datos del negocio (WhatsApp, correo, redes, punto de encuentro, políticas) | `src/config/business.ts` + variables `VITE_*` |
-| Producto de la web (tarifa, horarios) | `src/config/experiences.ts` (lo que cobra el panel sale de *Productos*, en la base) |
+| Producto de la web (tarifa) | `src/config/experiences.ts` (lo que cobra el panel sale de *Productos*, en la base) |
+| Horarios de salida: 9:00 a. m., 11:00 a. m., 2:00 p. m. y 4:00 p. m. | Van juntos en cinco sitios: `slots` de `src/config/experiences.ts`, `SLOT_TIME.parasail` de `src/admin/labels.ts`, `WEB_SLOT_TIME` de `src/admin/availability/model.ts` y, en la base, `public.valid_slot` y `public.inventory_slot_time` (migración `20270312000000_parasail_horarios.sql`). Un cambio de horario lleva una migración nueva con esas dos funciones. Las horas que ofrecen Nueva venta y Cotizar se editan en *Productos*; las salidas y su cupo, en *Cupos* |
 | Textos ES/EN | `src/i18n/es.ts`, `src/i18n/en.ts` |
 | Marca: colores, tipografías, botones | `src/index.css` (`@theme`) |
 | PDF (cotización, liquidación, reportes) | `api/_lib/report-canvas.ts`, `api/_lib/report-assets.ts` |
@@ -97,7 +99,7 @@ Contraste: nunca texto blanco sobre sol, lima o turquesa.
 | Dato | Dónde se pone |
 |---|---|
 | Tarifa por persona y duración | *Proveedores → Productos* (y `src/config/experiences.ts` si se cobra desde la web) |
-| Horarios de salida | *Productos* y *Disponibilidad* en el panel; en el código, los mismos horarios en cuatro sitios que van juntos: `slots` de `src/config/experiences.ts`, `SLOT_TIME.parasail` de `src/admin/labels.ts`, `WEB_SLOT_TIME` de `src/admin/availability/model.ts` y, en la base, `public.inventory_slot_time` (una migración nueva que diga a qué hora sale cada horario web; sin ella, con dos o más turnos activos una reserva web se rechaza con `turn_required`) |
+| Cupo por salida (hoy las cuatro salidas no tienen límite) | *Cupos* en el panel |
 | Valor neto de Marine Parasail | *Proveedores → Productos* |
 | Punto de encuentro (dirección y mapa) | `VITE_MEETING_POINT_QUERY`, `VITE_MAPS_URL` |
 | Instagram, razón social y NIT | `VITE_INSTAGRAM_URL`, `INSTAGRAM_HANDLE`, `LEGAL_NAME`, `LEGAL_NIT` |

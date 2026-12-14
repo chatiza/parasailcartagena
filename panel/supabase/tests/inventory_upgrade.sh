@@ -100,9 +100,11 @@ q -c "insert into bookings (experience_id, date, slot_id, duration_id, adults, c
 ok "7a. sin capacidad configurada: asistencia, notas, reprogramar, una reserva web de 45 y una venta manual sin hora funcionan como antes"
 # 7b. El tablero cuadra con las reservas reales que ya estaban: se configura capacidad y se compara, horario por horario y día por día
 #     (30 días atrás a 31 adelante), lo que dice el tablero contra contar las reservas directamente en la tabla.
-#     Parasail no trae horarios de inventario sembrados (los horarios web están PENDIENTES): con un solo horario activo, todas las reservas
-#     de parasail (web y manuales, tengan la hora que tengan) cuentan en él.
-[ "$(q -c "select count(*) from inventory_turns")" = 0 ] || fail "Parasail no debía traer horarios de inventario sembrados"
+#     Parasail trae sus 4 salidas reales SIN cupo (no se inventa la capacidad). Aquí se dejan en un solo horario activo: así todas las
+#     reservas de parasail (web y manuales, tengan la hora que tengan) cuentan en él.
+[ "$(q -c "select string_agg(turn || '=' || coalesce(capacity::text, 'sin cupo') || '/' || active, ' ' order by turn) from inventory_turns")" = "09:00=sin cupo/true 11:00=sin cupo/true 14:00=sin cupo/true 16:00=sin cupo/true" ] \
+  || fail "Parasail debía traer sus 4 salidas sin cupo"
+q -c "delete from inventory_turns where experience_id = 'parasail'" >/dev/null
 q -c "insert into inventory_turns (experience_id, turn, capacity) values ('parasail', '17:30', 1000)" >/dev/null
 board=$(as_admin "select string_agg(k || '=' || v, ' ' order by k) from (select (s->>'experience_id') || '|' || (s->>'date') || '|' || (s->>'turn') as k,
                     ((s->>'company')::int + (s->>'held')::int)::text as v from json_array_elements(availability_board(current_date - 30, current_date + 31)->'slots') s

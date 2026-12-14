@@ -155,6 +155,8 @@ select pg_temp.ok(pg_temp.err(:'juan', $$select driver_save_profile('12', null, 
 select pg_temp.ok(pg_temp.err(:'guia', $$select driver_profile()$$) like '%forbidden%', 'D19d. solo el conductor');
 
 -- ---------- Cupos (solo lectura) ----------
+-- La base trae las 4 salidas reales de Parasail (9:00, 11:00, 14:00 y 16:00, sin cupo); este escenario arma las suyas.
+delete from inventory_turns where experience_id = 'parasail';
 select pg_temp.q(:'adm', $$select admin_save_inventory_turn('parasail', '05:30', 10, true)::text$$);
 select pg_temp.ok((pg_temp.q(:'juan', $$select driver_board(current_date, current_date, 'parasail')::text$$)::json -> 'slots' -> 0 ->> 'available') = '7', 'D20. ve los cupos libres (10 − 3)');
 select pg_temp.ok(json_array_length(pg_temp.q(:'juan', $$select driver_board(current_date, current_date, 'otro')::text$$)::json -> 'slots') = 0, 'D20b. no ve cupos de lo que no es su producto');

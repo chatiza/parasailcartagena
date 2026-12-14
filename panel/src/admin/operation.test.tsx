@@ -32,7 +32,7 @@ function open(rows: Record<string, unknown>[], role = 'admin', total = rows.leng
 const card = async (name: string) => (await screen.findByText(name)).closest('li')!
 
 describe('Operación', () => {
-  // Los horarios de la web de Parasail están PENDIENTES (SLOT_TIME.parasail vacío): la prueba pone dos salidas y deja las reales al final.
+  // Para no depender de los horarios reales de Parasail (SLOT_TIME.parasail): la prueba pone dos salidas y deja las reales al final.
   const real = SLOT_TIME.parasail!
   beforeEach(() => { SLOT_TIME.parasail = { morning_0530: '5:30 a. m.', morning_0630: '6:30 a. m.' } })
   afterEach(() => {
