@@ -9,15 +9,15 @@ import type { CustomData } from '../lib/customReport'
 
 const TOKEN = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1.firma-de-prueba'
 const data = (over: Partial<CustomData> = {}): CustomData => ({
-  report: { id: 'r1', name: 'Ventas de Velero · Ecora', products: ['velero'], blocks: ['yesterday', 'month', 'by_day', 'upcoming', 'occupancy'], money: 'none', live_link: true },
+  report: { id: 'r1', name: 'Ventas de Parasail · Marine Parasail', products: ['parasail'], blocks: ['yesterday', 'month', 'by_day', 'upcoming', 'occupancy'], money: 'none', live_link: true },
   day: '2026-11-09', month_from: '2026-11-01', days_in_month: 30, day_n: 9,
   yesterday: { sales: 3, people: 7, value: null }, month: { sales: 27, people: 66, value: null },
   prev: { month_from: '2026-10-01', until: '2026-10-09', sales: 22, people: 55, value: null },
   by_day: [{ day: '2026-11-07', sales: 6, people: 15, value: null }, { day: '2026-11-08', sales: 2, people: 5, value: null }, { day: '2026-11-09', sales: 3, people: 7, value: null }],
-  by_product: [{ product: 'velero', sales: 27, people: 66, value: null }],
+  by_product: [{ product: 'parasail', sales: 27, people: 66, value: null }],
   upcoming: [
-    { date: '2026-11-10', turn: '05:30', product: 'velero', sales: 2, people: 5, partner_units: 3, capacity: 12, free: 4 },
-    { date: '2026-11-11', turn: '05:30', product: 'velero', sales: 4, people: 11, partner_units: 1, capacity: 12, free: 0 },
+    { date: '2026-11-10', turn: '05:30', product: 'parasail', sales: 2, people: 5, partner_units: 3, capacity: 12, free: 4 },
+    { date: '2026-11-11', turn: '05:30', product: 'parasail', sales: 4, people: 11, partner_units: 1, capacity: 12, free: 0 },
   ],
   value_missing: 0,
   ...over,
@@ -51,7 +51,7 @@ describe('reporte en vivo', () => {
 
   it('saluda al contacto y muestra su reporte: el día, el mes frente al anterior y las próximas salidas con su ocupación', async () => {
     render(<ReportPage />)
-    expect(await screen.findByRole('heading', { name: 'Ventas de Velero · Ecora', level: 1 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Ventas de Parasail · Marine Parasail', level: 1 })).toBeInTheDocument()
     expect(screen.getByText(/Hola, Sara/)).toBeInTheDocument()
     expect(gets[0]).toBe(`/api/report-view?t=${encodeURIComponent(TOKEN)}`)
 
@@ -66,8 +66,8 @@ describe('reporte en vivo', () => {
     expect(salidas.getByText('3 de aliados')).toBeInTheDocument()
     expect(salidas.getByText('4 libres')).toBeInTheDocument()
     expect(salidas.getByText('Lleno')).toBeInTheDocument()
-    expect(salidas.getByText(/Total: 2 salidas · 16 pasajeros de Mr\. Crab · 4 de aliados/)).toBeInTheDocument()
-    expect(screen.getByText(/Solo las ventas hechas por Mr\. Crab \(web y asesores\) de velero al amanecer/)).toBeInTheDocument()
+    expect(salidas.getByText(/Total: 2 salidas · 16 pasajeros de Parasail Cartagena · 4 de aliados/)).toBeInTheDocument()
+    expect(screen.getByText(/Solo las ventas hechas por Parasail Cartagena \(web y asesores\) de parasail/)).toBeInTheDocument()
   })
 
   it('sin valores no aparece plata por ningún lado; con valores, llevan el título de lo que son', async () => {

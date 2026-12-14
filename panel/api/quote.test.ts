@@ -19,7 +19,7 @@ const quote = (over: Partial<QuoteForClient> = {}): QuoteForClient => ({
   id: QID, slug: TOKEN, code: 'COT-0007', created_at: '2026-11-13T15:00:00Z', valid_until: '2099-11-20', state: 'open',
   first_name: 'Ana', last_name: 'Cotiza', hotel: 'Hotel Sol', message: 'Incluye recogida', total_cop: 970000, deposit_cop: 300000, paid_cop: 0, seller: 'Laura',
   items: [
-    { name: 'Cabalgata', description: 'Al atardecer', date: '2099-11-21', start_time: '17:00', adults: 2, children: 1, infants: 1, per_person: true, unit_price_cop: 130000, discount_cop: 20000, total_cop: 370000 },
+    { name: 'Parasail', description: 'Al atardecer', date: '2099-11-21', start_time: '17:00', adults: 2, children: 1, infants: 1, per_person: true, unit_price_cop: 130000, discount_cop: 20000, total_cop: 370000 },
     { name: 'Hotel Sol 2 noches', description: null, date: null, start_time: null, adults: 2, children: 0, infants: 0, per_person: false, unit_price_cop: 600000, discount_cop: 0, total_cop: 600000 },
   ],
   bold_link_id: null, bold_link_url: null, bold_link_amount: null, bold_link_at: null,
@@ -52,8 +52,8 @@ beforeEach(() => {
     if (url.includes('/rest/v1/quotes?') && method === 'GET') return new Response(JSON.stringify(quoteRow ? [quoteRow] : []), { status: 200 })
     if (url.includes('/rest/v1/quotes?') && method === 'PATCH') return new Response(null, { status: 204 })
     if (url.includes('/rest/v1/quote_items')) return new Response(JSON.stringify(BOOKINGS.map((booking_id) => ({ booking_id }))), { status: 200 })
-    if (url === 'https://parasail.test/photos/velero-700.jpg' || url === 'https://x.supabase.co/storage/v1/object/public/product-photos/abc-123.jpg')
-      return new Response(readFileSync('public/photos/velero-700.jpg'), { status: 200, headers: { 'content-type': 'image/jpeg' } })
+    if (url === 'https://parasail.test/photos/parasail-700.jpg' || url === 'https://x.supabase.co/storage/v1/object/public/product-photos/abc-123.jpg')
+      return new Response(readFileSync('public/photos/parasail-700.jpg'), { status: 200, headers: { 'content-type': 'image/jpeg' } })
     if (url.startsWith('https://integrations.api.bold.co/online/link/v1')) return new Response(JSON.stringify({ payload: { payment_link: 'LNK_NEW', url: 'https://checkout.bold.co/payment/LNK_NEW' } }), { status: 200 })
     return new Response('[]', { status: 200 })
   })
@@ -166,10 +166,10 @@ describe('enlace del cliente (/q/<enlace>)', () => {
 
   it('el PDF lleva la foto de cada producto: las de la web desde el sitio y las subidas desde Storage', async () => {
     const base = quote().items[0]!
-    current = quote({ items: [{ ...base, photo: '/photos/velero-700.jpg' }, { ...base, photo: '/fotos/abc-123.jpg' }, { ...base, photo: null }] })
+    current = quote({ items: [{ ...base, photo: '/photos/parasail-700.jpg' }, { ...base, photo: '/fotos/abc-123.jpg' }, { ...base, photo: null }] })
     const res = await get(`t=${TOKEN}&format=pdf`)
     expect(res.status).toBe(200)
-    expect(calls.some((c) => c.url === 'https://parasail.test/photos/velero-700.jpg')).toBe(true)
+    expect(calls.some((c) => c.url === 'https://parasail.test/photos/parasail-700.jpg')).toBe(true)
     expect(calls.some((c) => c.url === 'https://x.supabase.co/storage/v1/object/public/product-photos/abc-123.jpg')).toBe(true)
     const withPhotos = (await res.arrayBuffer()).byteLength
     current = quote({ items: [{ ...base, photo: null }, { ...base, photo: null }, { ...base, photo: null }] })
@@ -178,7 +178,7 @@ describe('enlace del cliente (/q/<enlace>)', () => {
   })
 
   it('con fotos (miniaturas) una cotización de 4 productos, nota y botón de pago cabe en UNA hoja', async () => {
-    const base = { ...quote().items[0]!, photo: '/photos/velero-700.jpg' }
+    const base = { ...quote().items[0]!, photo: '/photos/parasail-700.jpg' }
     current = quote({ items: [base, { ...base, description: null }, { ...base, description: null }, { ...base, photo: null, description: null }] })
     const doc = await PDFDocument.load(new Uint8Array(await (await get(`t=${TOKEN}&format=pdf`)).arrayBuffer()))
     expect(doc.getPageCount()).toBe(1)

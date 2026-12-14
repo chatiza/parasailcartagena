@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = join(__dirname, '..', '..')
-const IMAGE = join(ROOT, 'public', 'og-cotizacion-v2.jpg')
+const IMAGE = join(ROOT, 'public', 'og-parasail-cotizacion-v1.jpg')
 
 /** Ancho y alto de un JPEG, leídos de su marcador SOF. */
 function jpegInfo(bytes: Uint8Array): { width: number; height: number } | null {
@@ -34,8 +34,8 @@ describe('vista previa al compartir la cotización', () => {
     expect(meta('og:type')).toBe('website')
     expect(meta('og:site_name')).toBe('Parasail Cartagena')
     expect(meta('og:locale')).toBe('es_CO')
-    expect(meta('og:title')).toBe('Tu experiencia | Parasail Cartagena')
-    expect(meta('og:description')).toBe('Prepárate para disfrutar Cartagena.')
+    expect(meta('og:title')).toBe('Tu vuelo | Parasail Cartagena')
+    expect(meta('og:description')).toBe('Cartagena se vive desde el cielo.')
     expect(meta('og:image:type')).toBe('image/jpeg')
     expect(meta('og:image:width')).toBe('600')
     expect(meta('og:image:height')).toBe('600')

@@ -87,7 +87,7 @@ describe('ver las cuentas', () => {
 
 describe('agregar y cambiar cuentas', () => {
   it('agrega una cuenta al final, con quien la guardó', async () => {
-    const res = await post('transfer-accounts', { bank: ' Nequi ', account_type: '', number: '300 123 4567', holder: 'Mr.  Crab' })
+    const res = await post('transfer-accounts', { bank: ' Nequi ', account_type: '', number: '300 123 4567', holder: 'Parasail  Cartagena' })
     expect(await res.json()).toEqual({ ok: true, id: 'nuevo-id' })
     expect(db('POST', 'transfer_accounts')!.body).toEqual({ bank: 'Nequi', account_type: '', number: '300 123 4567', holder: 'Parasail Cartagena', position: 1, updated_by: 'u1' })
   })

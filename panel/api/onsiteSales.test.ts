@@ -21,7 +21,7 @@ let unanswered: Record<string, unknown>[]
 
 beforeEach(() => {
   calls = []
-  closed = { booking_id: 'b1', holder_name: 'Annie Peña', holder_phone: '3002118586', plan_name: null, experience_id: 'cabalgata', date: '2026-12-01', amount: 104000, received_by: 'provider', total: 130000, source: 'manual' }
+  closed = { booking_id: 'b1', holder_name: 'Annie Peña', holder_phone: '3002118586', plan_name: null, experience_id: 'parasail', date: '2026-12-01', amount: 104000, received_by: 'provider', total: 130000, source: 'manual' }
   tomorrow = []
   replied = []
   unanswered = []
@@ -68,24 +68,24 @@ describe('pago recibido: la venta queda cerrada', () => {
     const toTeam = sent().find((m) => m.to[0]!.identifier === '+573153249802')
     expect(toClient!.to).toEqual([{ identifier: '+573002118586' }])
     expect(toClient!.content.template_id).toBe('tpl_pago')
-    expect(vars(toClient!)).toEqual(['Annie', '$104.000', expect.stringMatching(/^Cabalgata \(\S+ 1 dic\)$/)])
+    expect(vars(toClient!)).toEqual(['Annie', '$104.000', expect.stringMatching(/^Parasail \(\S+ 1 dic\)$/)])
     // La plantilla tiene imagen en el encabezado: sale con la imagen que tiene guardada en Superchat.
     expect(toClient!.content.file).toEqual({ id: 'fi_nosvemos' })
     expect(toTeam!.to).toEqual([{ identifier: '+573153249802' }])
     // Sin la plantilla de reserva cerrada: el «Venta pagada» de siempre, encabezado por «Reserva cerrada».
     expect(toTeam!.content.template_id).toBe('tpl_equipo')
-    expect(vars(toTeam!)[1]).toMatch(/^Reserva cerrada · Cabalgata · \S+ 1 dic · Pagó \$104\.000 cobrado por el guía · Total \$130\.000$/)
+    expect(vars(toTeam!)[1]).toMatch(/^Reserva cerrada · Parasail · \S+ 1 dic · Pagó \$104\.000 cobrado por el guía · Total \$130\.000$/)
   })
 
   it('con abono antes: «reserva cerrada» al equipo con lo abonado, a quién se le pagó el saldo, el medio y quién lo registró', async () => {
     panel = { ...panel, closed_advisor_template_id: 'tpl_cerrada' }
-    closed = { ...closed, amount: 78000, paid_before: 52000, method: 'efectivo', provider_name: 'Caballos Juan', reported_by_name: 'Pedro Guía' }
+    closed = { ...closed, amount: 78000, paid_before: 52000, method: 'efectivo', provider_name: 'Marine Parasail', reported_by_name: 'Pedro Guía' }
     await notifyPaymentReceived(PAY)
     const toTeam = sent().find((m) => m.to[0]!.identifier === '+573153249802')!
     expect(toTeam.content.template_id).toBe('tpl_cerrada')
     expect(vars(toTeam)).toEqual([
       'Annie Peña · 3002118586',
-      expect.stringMatching(/^Cabalgata · \S+ 1 dic · Abonó \$52\.000 · Saldo \$78\.000 cobrado por el guía \(Caballos Juan\) en efectivo · Registró: Pedro Guía · Total \$130\.000$/),
+      expect.stringMatching(/^Parasail · \S+ 1 dic · Abonó \$52\.000 · Saldo \$78\.000 cobrado por el guía \(Marine Parasail\) en efectivo · Registró: Pedro Guía · Total \$130\.000$/),
       '573002118586',
     ])
     // El cliente recibe su «pago recibido» de siempre.
@@ -108,7 +108,7 @@ describe('pago recibido: la venta queda cerrada', () => {
     await notifyPaymentReceived(PAY)
     const toTeam = sent().find((m) => m.to[0]!.identifier === '+573153249802')!
     expect(toTeam.content.template_id).toBe('tpl_equipo')
-    expect(vars(toTeam)[1]).toMatch(/^Reserva cerrada · Cabalgata/)
+    expect(vars(toTeam)[1]).toMatch(/^Reserva cerrada · Parasail/)
   })
 
   it('saldo recibido por nosotros: «recibido por Parasail Cartagena»', async () => {
@@ -124,14 +124,6 @@ describe('pago recibido: la venta queda cerrada', () => {
     closed = null
     await notifyPaymentReceived(PAY)
     expect(sent()).toHaveLength(0)
-  })
-
-  it('velero, saldo recibido por la dueña: «recibido por Ecora (dueña del velero)»', async () => {
-    vi.stubEnv('SUPERCHAT_TPL_CLOSED_ADVISOR', 'tpl_cerrada')
-    closed = { ...closed, experience_id: 'velero', received_by: 'owner', amount: 120000, paid_before: 80000, method: 'nequi' }
-    await notifyPaymentReceived(PAY)
-    const toTeam = sent().find((m) => m.to[0]!.identifier === '+573153249802')!
-    expect(vars(toTeam)[1]).toContain('Saldo $120.000 recibido por Ecora (dueña del velero) en Nequi')
   })
 
   it('el administrador dijo «No enviar»: al cliente no se le escribe; el equipo recibe su aviso igual', async () => {
@@ -151,9 +143,9 @@ describe('recordatorio del día anterior', () => {
   const at = (hhmm: string) => Date.parse(`2026-11-19T${hhmm}:00-05:00`)
   beforeEach(() => {
     tomorrow = [
-      { id: 'r1', holder_name: 'Ana Ruiz', holder_phone: '3001110001', plan_name: null, experience_id: 'cabalgata', slot_id: 'manual', start_time: '17:00:00', date: '2026-11-20', total: 260000 },
-      { id: 'r2', holder_name: 'Ana Ruiz', holder_phone: '+57 300 111 0001', plan_name: 'Velero al amanecer', experience_id: 'velero', slot_id: 'manual', start_time: '06:00:00', date: '2026-11-20', total: 160000 },
-      { id: 'r3', holder_name: 'Beto Gil', holder_phone: '3001110002', plan_name: 'Tour Johnny Cay', experience_id: 'otro', slot_id: 'manual', start_time: null, date: '2026-11-20', total: 90000 },
+      { id: 'r1', holder_name: 'Ana Ruiz', holder_phone: '3001110001', plan_name: null, experience_id: 'parasail', slot_id: 'manual', start_time: '17:00:00', date: '2026-11-20', total: 260000 },
+      { id: 'r2', holder_name: 'Ana Ruiz', holder_phone: '+57 300 111 0001', plan_name: 'Parasail al amanecer', experience_id: 'parasail', slot_id: 'manual', start_time: '06:00:00', date: '2026-11-20', total: 160000 },
+      { id: 'r3', holder_name: 'Beto Gil', holder_phone: '3001110002', plan_name: 'Tour Islas del Rosario', experience_id: 'otro', slot_id: 'manual', start_time: null, date: '2026-11-20', total: 90000 },
     ]
   })
 
@@ -186,9 +178,9 @@ describe('recordatorio del día anterior', () => {
     const ana = msgs.find((m) => m.to[0]!.identifier === '+573001110001')!
     expect(ana.content.template_id).toBe('tpl_manana')
     expect(ana.content.file).toBeUndefined() // sin imagen en el encabezado, no se manda archivo
-    expect(vars(ana).slice(0, 4)).toEqual(['Ana', 'Velero al amanecer y Cabalgata', 'a las 6:00 a. m. y 5:00 p. m.', '$420.000'])
+    expect(vars(ana).slice(0, 4)).toEqual(['Ana', 'Parasail al amanecer y Parasail', 'a las 6:00 a. m. y 5:00 p. m.', '$420.000'])
     const beto = msgs.find((m) => m.to[0]!.identifier === '+573001110002')!
-    expect(vars(beto).slice(0, 4)).toEqual(['Beto', 'Tour Johnny Cay', 'a la hora acordada', '$90.000'])
+    expect(vars(beto).slice(0, 4)).toEqual(['Beto', 'Tour Islas del Rosario', 'a la hora acordada', '$90.000'])
   })
 
   it('«mañana» sale de la hora que se le pasa, no del reloj: el 31 de diciembre a las 7 p. m. pide las del 1 de enero', async () => {
@@ -199,7 +191,7 @@ describe('recordatorio del día anterior', () => {
 
 describe('reconfirmación: respuesta al recordatorio del día anterior', () => {
   const at = (hhmm: string) => Date.parse(`2026-11-19T${hhmm}:00-05:00`)
-  const ana = { id: 'r1', holder_name: 'Ana Ruiz', holder_phone: '3001110001', plan_name: 'Cabalgata', experience_id: 'cabalgata', slot_id: 'manual', start_time: '17:00:00', date: '2026-11-20', total: 390000, advisor_id: 'u-ase' }
+  const ana = { id: 'r1', holder_name: 'Ana Ruiz', holder_phone: '3001110001', plan_name: 'Parasail', experience_id: 'parasail', slot_id: 'manual', start_time: '17:00:00', date: '2026-11-20', total: 390000, advisor_id: 'u-ase' }
   const texts = () => calls.filter((c) => c.url.endsWith('/v1.0/messages')).map((c) => c.body as { to: { identifier: string }[]; content: { type: string; body?: string; template_id?: string; variables?: { value: string }[] } })
 
   it('reconoce los botones de la plantilla (y un «Sí» escrito); lo demás no', () => {
@@ -227,7 +219,7 @@ describe('reconfirmación: respuesta al recordatorio del día anterior', () => {
     expect(out.find((m) => m.to[0]!.identifier === '+573001110001')!.content.body).toBe('Claro, Ana. Tu asesor te escribe en un momento para buscar otra fecha.')
     const alert = out.find((m) => m.to[0]!.identifier === '+573001234567')!
     expect(alert.content.template_id).toBe('tpl_pendiente')
-    expect(alert.content.variables!.map((v) => v.value)).toEqual(['Ana Ruiz · 3001110001', 'Pidió cambiar la fecha de su reserva sin pago · escríbele ya · Cabalgata mañana 5:00 p. m. · Valor $390.000', '3001110001'])
+    expect(alert.content.variables!.map((v) => v.value)).toEqual(['Ana Ruiz · 3001110001', 'Pidió cambiar la fecha de su reserva sin pago · escríbele ya · Parasail mañana 5:00 p. m. · Valor $390.000', '3001110001'])
     expect(out.some((m) => m.to[0]!.identifier === '+573005554433')).toBe(false)
   })
 
@@ -245,7 +237,7 @@ describe('reconfirmación: respuesta al recordatorio del día anterior', () => {
 
 describe('reconfirmación: no respondió el recordatorio', () => {
   const at = (hhmm: string) => Date.parse(`2026-11-19T${hhmm}:00-05:00`)
-  const row = (over: Record<string, unknown>) => ({ id: 'r1', holder_name: 'Ana Ruiz', holder_phone: '3001110001', plan_name: 'Cabalgata', experience_id: 'cabalgata', slot_id: 'manual', start_time: '17:00:00', date: '2026-11-20', total: 390000, advisor_id: 'u-ase', ...over })
+  const row = (over: Record<string, unknown>) => ({ id: 'r1', holder_name: 'Ana Ruiz', holder_phone: '3001110001', plan_name: 'Parasail', experience_id: 'parasail', slot_id: 'manual', start_time: '17:00:00', date: '2026-11-20', total: 390000, advisor_id: 'u-ase', ...over })
 
   it('de noche no avisa (espera a las 7 a. m.)', async () => {
     expect(await runDayBeforeUnanswered(at('23:10'))).toBe(0)
@@ -254,11 +246,11 @@ describe('reconfirmación: no respondió el recordatorio', () => {
   })
 
   it('un aviso por cliente a su asesor (o a los administradores si la venta no tiene asesor con WhatsApp)', async () => {
-    unanswered = [row({}), row({ id: 'r2', plan_name: 'Velero al amanecer', start_time: '06:00:00', total: 160000 }), row({ id: 'r3', holder_name: 'Beto Gil', holder_phone: '3001110002', advisor_id: null, total: 90000 })]
+    unanswered = [row({}), row({ id: 'r2', plan_name: 'Parasail al amanecer', start_time: '06:00:00', total: 160000 }), row({ id: 'r3', holder_name: 'Beto Gil', holder_phone: '3001110002', advisor_id: null, total: 90000 })]
     expect(await runDayBeforeUnanswered(at('21:00'))).toBe(2)
     const msgs = calls.filter((c) => c.url.endsWith('/v1.0/messages')).map((c) => c.body as { to: { identifier: string }[]; content: { variables: { value: string }[] } })
     const toAdvisor = msgs.find((m) => m.to[0]!.identifier === '+573001234567')!
-    expect(toAdvisor.content.variables[1]!.value).toBe('NO confirmó su asistencia (reserva sin pago) · llámalo o libera el cupo · Cabalgata mañana 5:00 p. m. + Velero al amanecer mañana 6:00 a. m. · Valor $550.000')
+    expect(toAdvisor.content.variables[1]!.value).toBe('NO confirmó su asistencia (reserva sin pago) · llámalo o libera el cupo · Parasail mañana 5:00 p. m. + Parasail al amanecer mañana 6:00 a. m. · Valor $550.000')
     const toAdmin = msgs.find((m) => m.to[0]!.identifier === '+573005554433')!
     expect(toAdmin.content.variables[0]!.value).toBe('Beto Gil · 3001110002')
   })

@@ -31,9 +31,9 @@ const metaData = (over: Partial<MetaAdsData> = {}): MetaAdsData => ({
   month: `${MONTH}-01`, from: `${MONTH}-01`, to: todayIso(), currency: 'COP',
   totals: { spend: 6_000_000, impressions: 900_000, reach: 300_000, clicks: 9_000, conversations: 400 },
   ads: [
-    { campaign_id: 'c1', campaign: 'Ventas WA Nov-26', adset_id: 's1', adset: 'Cabalgata', ad_id: 'x1', ad: 'PC-AD112', spend: 2_500_000, impressions: 400_000, clicks: 4_000, conversations: 200 },
-    { campaign_id: 'c1', campaign: 'Ventas WA Nov-26', adset_id: 's1', adset: 'Cabalgata', ad_id: 'x2', ad: 'PC-AD113', spend: 1_500_000, impressions: 200_000, clicks: 2_000, conversations: 100 },
-    { campaign_id: 'c1', campaign: 'Ventas WA Nov-26', adset_id: 's2', adset: 'Paddle', ad_id: 'x3', ad: 'PC-AD122', spend: 1_000_000, impressions: 200_000, clicks: 2_000, conversations: 60 },
+    { campaign_id: 'c1', campaign: 'Ventas WA Nov-26', adset_id: 's1', adset: 'Atardecer', ad_id: 'x1', ad: 'PC-AD112', spend: 2_500_000, impressions: 400_000, clicks: 4_000, conversations: 200 },
+    { campaign_id: 'c1', campaign: 'Ventas WA Nov-26', adset_id: 's1', adset: 'Atardecer', ad_id: 'x2', ad: 'PC-AD113', spend: 1_500_000, impressions: 200_000, clicks: 2_000, conversations: 100 },
+    { campaign_id: 'c1', campaign: 'Ventas WA Nov-26', adset_id: 's2', adset: 'Skyline', ad_id: 'x3', ad: 'PC-AD122', spend: 1_000_000, impressions: 200_000, clicks: 2_000, conversations: 60 },
     { campaign_id: 'c2', campaign: 'Tráfico IG', adset_id: 's3', adset: 'Perfil', ad_id: 'x4', ad: 'PC-TR01', spend: 1_000_000, impressions: 100_000, clicks: 1_000, conversations: 40 },
   ],
   truncated: false, fetched_at: new Date().toISOString(),
@@ -84,17 +84,17 @@ const summary = (over: Partial<AdsSummary> = {}): AdsSummary => ({
     { origin: 'ad', sales: 9, revenue_cop: 5_100_000 }, { origin: 'traffic', sales: 0, revenue_cop: 0 }, { origin: 'whatsapp', sales: 20, revenue_cop: 12_000_000 },
     { origin: 'call', sales: 7, revenue_cop: 5_700_000 }, { origin: 'web', sales: 24, revenue_cop: 7_200_000 },
   ],
-  by_experience: [{ experience: 'cabalgata', sales: 30, revenue_cop: 15_000_000, people: 70 }, { experience: 'velero', sales: 20, revenue_cop: 12_000_000, people: 60 }, { experience: 'paddle', sales: 8, revenue_cop: 2_500_000, people: 30 }, { experience: 'otro', sales: 2, revenue_cop: 500_000, people: 14 }],
-  by_entry: [{ entry: 'cabalgata', leads: 14, sales: 6, revenue_cop: 3_500_000 }, { entry: 'paddle', leads: 6, sales: 2, revenue_cop: 1_200_000 }, { entry: 'velero', leads: 1, sales: 1, revenue_cop: 400_000 }],
-  cross: [{ entry: 'cabalgata', bought: 'cabalgata', sales: 5, revenue_cop: 3_000_000 }, { entry: 'cabalgata', bought: 'velero', sales: 1, revenue_cop: 500_000 }, { entry: 'paddle', bought: 'paddle', sales: 2, revenue_cop: 1_200_000 }, { entry: 'velero', bought: 'velero', sales: 1, revenue_cop: 400_000 }],
+  by_experience: [{ experience: 'parasail', sales: 58, revenue_cop: 29_500_000, people: 160 }, { experience: 'otro', sales: 2, revenue_cop: 500_000, people: 14 }],
+  by_entry: [{ entry: 'parasail', leads: 21, sales: 9, revenue_cop: 5_100_000 }],
+  cross: [{ entry: 'parasail', bought: 'parasail', sales: 9, revenue_cop: 5_100_000 }],
   by_day: [{ day: `${MONTH}-01`, sales: 4, revenue_cop: 2_000_000 }, { day: `${MONTH}-02`, sales: 6, revenue_cop: 3_500_000 }],
   ...over,
 })
 const salesList = (over: Partial<AdsSales> = {}): AdsSales => ({
   from: `${MONTH}-01`, to: todayIso(), total: 3,
   rows: [
-    { id: 's1', day: `${MONTH}-02`, channel: 'whatsapp', name: 'Laura Gómez', product: 'cabalgata', people: 2, net_cop: 480_000, code: 'PC-AD112' },
-    { id: 's2', day: `${MONTH}-02`, channel: 'web', name: 'Pedro Ruiz', product: 'velero', people: 4, net_cop: 600_000, code: null },
+    { id: 's1', day: `${MONTH}-02`, channel: 'whatsapp', name: 'Laura Gómez', product: 'parasail', people: 2, net_cop: 480_000, code: 'PC-AD112' },
+    { id: 's2', day: `${MONTH}-02`, channel: 'web', name: 'Pedro Ruiz', product: 'parasail', people: 4, net_cop: 600_000, code: null },
     { id: 's3', day: `${MONTH}-01`, channel: 'call', name: 'Ana Torres', product: 'Tour Cabo de la Vela', people: 1, net_cop: 190_000, code: null },
   ],
   ...over,
@@ -118,15 +118,15 @@ const leadsData = (over: Partial<AdsLeads> = {}): AdsLeads => ({
   ...over,
 })
 
-/** Cambios de la bitácora: uno de Meta comparable (conjunto «Cabalgata», hace 10 días), una nota, un cambio de nombre (no comparable) y uno de hoy. */
+/** Cambios de la bitácora: uno de Meta comparable (conjunto «Atardecer», hace 10 días), una nota, un cambio de nombre (no comparable) y uno de hoy. */
 const at = (daysAgo: number, hhmm = '15:00'): string => `${addDays(todayIso(), -daysAgo)}T${hhmm}:00.000Z`
 const changelogData = (over: Partial<Changelog> = {}): Changelog => ({
   from: `${MONTH}-01`, to: todayIso(), total: 4,
   rows: [
-    { id: 4, at: new Date().toISOString(), source: 'meta', kind: 'estado', description: 'Estado del anuncio: Activo → Pausado', affected: 'PC-AD132 | Velero | Amanecer', object_id: null, object_type: 'ad' },
-    { id: 2, at: at(2, '20:30'), source: 'note', kind: 'nota', description: 'Subimos el presupuesto del velero porque AD131 vende', affected: null, object_id: null, object_type: null },
+    { id: 4, at: new Date().toISOString(), source: 'meta', kind: 'estado', description: 'Estado del anuncio: Activo → Pausado', affected: 'PC-AD132 | Parasail | Amanecer', object_id: null, object_type: 'ad' },
+    { id: 2, at: at(2, '20:30'), source: 'note', kind: 'nota', description: 'Subimos el presupuesto del parasail porque AD131 vende', affected: null, object_id: null, object_type: null },
     { id: 3, at: at(5), source: 'meta', kind: 'nombre', description: 'Nombre del anuncio actualizado', affected: 'PC-AD111', object_id: null, object_type: 'ad' },
-    { id: 1, at: at(10), source: 'meta', kind: 'presupuesto', description: 'Presupuesto del conjunto de anuncios actualizado: 15000 → 20000', affected: 'Cabalgata', object_id: 's1', object_type: 'adset' },
+    { id: 1, at: at(10), source: 'meta', kind: 'presupuesto', description: 'Presupuesto del conjunto de anuncios actualizado: 15000 → 20000', affected: 'Atardecer', object_id: 's1', object_type: 'adset' },
   ],
   ...over,
 })
@@ -355,10 +355,10 @@ describe('Anuncios', () => {
       const tabla = await screen.findByRole('table', { name: /campaña, conjunto y anuncio/i })
       await within(tabla).findByRole('columnheader', { name: 'Decisión' })
       const nombres = () => within(tabla).getAllByRole('rowheader').map((h) => h.getAttribute('aria-label'))
-      expect(nombres().slice(0, 4)).toEqual(['Ventas WA Nov-26', 'Cabalgata', 'Paddle', 'Tráfico IG'])
+      expect(nombres().slice(0, 4)).toEqual(['Ventas WA Nov-26', 'Atardecer', 'Skyline', 'Tráfico IG'])
       expect(within(tabla).getByRole('button', { name: 'Ventas WA Nov-26' })).toHaveAttribute('aria-expanded', 'true')
-      await user.click(within(tabla).getByRole('button', { name: 'Cabalgata' }))
-      expect(nombres().slice(0, 5)).toEqual(['Ventas WA Nov-26', 'Cabalgata', 'PC-AD112', 'PC-AD113', 'Paddle'])
+      await user.click(within(tabla).getByRole('button', { name: 'Atardecer' }))
+      expect(nombres().slice(0, 5)).toEqual(['Ventas WA Nov-26', 'Atardecer', 'PC-AD112', 'PC-AD113', 'Skyline'])
       await user.click(within(tabla).getByRole('button', { name: 'Ventas WA Nov-26' }))
       expect(nombres().slice(0, 2)).toEqual(['Ventas WA Nov-26', 'Tráfico IG'])
       await user.click(screen.getByRole('button', { name: 'Contraer todo' }))
@@ -385,7 +385,7 @@ describe('Anuncios', () => {
       expect(within(decision('PC-AD122')).getByText('Pausar')).toHaveAttribute('title', expect.stringMatching(/sin ventas/))
       expect(decision('PC-TR01')).toHaveTextContent('Tráfico')
       // Días activos (Meta día por día), frecuencia y alcance del conjunto.
-      expect(within(tabla).getByRole('rowheader', { name: 'Cabalgata' })).toHaveTextContent('5 días · frecuencia 1,78 · alcance 4.772')
+      expect(within(tabla).getByRole('rowheader', { name: 'Atardecer' })).toHaveTextContent('5 días · frecuencia 1,78 · alcance 4.772')
     })
 
     it('con poco gasto o pocos días la decisión es «Esperar datos»', async () => {
@@ -444,11 +444,11 @@ describe('Anuncios', () => {
       const fila = (name: string | RegExp) => within(tabla).getByRole('rowheader', { name }).closest('tr')!
       // Campaña: 2,5 + 1,5 + 1 millones = 5 millones y 360 conversaciones.
       expect(fila('Ventas WA Nov-26')).toHaveTextContent(/\$\s?5\.000\.000.*360/)
-      expect(fila('Cabalgata')).toHaveTextContent(/\$\s?4\.000\.000.*300/)
+      expect(fila('Atardecer')).toHaveTextContent(/\$\s?4\.000\.000.*300/)
       expect(fila('PC-AD112')).toHaveTextContent(/\$\s?2\.500\.000.*200/)
       expect(fila('Tráfico IG')).toHaveTextContent(/\$\s?1\.000\.000/)
       const nombres = within(tabla).getAllByRole('rowheader').map((h) => h.getAttribute('aria-label'))
-      expect(nombres).toEqual(['Ventas WA Nov-26', 'Cabalgata', 'PC-AD112', 'PC-AD113', 'Paddle', 'PC-AD122', 'Tráfico IG', 'Perfil', 'PC-TR01', 'PC-AD131 (ya no aparece en Meta este mes)', 'Sin anuncio identificado', 'Ventas de la web'])
+      expect(nombres).toEqual(['Ventas WA Nov-26', 'Atardecer', 'PC-AD112', 'PC-AD113', 'Skyline', 'PC-AD122', 'Tráfico IG', 'Perfil', 'PC-TR01', 'PC-AD131 (ya no aparece en Meta este mes)', 'Sin anuncio identificado', 'Ventas de la web'])
     })
 
     it('cada anuncio trae sus clientes, sus ventas, el costo por reserva y el ROAS (lo vendido ÷ lo gastado en ese anuncio)', async () => {
@@ -490,7 +490,7 @@ describe('Anuncios', () => {
       for (const name of ['PC-TR01', 'Perfil', 'Tráfico IG']) expect(roas(name), name).toHaveTextContent(/^—$/)
       expect(roas('PC-TR01')).toHaveAttribute('title', expect.stringMatching(/tráfico/i))
       // Una campaña mezclada (tráfico + ventas) no se considera de tráfico.
-      expect(roas('Cabalgata')).toHaveTextContent(/×/)
+      expect(roas('Atardecer')).toHaveTextContent(/×/)
     })
 
     it('si Meta todavía no está conectada lo dice con los pasos y el resto de la pantalla sigue funcionando', async () => {
@@ -593,13 +593,13 @@ describe('Anuncios', () => {
 
     describe('«Ver cuáles»: las ventas sin anuncio, una por una', () => {
       const day = `${MONTH}-05`
-      const sale = (over: Partial<NonNullable<AdAttribution['unattributed_sales']>[number]> = {}) => ({ id: 'b1', date: day, channel: 'whatsapp', net_cop: 480_000, name: 'Laura Gómez', phone: '3001234567', product: 'cabalgata', reason: 'no_lead' as const, ...over })
+      const sale = (over: Partial<NonNullable<AdAttribution['unattributed_sales']>[number]> = {}) => ({ id: 'b1', date: day, channel: 'whatsapp', net_cop: 480_000, name: 'Laura Gómez', phone: '3001234567', product: 'parasail', reason: 'no_lead' as const, ...over })
       const three = () => attribution({
         attributed: { count: 33, revenue_cop: 20_000_000 }, unattributed: { no_lead: 2, no_code: 1, late: 0, no_phone: 0 },
         unattributed_sales: [
           sale(),
           sale({ id: 'b2', channel: 'call', net_cop: 300_000, name: 'Pedro Ruiz', phone: '+57 311 222 3344', product: 'Tour Cabo de la Vela' }),
-          sale({ id: 'b3', channel: 'whatsapp', net_cop: 150_000, name: 'Ana Torres', phone: '3205550000', product: 'velero', reason: 'no_code' }),
+          sale({ id: 'b3', channel: 'whatsapp', net_cop: 150_000, name: 'Ana Torres', phone: '3205550000', product: 'parasail', reason: 'no_code' }),
         ],
       })
 
@@ -610,10 +610,10 @@ describe('Anuncios', () => {
         await userEvent.click(resumen)
         const lista = screen.getByRole('table', { name: /sin anuncio de origen/i })
         const fila = (name: string) => within(lista).getByText(name).closest('tr')!
-        expect(fila('Laura Gómez')).toHaveTextContent(/3001234567.*Cabalgata.*WhatsApp.*\$\s?480\.000.*Sin cliente de Superchat con ese celular/)
+        expect(fila('Laura Gómez')).toHaveTextContent(/3001234567.*Parasail.*WhatsApp.*\$\s?480\.000.*Sin cliente de Superchat con ese celular/)
         // El producto manual lleva su propio nombre; la venta por llamada se ve como llamada.
         expect(fila('Pedro Ruiz')).toHaveTextContent(/\+57 311 222 3344.*Tour Cabo de la Vela.*Llamada.*\$\s?300\.000.*Sin cliente de Superchat con ese celular/)
-        expect(fila('Ana Torres')).toHaveTextContent(/Velero.*Cliente sin origen de anuncio/)
+        expect(fila('Ana Torres')).toHaveTextContent(/Parasail.*Cliente sin origen de anuncio/)
         expect(within(lista).getAllByRole('row')).toHaveLength(4)
         // Todas están a la vista (3 de 3): no hay nota de «las más recientes».
         expect(screen.queryByText(/Se muestran las/)).not.toBeInTheDocument()
@@ -665,16 +665,16 @@ describe('Anuncios', () => {
 
     describe('ventas «otros»: las que no vienen de anuncios', () => {
       const day = `${MONTH}-03`
-      const sale = (over: Partial<NonNullable<AdAttribution['unattributed_sales']>[number]> = {}) => ({ id: 'b1', date: day, channel: 'whatsapp', net_cop: 230_000, name: 'Valentina Cove', phone: '3147183183', product: 'Paddle nocturno', reason: 'no_code' as const, ...over })
+      const sale = (over: Partial<NonNullable<AdAttribution['unattributed_sales']>[number]> = {}) => ({ id: 'b1', date: day, channel: 'whatsapp', net_cop: 230_000, name: 'Valentina Cove', phone: '3147183183', product: 'Parasail', reason: 'no_code' as const, ...over })
       const before = () => attribution({
         attributable: { count: 11, revenue_cop: 7_000_000 }, attributed: { count: 8, revenue_cop: 3_100_000 }, unattributed: { no_lead: 2, no_code: 1, late: 0, no_phone: 0 },
-        unattributed_sales: [sale(), sale({ id: 'b2', name: 'Daniel Vega', phone: '3175923084', product: 'Cabalgata', net_cop: 260_000, reason: 'no_lead' }), sale({ id: 'b3', name: 'Daniel Castaño', phone: '3124261851', product: 'Cabalgata', net_cop: 480_000, reason: 'no_lead', date: `${MONTH}-02` })],
+        unattributed_sales: [sale(), sale({ id: 'b2', name: 'Daniel Vega', phone: '3175923084', product: 'Parasail', net_cop: 260_000, reason: 'no_lead' }), sale({ id: 'b3', name: 'Daniel Castaño', phone: '3124261851', product: 'Parasail', net_cop: 480_000, reason: 'no_lead', date: `${MONTH}-02` })],
       })
       const after = (marked = 3) => attribution({
         attributable: { count: 11 - marked, revenue_cop: 7_000_000 - 970_000 }, attributed: { count: 8, revenue_cop: 3_100_000 }, unattributed: { no_lead: 0, no_code: 0, late: 0, no_phone: 0 },
         unattributed_sales: [],
         other: { count: marked, revenue_cop: 970_000 },
-        other_sales: [sale({ reason: 'other' }), sale({ id: 'b2', name: 'Daniel Vega', product: 'Cabalgata', net_cop: 260_000, reason: 'other' }), sale({ id: 'b3', name: 'Daniel Castaño', product: 'Cabalgata', net_cop: 480_000, reason: 'other', date: `${MONTH}-02` })],
+        other_sales: [sale({ reason: 'other' }), sale({ id: 'b2', name: 'Daniel Vega', product: 'Parasail', net_cop: 260_000, reason: 'other' }), sale({ id: 'b3', name: 'Daniel Castaño', product: 'Parasail', net_cop: 480_000, reason: 'other', date: `${MONTH}-02` })],
       })
       const marks = () => posts.filter((p) => p.url.endsWith('/rpc/ads_mark_sale'))
       const undos = () => posts.filter((p) => p.url.endsWith('/rpc/ads_unmark_sale'))
@@ -751,7 +751,7 @@ describe('Anuncios', () => {
         await userEvent.click(await screen.findByText(/Ver las marcadas como otros \(3\)/))
         const lista = screen.getByRole('table', { name: /marcadas como otros/i })
         const fila = (name: string) => within(lista).getByText(name).closest('tr')!
-        expect(fila('Valentina Cove')).toHaveTextContent(/Paddle nocturno.*WhatsApp.*\$\s?230\.000/)
+        expect(fila('Valentina Cove')).toHaveTextContent(/Parasail.*WhatsApp.*\$\s?230\.000/)
         expect(within(lista).getAllByRole('button', { name: /^Deshacer/ })).toHaveLength(3)
         attr = before()
         await userEvent.click(within(fila('Daniel Vega')).getByRole('button', { name: /Deshacer/ }))
@@ -808,21 +808,21 @@ describe('Anuncios', () => {
       it('avisa cuántos clientes entraron por un anuncio sin código y de qué títulos', async () => {
         attr = attribution({
           leads: { total: 40, with_code: 23, untagged: 11 },
-          untagged_titles: [{ title: 'Velero amanecer · Cartagena $150.000', leads: 9 }, { title: 'Paddle con drone · Cartagena $210.000', leads: 2 }],
+          untagged_titles: [{ title: 'Parasail atardecer · Cartagena $150.000', leads: 9 }, { title: 'Parasail con drone · Cartagena $210.000', leads: 2 }],
         })
         render(<AdminApp />)
         const aviso = (await screen.findByText(/11 clientes entraron por un anuncio y todavía no tienen código/)).closest('div')!
-        expect(aviso).toHaveTextContent('«Velero amanecer · Cartagena $150.000» (9) · «Paddle con drone · Cartagena $210.000» (2)')
+        expect(aviso).toHaveTextContent('«Parasail atardecer · Cartagena $150.000» (9) · «Parasail con drone · Cartagena $210.000» (2)')
         expect(aviso).toHaveTextContent('le falta la rama en el flujo de Superchat o el título no coincide con el de Meta')
         expect(aviso).not.toHaveTextContent('y otros')
       })
 
       it('si hay más títulos que los listados, lo dice («y otros»); con un solo cliente habla en singular', async () => {
-        attr = attribution({ leads: { total: 40, with_code: 23, untagged: 12 }, untagged_titles: [{ title: 'Velero amanecer · Cartagena $150.000', leads: 9 }] })
+        attr = attribution({ leads: { total: 40, with_code: 23, untagged: 12 }, untagged_titles: [{ title: 'Parasail atardecer · Cartagena $150.000', leads: 9 }] })
         const { unmount } = render(<AdminApp />)
         expect((await screen.findByText(/12 clientes entraron por un anuncio/)).closest('div')).toHaveTextContent(/\(9\) · y otros\./)
         unmount()
-        attr = attribution({ leads: { total: 40, with_code: 23, untagged: 1 }, untagged_titles: [{ title: 'Velero amanecer · Cartagena $150.000', leads: 1 }] })
+        attr = attribution({ leads: { total: 40, with_code: 23, untagged: 1 }, untagged_titles: [{ title: 'Parasail atardecer · Cartagena $150.000', leads: 1 }] })
         render(<AdminApp />)
         expect(await screen.findByText(/1 cliente entró por un anuncio y todavía no tiene código/)).toBeInTheDocument()
       })
@@ -868,7 +868,7 @@ describe('Anuncios', () => {
       it('puede convivir con el aviso de los títulos que no se pudieron asignar', async () => {
         attr = attribution({
           leads: { total: 40, with_code: 23, untagged: 3, inferred: 5 },
-          untagged_titles: [{ title: 'Velero amanecer · Cartagena $150.000', leads: 3 }],
+          untagged_titles: [{ title: 'Parasail atardecer · Cartagena $150.000', leads: 3 }],
         })
         render(<AdminApp />)
         expect(await screen.findByText(/5 clientes se asignaron a su anuncio por el título/)).toBeInTheDocument()
@@ -901,8 +901,8 @@ describe('Anuncios', () => {
     it('si dos anuncios de Meta llevaran el mismo código, las ventas se cuentan una sola vez', async () => {
       meta = metaData({
         ads: [
-          { campaign_id: 'c1', campaign: 'Ventas', adset_id: 's1', adset: 'Cabalgata', ad_id: 'x1', ad: 'PC-AD112 | A', spend: 1_000_000, impressions: 1, clicks: 1, conversations: 10 },
-          { campaign_id: 'c1', campaign: 'Ventas', adset_id: 's1', adset: 'Cabalgata', ad_id: 'x2', ad: 'PC-AD112 | B (copia)', spend: 500_000, impressions: 1, clicks: 1, conversations: 5 },
+          { campaign_id: 'c1', campaign: 'Ventas', adset_id: 's1', adset: 'Atardecer', ad_id: 'x1', ad: 'PC-AD112 | A', spend: 1_000_000, impressions: 1, clicks: 1, conversations: 10 },
+          { campaign_id: 'c1', campaign: 'Ventas', adset_id: 's1', adset: 'Atardecer', ad_id: 'x2', ad: 'PC-AD112 | B (copia)', spend: 500_000, impressions: 1, clicks: 1, conversations: 5 },
         ],
       })
       attr = attribution({ by_code: [{ code: 'PC-AD112', leads: 10, sales: 5, revenue_cop: 3_000_000 }] })
@@ -1341,17 +1341,23 @@ describe('Anuncios', () => {
         expect(await screen.findByText((_, el) => el?.tagName === 'P' && /Por cada \$1 en la campaña de ventas entraron \$6 en ventas/.test(el.textContent ?? ''))).toBeInTheDocument()
       })
 
-      it('«Por experiencia»: gasto y conversaciones de Meta por el 2.º dígito del código, clientes y ventas por el anuncio de entrada, CAC y ROAS', async () => {
-        render(<AdminApp />)
+      it('«Por experiencia»: gasto y conversaciones de Meta de los anuncios de venta (PC-AD…), clientes y ventas por el anuncio de entrada, CAC y ROAS', async () => {
+        const { unmount } = render(<AdminApp />)
         const tabla = await screen.findByRole('table', { name: /por experiencia/i })
         const fila = (name: string) => within(tabla).getByRole('rowheader', { name }).closest('tr')!
-        // Cabalgata: AD112 + AD113 = 4 millones, 300 conversaciones (13.333 c/u); 14 clientes, 6 ventas por 3,5 millones; CAC 666.667; ROAS 0,88×.
-        expect(fila('Cabalgata')).toHaveTextContent(/\$\s?4\.000\.000.*300.*\$\s?13\.333.*14.*6.*\$\s?3\.500\.000.*\$\s?666\.667.*0,88×/)
-        // Paddle nocturno: AD122 = 1 millón, 60 conversaciones; 6 clientes, 2 ventas por 1,2 millones; CAC 500.000; ROAS 1,2×.
-        expect(fila('Paddle nocturno')).toHaveTextContent(/\$\s?1\.000\.000.*60.*\$\s?16\.667.*6.*2.*\$\s?1\.200\.000.*\$\s?500\.000.*1,2×/)
-        // Velero: sin anuncios en Meta este periodo: sin gasto, sin CAC ni ROAS (nunca $ 0 ni «Infinity»).
-        expect(fila('Velero al amanecer')).toHaveTextContent(/1.*1.*\$\s?400\.000/)
-        expect(within(fila('Velero al amanecer')).getAllByRole('cell').slice(-2).map((c) => c.textContent)).toEqual(['—', '—'])
+        expect(within(tabla).getAllByRole('rowheader').map((h) => h.textContent)).toEqual(['Parasail'])
+        // Parasail: AD112 + AD113 + AD122 = 5 millones, 360 conversaciones (13.889 c/u; el tráfico PC-TR01 no cuenta); 21 clientes, 9 ventas por
+        // 5,1 millones; CAC 555.556; ROAS 1,02×.
+        expect(fila('Parasail')).toHaveTextContent(/\$\s?5\.000\.000.*360.*\$\s?13\.889.*21.*9.*\$\s?5\.100\.000.*\$\s?555\.556.*1,02×/)
+        expect(document.body.textContent).not.toMatch(/NaN|Infinity/)
+        unmount()
+        // Sin anuncios de venta en Meta este periodo (solo tráfico): sin gasto, sin CAC ni ROAS (nunca $ 0 ni «Infinity»).
+        meta = metaData({ ads: metaData().ads.filter((a) => a.ad.startsWith('PC-TR')) })
+        render(<AdminApp />)
+        const sinGasto = await screen.findByRole('table', { name: /por experiencia/i })
+        const parasail = within(sinGasto).getByRole('rowheader', { name: 'Parasail' }).closest('tr')!
+        expect(parasail).toHaveTextContent(/21.*9.*\$\s?5\.100\.000/)
+        expect(within(parasail).getAllByRole('cell').slice(-2).map((c) => c.textContent)).toEqual(['—', '—'])
         expect(document.body.textContent).not.toMatch(/NaN|Infinity/)
       })
 
@@ -1390,7 +1396,7 @@ describe('Anuncios', () => {
         expect(await screen.findByText(/las ventas en pesos/)).toBeInTheDocument()
         expect(tile('ROAS de ventas')).toHaveTextContent('—')
         const tabla = screen.getByRole('table', { name: /por experiencia/i })
-        expect(within(within(tabla).getByRole('rowheader', { name: 'Cabalgata' }).closest('tr')!).getAllByRole('cell').slice(-2).map((c) => c.textContent)).toEqual(['—', '—'])
+        expect(within(within(tabla).getByRole('rowheader', { name: 'Parasail' }).closest('tr')!).getAllByRole('cell').slice(-2).map((c) => c.textContent)).toEqual(['—', '—'])
       })
 
       it('si el resumen del periodo falla, lo dice con «Reintentar» y la meta del mes sigue a la vista', async () => {
@@ -1437,10 +1443,10 @@ describe('Anuncios', () => {
         expect(within(origen).queryByText('Anuncios de tráfico')).not.toBeInTheDocument() // sin ventas, no aparece
       })
       it('por experiencia comprada, juntando los productos propios en «Otros planes»', async () => {
-        sum = summary({ by_experience: [{ experience: 'cabalgata', sales: 30, revenue_cop: 15_000_000, people: 70 }, { experience: 'Tour Cabo de la Vela', sales: 1, revenue_cop: 200_000, people: 2 }, { experience: 'otro', sales: 1, revenue_cop: 300_000, people: 3 }] })
+        sum = summary({ by_experience: [{ experience: 'parasail', sales: 30, revenue_cop: 15_000_000, people: 70 }, { experience: 'Tour Cabo de la Vela', sales: 1, revenue_cop: 200_000, people: 2 }, { experience: 'otro', sales: 1, revenue_cop: 300_000, people: 3 }] })
         await open()
         const card = screen.getByRole('heading', { name: 'Ventas por experiencia comprada' }).closest('section, div')!.parentElement!
-        expect(within(card).getByText('Cabalgata')).toBeInTheDocument()
+        expect(within(card).getByText('Parasail')).toBeInTheDocument()
         expect(within(card).getByText('Otros planes')).toBeInTheDocument()
         expect(card).toHaveTextContent(/2 ventas · 5 personas/)
       })
@@ -1448,24 +1454,30 @@ describe('Anuncios', () => {
         await open()
         const tabla = screen.getByRole('table', { name: /según el anuncio por el que entró/i })
         const fila = (name: string) => within(tabla).getByRole('rowheader', { name }).closest('tr')!
-        expect(fila('Cabalgata')).toHaveTextContent(/14.*6.*\$\s?3\.500\.000.*43 %/)
-        expect(fila('Paddle nocturno')).toHaveTextContent(/6.*2.*\$\s?1\.200\.000.*33 %/)
+        // 9 ventas de 21 clientes: 43 %.
+        expect(fila('Parasail')).toHaveTextContent(/21.*9.*\$\s?5\.100\.000.*43 %/)
+        cleanup()
         sum = summary({ by_entry: [] })
+        await open()
+        const sin = screen.getByRole('table', { name: /según el anuncio por el que entró/i })
+        expect(within(within(sin).getByRole('rowheader', { name: 'Parasail' }).closest('tr')!).getAllByRole('cell').map((c) => c.textContent)).toEqual(['0', '0', expect.stringMatching(/^\$\s?0$/), '—'])
       })
       it('la venta cruzada: la diagonal es lo que entró y compró lo mismo; lo demás es venta cruzada', async () => {
         await open()
         const tabla = screen.getByRole('table', { name: /experiencia de entrada y experiencia comprada/i })
         const fila = (name: string) => within(tabla).getByRole('rowheader', { name }).closest('tr')!
         const cells = (name: string) => within(fila(name)).getAllByRole('cell').map((c) => c.textContent)
-        expect(cells('Cabalgata')).toEqual([expect.stringMatching(/^5\$\s?3\.000\.000$/), '—', expect.stringMatching(/^1\$\s?500\.000$/)])
-        expect(cells('Paddle nocturno')).toEqual(['—', expect.stringMatching(/^2\$\s?1\.200\.000$/), '—'])
-        expect(within(tabla).getAllByRole('columnheader').map((c) => c.textContent)).toEqual(['Entró por ↓ / Compró →', 'Cabalgata', 'Paddle nocturno', 'Velero al amanecer'])
+        // Con una sola experiencia, lo que entró por Parasail y compró Parasail es la diagonal; sin productos propios no hay «Otros planes».
+        expect(cells('Parasail')).toEqual([expect.stringMatching(/^9\$\s?5\.100\.000$/)])
+        expect(within(tabla).getAllByRole('columnheader').map((c) => c.textContent)).toEqual(['Entró por ↓ / Compró →', 'Parasail'])
       })
-      it('con una venta de un producto propio comprada por un cliente de anuncio, aparece la columna «Otros planes»', async () => {
-        sum = summary({ cross: [{ entry: 'cabalgata', bought: 'Tour Cabo de la Vela', sales: 1, revenue_cop: 250_000 }] })
+      it('con una venta de un producto propio comprada por un cliente de anuncio, aparece la columna «Otros planes» (la venta cruzada)', async () => {
+        sum = summary({ cross: [{ entry: 'parasail', bought: 'parasail', sales: 8, revenue_cop: 4_850_000 }, { entry: 'parasail', bought: 'Tour Cabo de la Vela', sales: 1, revenue_cop: 250_000 }] })
         await open()
         const tabla = screen.getByRole('table', { name: /experiencia de entrada y experiencia comprada/i })
-        expect(within(tabla).getAllByRole('columnheader').map((c) => c.textContent)).toContain('Otros planes')
+        expect(within(tabla).getAllByRole('columnheader').map((c) => c.textContent)).toEqual(['Entró por ↓ / Compró →', 'Parasail', 'Otros planes'])
+        const cells = within(within(tabla).getByRole('rowheader', { name: 'Parasail' }).closest('tr')!).getAllByRole('cell').map((c) => c.textContent)
+        expect(cells).toEqual([expect.stringMatching(/^8\$\s?4\.850\.000$/), expect.stringMatching(/^1\$\s?250\.000$/)])
       })
       it('las ventas por día en una gráfica; con un solo día, un texto', async () => {
         await open()
@@ -1497,16 +1509,16 @@ describe('Anuncios', () => {
         render(<AdminApp />)
         const tabla = await screen.findByRole('table', { name: /ventas del periodo con su anuncio de origen/i })
         const fila = (name: string) => within(tabla).getByRole('rowheader', { name }).closest('tr')!
-        expect(fila('Laura Gómez')).toHaveTextContent(/Cabalgata.*2.*WhatsApp.*PC-AD112.*\$\s?480\.000/)
-        expect(fila('Pedro Ruiz')).toHaveTextContent(/Velero.*4.*Web.*Web.*\$\s?600\.000/)
+        expect(fila('Laura Gómez')).toHaveTextContent(/Parasail.*2.*WhatsApp.*PC-AD112.*\$\s?480\.000/)
+        expect(fila('Pedro Ruiz')).toHaveTextContent(/Parasail.*4.*Web.*Web.*\$\s?600\.000/)
         expect(fila('Ana Torres')).toHaveTextContent(/Tour Cabo de la Vela.*1.*Llamada.*Sin anuncio.*\$\s?190\.000/)
         expect(within(tabla).getByRole('row', { name: /Total/ })).toHaveTextContent(/\$\s?1\.270\.000/)
         expect(screen.getByText('Ventas del periodo (3 ventas)')).toBeInTheDocument()
       })
       it('cada venta abre directo la conversación del cliente en Superchat (la del buzón de ventas; también al revisar su origen)', async () => {
         list = salesList({ rows: [
-          { id: 'c1', day: `${MONTH}-03`, channel: 'whatsapp', name: 'Fabian Cruz', product: 'Paddle nocturno', people: 2, net_cop: 420_000, code: 'PC-AD121', manual: false, lead_code: 'PC-AD121', phone: '+573001112233' },
-          { id: 'c2', day: `${MONTH}-03`, channel: 'web', name: 'Sin Celular', product: 'velero', people: 1, net_cop: 160_000, code: null, manual: false, lead_code: null, phone: null },
+          { id: 'c1', day: `${MONTH}-03`, channel: 'whatsapp', name: 'Fabian Cruz', product: 'Parasail', people: 2, net_cop: 420_000, code: 'PC-AD121', manual: false, lead_code: 'PC-AD121', phone: '+573001112233' },
+          { id: 'c2', day: `${MONTH}-03`, channel: 'web', name: 'Sin Celular', product: 'parasail', people: 1, net_cop: 160_000, code: null, manual: false, lead_code: null, phone: null },
         ], total: 2 })
         window.location.hash = '#/admin/anuncios/ventas'
         const user = userEvent.setup()
@@ -1524,7 +1536,7 @@ describe('Anuncios', () => {
         expect(inDialog).toHaveAttribute('href', '/api/admin/ads-sale-chat/c1')
       })
       it('el «Origen del Lead» del cliente se cambia en Superchat desde la misma ventana (selección múltiple, con buscador)', async () => {
-        list = salesList({ rows: [{ id: 'c1', day: `${MONTH}-03`, channel: 'whatsapp', name: 'Fabian Cruz', product: 'Paddle nocturno', people: 2, net_cop: 420_000, code: null, manual: false, lead_code: null, phone: '+573001112233' }], total: 1 })
+        list = salesList({ rows: [{ id: 'c1', day: `${MONTH}-03`, channel: 'whatsapp', name: 'Fabian Cruz', product: 'Parasail', people: 2, net_cop: 420_000, code: null, manual: false, lead_code: null, phone: '+573001112233' }], total: 1 })
         const options = ['Web', 'Orgánico', 'Referido', 'AD112', 'AD121', 'AD130', 'AD201', 'AD212', 'AD301']
         override = (u) => (u.includes('/ads-sale-lead/c1') ? new Response(JSON.stringify({ attribute: { id: 'ca_RKEpYXQG0AaZUoGjNGCSF', name: 'Origen del Lead' }, options, contact: true, selected: ['Web'], paused: null }), { status: 200 }) : null)
         window.location.hash = '#/admin/anuncios/ventas'
@@ -1552,7 +1564,7 @@ describe('Anuncios', () => {
         expect(screen.getByRole('dialog', { name: 'Cambiar el origen' })).toBeInTheDocument()
       })
       it('si el cliente no está en Superchat, la ventana lo dice y el origen de la venta se cambia igual', async () => {
-        list = salesList({ rows: [{ id: 'c2', day: `${MONTH}-03`, channel: 'whatsapp', name: 'Luz Mar', product: 'velero', people: 1, net_cop: 160_000, code: null, manual: false, lead_code: null, phone: '+573009998877' }], total: 1 })
+        list = salesList({ rows: [{ id: 'c2', day: `${MONTH}-03`, channel: 'whatsapp', name: 'Luz Mar', product: 'parasail', people: 1, net_cop: 160_000, code: null, manual: false, lead_code: null, phone: '+573009998877' }], total: 1 })
         override = (u) => (u.includes('/ads-sale-lead/c2') ? new Response(JSON.stringify({ attribute: { id: 'ca_RKEpYXQG0AaZUoGjNGCSF', name: 'Origen del Lead' }, options: ['Web'], contact: false, selected: [], paused: null }), { status: 200 }) : null)
         window.location.hash = '#/admin/anuncios/ventas'
         const user = userEvent.setup()
@@ -1567,11 +1579,11 @@ describe('Anuncios', () => {
       })
       it('una venta sin anuncio muestra el «Origen del Lead» anotado en Superchat (Web 2, Instagram…); la de la web sigue diciendo Web', async () => {
         list = salesList({ rows: [
-          { id: 'g1', day: `${MONTH}-20`, channel: 'whatsapp', name: 'Jaqueline Zurmuhl', product: 'cabalgata', people: 2, net_cop: 260_000, code: null, other: true, manual: true, lead_code: null, lead_origin: 'Web 2' },
-          { id: 'g2', day: `${MONTH}-19`, channel: 'whatsapp', name: 'Ida Duarte', product: 'velero', people: 2, net_cop: 320_000, code: null, other: false, manual: false, lead_code: null, lead_origin: 'Instagram, Linktree' },
-          { id: 'g3', day: `${MONTH}-19`, channel: 'web', name: 'Renata Woodtli', product: 'cabalgata', people: 1, net_cop: 130_000, code: null, other: false, manual: false, lead_code: null, lead_origin: 'Web 2' },
-          { id: 'g4', day: `${MONTH}-18`, channel: 'call', name: 'Luis Paz', product: 'cabalgata', people: 1, net_cop: 130_000, code: null, other: false, manual: false, lead_code: null, lead_origin: null },
-          { id: 'g5', day: `${MONTH}-18`, channel: 'whatsapp', name: 'Angie Nieto', product: 'cabalgata', people: 1, net_cop: 160_000, code: 'PC-AD132', other: false, manual: false, lead_code: 'PC-AD132', lead_origin: null },
+          { id: 'g1', day: `${MONTH}-20`, channel: 'whatsapp', name: 'Jaqueline Zurmuhl', product: 'parasail', people: 2, net_cop: 260_000, code: null, other: true, manual: true, lead_code: null, lead_origin: 'Web 2' },
+          { id: 'g2', day: `${MONTH}-19`, channel: 'whatsapp', name: 'Ida Duarte', product: 'parasail', people: 2, net_cop: 320_000, code: null, other: false, manual: false, lead_code: null, lead_origin: 'Instagram, Linktree' },
+          { id: 'g3', day: `${MONTH}-19`, channel: 'web', name: 'Renata Woodtli', product: 'parasail', people: 1, net_cop: 130_000, code: null, other: false, manual: false, lead_code: null, lead_origin: 'Web 2' },
+          { id: 'g4', day: `${MONTH}-18`, channel: 'call', name: 'Luis Paz', product: 'parasail', people: 1, net_cop: 130_000, code: null, other: false, manual: false, lead_code: null, lead_origin: null },
+          { id: 'g5', day: `${MONTH}-18`, channel: 'whatsapp', name: 'Angie Nieto', product: 'parasail', people: 1, net_cop: 160_000, code: 'PC-AD132', other: false, manual: false, lead_code: 'PC-AD132', lead_origin: null },
         ], total: 5 })
         window.location.hash = '#/admin/anuncios/ventas'
         render(<AdminApp />)
@@ -1585,7 +1597,7 @@ describe('Anuncios', () => {
         expect(fila('Angie Nieto')).toHaveTextContent('PC-AD132')
       })
       it('una venta marcada como «otros» dice «Otros» en el origen (no «Sin anuncio»)', async () => {
-        list = salesList({ rows: [{ id: 'o1', day: `${MONTH}-03`, channel: 'whatsapp', name: 'Valentina Cove', product: 'Paddle nocturno', people: 2, net_cop: 230_000, code: null, other: true }], total: 1 })
+        list = salesList({ rows: [{ id: 'o1', day: `${MONTH}-03`, channel: 'whatsapp', name: 'Valentina Cove', product: 'Parasail', people: 2, net_cop: 230_000, code: null, other: true }], total: 1 })
         window.location.hash = '#/admin/anuncios/ventas'
         render(<AdminApp />)
         const fila = (await screen.findByText('Valentina Cove')).closest('tr')!
@@ -1593,7 +1605,7 @@ describe('Anuncios', () => {
         expect(fila).not.toHaveTextContent('Sin anuncio')
       })
       it('cambiar el origen: una venta de la web que llegó por un anuncio se asigna a ese anuncio (sugiere el código del cliente)', async () => {
-        list = salesList({ rows: [{ id: 'w1', day: `${MONTH}-03`, channel: 'web', name: 'Carlos Mar', product: 'paddle', people: 2, net_cop: 420_000, code: null, manual: false, lead_code: 'PC-AD212' }], total: 1 })
+        list = salesList({ rows: [{ id: 'w1', day: `${MONTH}-03`, channel: 'web', name: 'Carlos Mar', product: 'parasail', people: 2, net_cop: 420_000, code: null, manual: false, lead_code: 'PC-AD212' }], total: 1 })
         window.location.hash = '#/admin/anuncios/ventas'
         const user = userEvent.setup()
         render(<AdminApp />)
@@ -1613,7 +1625,7 @@ describe('Anuncios', () => {
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
       })
       it('una venta con origen puesto a mano dice «a mano» y «Automático» la devuelve a su origen', async () => {
-        list = salesList({ rows: [{ id: 'w2', day: `${MONTH}-03`, channel: 'whatsapp', name: 'Sara Lima', product: 'velero', people: 1, net_cop: 160_000, code: 'PC-AD311', manual: true, lead_code: null }], total: 1 })
+        list = salesList({ rows: [{ id: 'w2', day: `${MONTH}-03`, channel: 'whatsapp', name: 'Sara Lima', product: 'parasail', people: 1, net_cop: 160_000, code: 'PC-AD311', manual: true, lead_code: null }], total: 1 })
         window.location.hash = '#/admin/anuncios/ventas'
         const user = userEvent.setup()
         render(<AdminApp />)
@@ -1633,7 +1645,7 @@ describe('Anuncios', () => {
         expect(screen.queryByRole('row', { name: /Total/ })).not.toBeInTheDocument()
       })
       it('el nombre de un cliente se muestra como texto, nunca como código', async () => {
-        list = salesList({ rows: [{ id: 'x', day: `${MONTH}-02`, channel: 'web', name: '<img src=x onerror=alert(1)>', product: 'cabalgata', people: 1, net_cop: 100_000, code: null }], total: 1 })
+        list = salesList({ rows: [{ id: 'x', day: `${MONTH}-02`, channel: 'web', name: '<img src=x onerror=alert(1)>', product: 'parasail', people: 1, net_cop: 100_000, code: null }], total: 1 })
         window.location.hash = '#/admin/anuncios/ventas'
         const { container } = render(<AdminApp />)
         expect(await screen.findByText('<img src=x onerror=alert(1)>')).toBeInTheDocument()
@@ -1766,7 +1778,7 @@ describe('Anuncios', () => {
         expect(cells('PC-AD131')).toEqual(['2', '4', '3', '3', '—', '—', '—', '12'])
         expect(cells('Otro (sin anuncio)')).toEqual(['—', '2', '3', '—', '1', '1', '5', '12'])
         expect(cells('Web')).toEqual(['3', '—', '—', '—', '—', '—', '2', '5'])
-        expect(within(tabla).getAllByRole('rowheader').map((h) => h.textContent)).toEqual(['PC-AD131', 'Otro (sin anuncio)', 'PC-AD112', 'Web', 'PC-AD121', 'Total'])
+        expect(within(tabla).getAllByRole('rowheader').map((h) => h.textContent)).toEqual(['Otro (sin anuncio)', 'PC-AD131', 'PC-AD112', 'Web', 'PC-AD121', 'Total']) // empate en 12: por nombre
         expect(within(within(tabla).getByRole('rowheader', { name: 'Total' }).closest('tr')!).getAllByRole('cell').map((c) => c.textContent)).toEqual(['6', '10', '8', '5', '2', '1', '8', '40'])
       })
       it('un periodo sin clientes lo dice; si falla, «Reintentar»', async () => {
@@ -1797,9 +1809,9 @@ describe('Anuncios', () => {
         const dias = within(lista).getAllByRole('heading', { level: 3 })
         expect(dias).toHaveLength(4)
         const filas = within(lista).getAllByRole('listitem').filter((li) => li.parentElement?.tagName === 'UL')
-        expect(filas.map((li) => li.querySelector('.break-words')!.textContent)).toEqual(['Estado del anuncio: Activo → Pausado', 'Subimos el presupuesto del velero porque AD131 vende', 'Nombre del anuncio actualizado', 'Presupuesto del conjunto de anuncios actualizado: 15000 → 20000'])
-        expect(within(lista).getByText('Subimos el presupuesto del velero porque AD131 vende').closest('li')).toHaveTextContent(/3:30.*Nota del equipo|15:30.*Nota del equipo/)
-        expect(within(lista).getByText('Presupuesto del conjunto de anuncios actualizado: 15000 → 20000').closest('li')).toHaveTextContent(/10:00.*Presupuesto.*Cabalgata/)
+        expect(filas.map((li) => li.querySelector('.break-words')!.textContent)).toEqual(['Estado del anuncio: Activo → Pausado', 'Subimos el presupuesto del parasail porque AD131 vende', 'Nombre del anuncio actualizado', 'Presupuesto del conjunto de anuncios actualizado: 15000 → 20000'])
+        expect(within(lista).getByText('Subimos el presupuesto del parasail porque AD131 vende').closest('li')).toHaveTextContent(/3:30.*Nota del equipo|15:30.*Nota del equipo/)
+        expect(within(lista).getByText('Presupuesto del conjunto de anuncios actualizado: 15000 → 20000').closest('li')).toHaveTextContent(/10:00.*Presupuesto.*Atardecer/)
       })
       it('los filtros por tipo muestran solo ese tipo, y «Todos» los vuelve a mostrar', async () => {
         const user = userEvent.setup()
@@ -1809,9 +1821,9 @@ describe('Anuncios', () => {
         await user.click(within(grupo).getByRole('button', { name: 'Presupuesto' }))
         const lista = screen.getByRole('list', { name: 'Cambios por día' })
         expect(lista).toHaveTextContent('15000 → 20000')
-        expect(lista).not.toHaveTextContent('Subimos el presupuesto del velero')
+        expect(lista).not.toHaveTextContent('Subimos el presupuesto del parasail')
         await user.click(within(grupo).getByRole('button', { name: 'Todos' }))
-        expect(screen.getByRole('list', { name: 'Cambios por día' })).toHaveTextContent('Subimos el presupuesto del velero')
+        expect(screen.getByRole('list', { name: 'Cambios por día' })).toHaveTextContent('Subimos el presupuesto del parasail')
       })
       it('«Comparar» solo está en los cambios que pueden mover resultados, y lleva al comparador con ese cambio elegido', async () => {
         const user = userEvent.setup()
@@ -1922,7 +1934,7 @@ describe('Anuncios', () => {
       it('solo ofrece los cambios que pueden mover resultados (no un cambio de nombre) y pide elegir uno', async () => {
         const sel = await openCmp()
         expect(within(sel).getAllByRole('option').map((o) => o.textContent)).toEqual([
-          'Elige un cambio…', expect.stringMatching(/Estado · PC-AD132/), expect.stringMatching(/Nota del equipo · Subimos el presupuesto/), expect.stringMatching(/Presupuesto · Cabalgata/),
+          'Elige un cambio…', expect.stringMatching(/Estado · PC-AD132/), expect.stringMatching(/Nota del equipo · Subimos el presupuesto/), expect.stringMatching(/Presupuesto · Atardecer/),
         ])
         expect(screen.getByText(/Elige un cambio para ver cómo le fue/)).toBeInTheDocument()
         expect(gets.some((g) => g.includes('/meta-ads') || g.includes('/ads-summary'))).toBe(false) // sin cambio elegido no se pide nada
@@ -1943,10 +1955,10 @@ describe('Anuncios', () => {
         const cuenta = await table(/la cuenta \(campaña de ventas\): antes y después/i)
         expect(row(cuenta, 'Gasto')).toHaveTextContent(/\$\s?5\.000\.000.*\$\s?5\.000\.000.*0 %/)
         expect(row(cuenta, 'Ventas')).toHaveTextContent(/9.*9.*0 %/)
-        const obj = await table(/lo que cambió: cabalgata: antes y después/i)
-        expect(row(obj, 'Gasto')).toHaveTextContent(/\$\s?4\.000\.000/) // los dos anuncios del conjunto «Cabalgata»
+        const obj = await table(/lo que cambió: atardecer: antes y después/i)
+        expect(row(obj, 'Gasto')).toHaveTextContent(/\$\s?4\.000\.000/) // los dos anuncios del conjunto «Atardecer»
         expect(row(obj, 'Ventas')).toHaveTextContent(/6.*6/)
-        for (const name of ['Cabalgata', 'Paddle nocturno', 'Velero al amanecer']) expect(screen.getByRole('table', { name: new RegExp(`^${name}: antes`, 'i') })).toBeInTheDocument()
+        expect(screen.getByRole('table', { name: /^Parasail: antes/i })).toBeInTheDocument()
       })
       it('el cambio de cada número, con porcentaje, signo y flecha: lo que mejora y lo que empeora', async () => {
         doubleAfter()
@@ -1972,7 +1984,7 @@ describe('Anuncios', () => {
         expect(await screen.findByText(/Solo hay 10 días después del cambio \(faltan 4 para completar la ventana\)/)).toBeInTheDocument()
       })
       it('un cambio reciente: el «después» no pasa de hoy, se avisa y se comparan los promedios por día', async () => {
-        chg = changelogData({ rows: [{ id: 9, at: at(3), source: 'meta', kind: 'presupuesto', description: 'Presupuesto subió', affected: 'Cabalgata', object_id: 's1', object_type: 'adset' }] })
+        chg = changelogData({ rows: [{ id: 9, at: at(3), source: 'meta', kind: 'presupuesto', description: 'Presupuesto subió', affected: 'Atardecer', object_id: 's1', object_type: 'adset' }] })
         await pick('9')
         expect(await screen.findByText(/Solo hay 3 días después del cambio \(faltan 4 para completar la ventana\)/)).toBeInTheDocument()
         const cuenta = await table(/la cuenta/i)

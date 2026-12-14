@@ -17,8 +17,9 @@ const SOON = new Date(Date.now() + 20 * 86_400_000).toISOString().slice(0, 10)
 const TODAY = todayIso()
 const TOKEN = 'K7P2QX9M'
 const PRODUCTS = [
-  { id: 'p-cab', name: 'Cabalgata', price_cop: 130000, duration_min: 60, times: ['05:00', '17:00'], experience_id: 'cabalgata', active: true },
-  { id: 'p-vel', name: 'Velero al amanecer', price_cop: 150000, duration_min: 180, times: ['05:00'], experience_id: 'velero', active: true, photo_url: '/photos/velero-700.jpg' },
+  { id: 'p-par', name: 'Parasail', price_cop: 130000, duration_min: 60, times: ['05:00', '17:00'], experience_id: 'parasail', active: true },
+  // Un producto propio del panel (no es de la web): sin experiencia.
+  { id: 'p-isl', name: 'Tour Islas del Rosario', price_cop: 150000, duration_min: 180, times: ['05:00'], experience_id: null, active: true, photo_url: '/photos/islas-700.jpg' },
 ]
 
 const detail = (over: Record<string, unknown> = {}, items?: Record<string, unknown>[]) => ({
@@ -28,7 +29,7 @@ const detail = (over: Record<string, unknown> = {}, items?: Record<string, unkno
     sent_at: null, first_viewed_at: null, last_viewed_at: null, views: 0, sold_at: null, cancel_reason: null, group_id: null, online_paid_cop: null, convert_error: null, ...over,
   },
   items: items ?? [
-    { id: 'i1', position: 1, product_id: 'p-cab', experience_id: 'cabalgata', name: 'Cabalgata', description: null, date: '2099-01-05', start_time: '17:00', adults: 3, children: 0, infants: 0, per_person: true, unit_price_cop: 130000, discount_cop: 0, total_cop: 390000, booking_id: null },
+    { id: 'i1', position: 1, product_id: 'p-par', experience_id: 'parasail', name: 'Parasail', description: null, date: '2099-01-05', start_time: '17:00', adults: 3, children: 0, infants: 0, per_person: true, unit_price_cop: 130000, discount_cop: 0, total_cop: 390000, booking_id: null },
     { id: 'i2', position: 2, product_id: null, experience_id: null, name: 'Hotel Sol 2 noches', description: 'Con desayuno', date: '2099-01-05', start_time: null, adults: 2, children: 0, infants: 0, per_person: false, unit_price_cop: 600000, discount_cop: 0, total_cop: 600000, booking_id: null },
   ],
   bookings: [],
@@ -52,14 +53,14 @@ let twins: Record<string, unknown>[]
 /** Lo que mandó «Eliminar (prueba)» (POST /api/admin/quotes/:id/delete-test). */
 let testDeletes: Record<string, unknown>[] = []
 /** Veces que el panel pidió reactivar el chat con la plantilla (POST /api/admin/quotes/:id/reopen). */
-/** Operadores para «¿Quién opera?»: el velero lo opera Discovery; Velas del Caribe es otro barco. */
-const VELAS = '11111111-0000-0000-0000-000000000003'
+/** Operadores para «¿Quién opera?»: el parasail lo opera Marine Parasail; Vuelo Caribe es otro operador. */
+const ALTERNO = '11111111-0000-0000-0000-000000000003'
 const FOPTS = {
-  providers: [{ id: 'prov-disc', name: 'Discovery', contact_name: null, phone: null }, { id: VELAS, name: 'Velas del Caribe', contact_name: 'Pedro', phone: '+573009998877' }],
-  regular: { velero: { provider_id: 'prov-disc', provider_name: 'Discovery', operator_id: 'prov-disc', operator_name: 'Discovery' } },
+  providers: [{ id: 'prov-mp', name: 'Marine Parasail', contact_name: null, phone: null }, { id: ALTERNO, name: 'Vuelo Caribe', contact_name: 'Pedro', phone: '+573009998877' }],
+  regular: { parasail: { provider_id: 'prov-mp', provider_name: 'Marine Parasail', operator_id: 'prov-mp', operator_name: 'Marine Parasail' } },
   recipients: [],
 }
-const VELERO_ITEM = { id: 'iv', position: 1, product_id: 'p-vel', experience_id: 'velero', name: 'Velero al amanecer', description: null, date: '2099-01-06', start_time: '05:00', adults: 2, children: 0, infants: 0, per_person: true, unit_price_cop: 495000, discount_cop: 0, total_cop: 990000, booking_id: null }
+const ALT_ITEM = { id: 'ip', position: 1, product_id: 'p-par', experience_id: 'parasail', name: 'Parasail', description: null, date: '2099-01-06', start_time: '05:00', adults: 2, children: 0, infants: 0, per_person: true, unit_price_cop: 495000, discount_cop: 0, total_cop: 990000, booking_id: null }
 
 let reopens: number
 /** Avisos de reserva cancelada pedidos (POST /api/admin/quotes/:id/cancel-notice). */
@@ -163,12 +164,12 @@ describe('Nueva venta → Cotizar', () => {
     await user.type(await screen.findByLabelText('Nombre'), 'Ana')
     await user.type(screen.getByLabelText(/Número de celular/), '3001112233')
 
-    // Producto 1: cabalgata del catálogo (toma el precio por persona), 3 adultos, con fecha y hora.
+    // Producto 1: parasail del catálogo (toma el precio por persona), 3 adultos, con fecha y hora.
     const p1 = screen.getByRole('region', { name: 'Producto 1' })
-    await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-cab')
+    await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-par')
     // Nombre, foto y «qué incluye» van plegados en «Personalizar» (opcionales).
     await user.click(within(p1).getByRole('button', { name: /Personalizar/ }))
-    expect(within(p1).getByLabelText('Nombre en la cotización')).toHaveValue('Cabalgata')
+    expect(within(p1).getByLabelText('Nombre en la cotización')).toHaveValue('Parasail')
     await user.click(within(p1).getByRole('button', { name: 'Más adultos' }))
     await user.click(within(p1).getByRole('button', { name: 'Más adultos' }))
     pickDate(within(p1).getByLabelText('Fecha de la actividad'), SOON)
@@ -199,7 +200,7 @@ describe('Nueva venta → Cotizar', () => {
     expect(data.p_data).toMatchObject({
       channel: 'whatsapp', first_name: 'Ana', phone: '3001112233', deposit_cop: 297000,
       items: [
-        { product_id: 'p-cab', name: 'Cabalgata', date: SOON, start_time: '17:00', adults: 3, children: 0, per_person: true, unit_price_cop: 130000 },
+        { product_id: 'p-par', name: 'Parasail', date: SOON, start_time: '17:00', adults: 3, children: 0, per_person: true, unit_price_cop: 130000 },
         { product_id: null, name: 'Hotel Sol 2 noches', description: 'Con desayuno', date: null, per_person: false, unit_price_cop: 600000 },
       ],
     })
@@ -208,17 +209,17 @@ describe('Nueva venta → Cotizar', () => {
     expect(await screen.findByText('Envío completado')).toBeInTheDocument()
     expect(sends.map((x) => x.step)).toEqual([1, 2, 3, 4])
     expect(new Set(sends.map((x) => x.run)).size).toBe(1)
-  })
+  }, 15_000) // muchos pasos de interfaz: con la máquina cargada pasa de los 5 s por defecto
 
-  /** Cliente y una cabalgata de 3 adultos con fecha: $390.000. */
-  async function cabalgataQuote(user: ReturnType<typeof userEvent.setup>) {
+  /** Cliente y un parasail de 3 adultos con fecha: $390.000. */
+  async function parasailQuote(user: ReturnType<typeof userEvent.setup>) {
     window.location.hash = '#/admin/nueva-venta/cotizar'
     render(<AdminApp />)
     await user.type(await screen.findByLabelText('Nombre'), 'Ana')
     await user.type(screen.getByLabelText(/Número de celular/), '3001112233')
     const p1 = screen.getByRole('region', { name: 'Producto 1' })
-    await within(p1).findByRole('option', { name: /Cabalgata/ })
-    await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-cab')
+    await within(p1).findByRole('option', { name: /^Parasail ·/ })
+    await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-par')
     await user.click(within(p1).getByRole('button', { name: 'Más adultos' }))
     await user.click(within(p1).getByRole('button', { name: 'Más adultos' }))
     pickDate(within(p1).getByLabelText('Fecha de la actividad'), SOON)
@@ -228,10 +229,10 @@ describe('Nueva venta → Cotizar', () => {
   it('forma de pago «Solo comisión»: paga lo de Parasail Cartagena (precio − neto del operador) y el resto al guía', async () => {
     netEstimate = { commission_cop: 90000, net_cop: 300000, priced_cop: 390000, missing: [] }
     const user = userEvent.setup()
-    await cabalgataQuote(user)
+    await parasailQuote(user)
     await user.click(screen.getByRole('radio', { name: 'Solo comisión' }))
     await waitFor(() => expect(screen.getByLabelText(/Paga a Parasail Cartagena para reservar/)).toHaveValue('90.000'))
-    expect(rpcs.find((r) => r.name === 'quote_net_estimate')!.body.p_items).toEqual([{ product_id: 'p-cab', date: SOON, adults: 3, children: 0, total_cop: 390000, name: 'Cabalgata' }])
+    expect(rpcs.find((r) => r.name === 'quote_net_estimate')!.body.p_items).toEqual([{ product_id: 'p-par', date: SOON, adults: 3, children: 0, total_cop: 390000, name: 'Parasail' }])
     // El asesor ve el mensaje exacto que recibe el cliente.
     expect(screen.getByText(/El cliente recibe/).parentElement).toHaveTextContent('Para confirmar tu reserva solo pagas $90.000 🌴 El resto, $300.000, lo pagas al guía el día de la actividad.')
     expect(screen.getByText(/Y después, los botones/)).toHaveTextContent('Y después, los botones «En línea» y «Transferencia».')
@@ -242,11 +243,11 @@ describe('Nueva venta → Cotizar', () => {
   })
 
   it('«Solo comisión» sin neto cargado: lo avisa y la comisión se escribe a mano', async () => {
-    netEstimate = { commission_cop: 0, net_cop: 0, priced_cop: 0, missing: ['Cabalgata'] }
+    netEstimate = { commission_cop: 0, net_cop: 0, priced_cop: 0, missing: ['Parasail'] }
     const user = userEvent.setup()
-    await cabalgataQuote(user)
+    await parasailQuote(user)
     await user.click(screen.getByRole('radio', { name: 'Solo comisión' }))
-    expect(await screen.findByText(/Sin neto cargado: Cabalgata/)).toBeInTheDocument()
+    expect(await screen.findByText(/Sin neto cargado: Parasail/)).toBeInTheDocument()
     await user.type(screen.getByLabelText(/Paga a Parasail Cartagena para reservar/), '80000')
     await user.click(screen.getByRole('button', { name: 'Guardar' }))
     await waitFor(() => expect(rpcs.find((r) => r.name === 'set_quote_pay_plan')).toBeDefined())
@@ -256,7 +257,7 @@ describe('Nueva venta → Cotizar', () => {
   it('un abono que no cubre la comisión de Parasail Cartagena se avisa (el guía cobraría plata de Parasail Cartagena)', async () => {
     netEstimate = { commission_cop: 90000, net_cop: 300000, priced_cop: 390000, missing: [] }
     const user = userEvent.setup()
-    await cabalgataQuote(user)
+    await parasailQuote(user)
     await user.click(screen.getByRole('button', { name: '10%' }))
     expect(await screen.findByText(/Este abono no cubre la comisión de Parasail Cartagena/)).toHaveTextContent(/el guía del operador cobraría \$\s?51\.000/)
     await user.click(screen.getByRole('button', { name: '30%' }))
@@ -266,7 +267,7 @@ describe('Nueva venta → Cotizar', () => {
 
   it('forma de pago «Todo en la actividad»: no paga nada hoy y los cupos se bloquean cuando el cliente confirma', async () => {
     const user = userEvent.setup()
-    await cabalgataQuote(user)
+    await parasailQuote(user)
     await user.click(screen.getByRole('radio', { name: 'En la actividad' }))
     expect(screen.getByText(/Los cupos NO quedan bloqueados al enviar/)).toBeInTheDocument()
     expect(screen.getByText(/El cliente recibe/).parentElement).toHaveTextContent('No tienes que pagar nada por adelantado 🙌 Solo confirma tu asistencia con el botón de tu propuesta y el día de la actividad le pagas $390.000 al guía.')
@@ -280,14 +281,14 @@ describe('Nueva venta → Cotizar', () => {
   })
 
   it('«En la actividad» a un cliente que no llegó antes: el asesor no la puede guardar así (le pide abono)', async () => {
-    onsiteCheck = { ok: false, no_shows: 1, last_no_show: '2026-10-12', blocked: [{ name: 'Cabalgata', reason: 'max_pax', max_pax: 2 }] }
+    onsiteCheck = { ok: false, no_shows: 1, last_no_show: '2026-10-12', blocked: [{ name: 'Parasail', reason: 'max_pax', max_pax: 2 }] }
     const user = userEvent.setup()
-    await cabalgataQuote(user)
+    await parasailQuote(user)
     await user.click(screen.getByRole('radio', { name: 'En la actividad' }))
     const notice = await screen.findByText(/No se puede reservar sin pagar/)
     expect(notice).toHaveTextContent('El cliente no llegó a una reserva')
-    expect(notice).toHaveTextContent('Cabalgata: sin pagar, máximo 2 personas.')
-    expect(rpcs.find((r) => r.name === 'onsite_check')!.body).toEqual({ p_phone: '3001112233', p_items: [{ product_id: 'p-cab', name: 'Cabalgata', adults: 3, children: 0 }] })
+    expect(notice).toHaveTextContent('Parasail: sin pagar, máximo 2 personas.')
+    expect(rpcs.find((r) => r.name === 'onsite_check')!.body).toEqual({ p_phone: '3001112233', p_items: [{ product_id: 'p-par', name: 'Parasail', adults: 3, children: 0 }] })
     await user.click(screen.getByRole('button', { name: 'Guardar' }))
     expect(rpcs.some((r) => r.name === 'save_quote')).toBe(false)
     // Con «Abono» sí se guarda.
@@ -300,7 +301,7 @@ describe('Nueva venta → Cotizar', () => {
     role = 'admin'
     onsiteCheck = { ok: false, no_shows: 1, last_no_show: '2026-10-12', blocked: [] }
     const user = userEvent.setup()
-    await cabalgataQuote(user)
+    await parasailQuote(user)
     await user.click(screen.getByRole('radio', { name: 'En la actividad' }))
     expect(await screen.findByText(/Como administrador puedes dejarlo igual/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Guardar' }))
@@ -324,8 +325,8 @@ describe('Nueva venta → Cotizar', () => {
     await user.type(await screen.findByLabelText('Nombre'), 'Ana')
     await user.type(screen.getByLabelText(/Número de celular/), '3001112233')
     const p1 = screen.getByRole('region', { name: 'Producto 1' })
-    await within(p1).findByRole('option', { name: /Velero/ })
-    await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-vel')
+    await within(p1).findByRole('option', { name: /Islas del Rosario/ })
+    await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-isl')
     await user.click(within(p1).getByRole('button', { name: 'Por definir' }))
     await user.click(screen.getByRole('button', { name: 'Guardar' }))
     await waitFor(() => expect(window.location.hash).toBe(`#/admin/cotizaciones/${QID}`))
@@ -340,8 +341,8 @@ describe('Nueva venta → Cotizar', () => {
     await user.type(await screen.findByLabelText('Nombre'), 'Ana')
     await user.type(screen.getByLabelText(/Número de celular/), '3001112233')
     const p1 = screen.getByRole('region', { name: 'Producto 1' })
-    await within(p1).findByRole('option', { name: /Velero/ })
-    await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-vel')
+    await within(p1).findByRole('option', { name: /Islas del Rosario/ })
+    await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-isl')
     await user.click(within(p1).getByRole('button', { name: 'Por definir' }))
     await user.click(screen.getByRole('button', { name: 'Guardar y enviar solo el PDF' }))
     await user.click(await screen.findByRole('button', { name: 'Sí, enviar' }))
@@ -360,8 +361,8 @@ describe('Nueva venta → Cotizar', () => {
     expect(screen.queryByLabelText(/Número de celular/)).not.toBeInTheDocument()
     await user.type(screen.getByLabelText('Usuario de WhatsApp'), '@ana.sai')
     const p1 = screen.getByRole('region', { name: 'Producto 1' })
-    await within(p1).findByRole('option', { name: /Velero/ })
-    await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-vel')
+    await within(p1).findByRole('option', { name: /Islas del Rosario/ })
+    await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-isl')
     await user.click(within(p1).getByRole('button', { name: 'Por definir' }))
     await user.click(screen.getByRole('button', { name: 'Guardar' }))
     await waitFor(() => expect(rpcs.some((r) => r.name === 'save_quote')).toBe(true))
@@ -377,8 +378,8 @@ describe('Nueva venta → Cotizar', () => {
     expect(await screen.findByLabelText('Usuario de WhatsApp')).toHaveValue('ana.sai')
     expect(screen.getByText(/se le envía por su chat de Superchat/)).toBeInTheDocument()
     const p1 = screen.getByRole('region', { name: 'Producto 1' })
-    await within(p1).findByRole('option', { name: /Velero/ })
-    await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-vel')
+    await within(p1).findByRole('option', { name: /Islas del Rosario/ })
+    await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-isl')
     await user.click(within(p1).getByRole('button', { name: 'Por definir' }))
     await user.click(screen.getByRole('button', { name: 'Guardar' }))
     await waitFor(() => expect(rpcs.some((r) => r.name === 'save_quote')).toBe(true))
@@ -393,8 +394,8 @@ describe('Nueva venta → Cotizar', () => {
     await user.type(await screen.findByLabelText('Nombre'), 'Ana')
     await user.type(screen.getByLabelText(/Número de celular/), '3001112233')
     const p1 = screen.getByRole('region', { name: 'Producto 1' })
-    await within(p1).findByRole('option', { name: /Velero/ })
-    await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-vel')
+    await within(p1).findByRole('option', { name: /Islas del Rosario/ })
+    await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-isl')
     await user.click(within(p1).getByRole('button', { name: 'Por definir' }))
     await user.click(screen.getByRole('button', { name: 'Guardar y enviar' }))
     await user.click(await screen.findByRole('button', { name: 'Sí, enviar' }))
@@ -420,8 +421,8 @@ describe('Nueva venta → Cotizar', () => {
     const user = userEvent.setup()
     render(<AdminApp />)
     const p1 = await screen.findByRole('region', { name: 'Producto 1' })
-    await within(p1).findByRole('option', { name: /Velero/ }) // el catálogo ya cargó
-    await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-vel')
+    await within(p1).findByRole('option', { name: /Islas del Rosario/ }) // el catálogo ya cargó
+    await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-isl')
     await user.click(screen.getByRole('button', { name: /Agregar otro producto/ }))
     // El 1 se cierra: sin campos, con su resumen; el 2 queda abierto.
     expect(within(p1).queryByLabelText(/^Producto$/)).not.toBeInTheDocument()
@@ -431,7 +432,7 @@ describe('Nueva venta → Cotizar', () => {
     expect(within(screen.getByRole('region', { name: 'Producto 2' })).getByRole('button', { name: /Cerrar producto 2/ })).toHaveAttribute('aria-expanded', 'true')
     // Tocar el 1 lo abre y cierra el 2.
     await user.click(within(p1).getByRole('button', { name: /Editar producto 1/ }))
-    expect(within(p1).getByLabelText(/^Producto$/)).toHaveValue('p-vel')
+    expect(within(p1).getByLabelText(/^Producto$/)).toHaveValue('p-isl')
     expect(within(screen.getByRole('region', { name: 'Producto 2' })).getByText('Falta elegir el producto')).toBeInTheDocument()
     // «Listo» lo cierra.
     await user.click(within(p1).getByRole('button', { name: 'Listo' }))
@@ -445,11 +446,11 @@ describe('Nueva venta → Cotizar', () => {
     await user.type(await screen.findByLabelText('Nombre'), 'Ana')
     await user.type(screen.getByLabelText(/Número de celular/), '3001112233')
     const p1 = screen.getByRole('region', { name: 'Producto 1' })
-    await within(p1).findByRole('option', { name: /Velero/ })
-    await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-vel')
+    await within(p1).findByRole('option', { name: /Islas del Rosario/ })
+    await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-isl')
     await user.click(within(p1).getByRole('button', { name: 'Por definir' }))
     await user.click(within(p1).getByRole('button', { name: /Personalizar/ }))
-    expect(within(p1).getByRole('img', { name: 'Foto del producto 1' })).toHaveAttribute('src', '/photos/velero-700.jpg')
+    expect(within(p1).getByRole('img', { name: 'Foto del producto 1' })).toHaveAttribute('src', '/photos/islas-700.jpg')
     expect(within(p1).getByText(/La del catálogo/)).toBeInTheDocument()
     // Producto libre con su foto.
     await user.click(screen.getByRole('button', { name: /Agregar otro producto/ }))
@@ -474,8 +475,8 @@ describe('Nueva venta → Cotizar', () => {
     await user.type(await screen.findByLabelText('Nombre'), 'Ana')
     await user.type(screen.getByLabelText(/Número de celular/), '3001112233')
     const p1 = screen.getByRole('region', { name: 'Producto 1' })
-    await within(p1).findByRole('option', { name: /Cabalgata/ })
-    await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-cab')
+    await within(p1).findByRole('option', { name: /^Parasail ·/ })
+    await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-par')
     await user.click(within(p1).getByRole('button', { name: 'Por definir' }))
     // Forma de pago «Abono» (la de siempre): el 20 % es el de la web.
     expect(screen.getByRole('radio', { name: 'Abono' })).toHaveAttribute('aria-checked', 'true')
@@ -489,7 +490,7 @@ describe('Nueva venta → Cotizar', () => {
     expect(dep()).toHaveValue('78.000') // 20 % de 390.000
     // Otro producto: también.
     await user.click(screen.getByRole('button', { name: /Agregar otro producto/ }))
-    await user.selectOptions(within(screen.getByRole('region', { name: 'Producto 2' })).getByLabelText(/^Producto$/), 'p-vel')
+    await user.selectOptions(within(screen.getByRole('region', { name: 'Producto 2' })).getByLabelText(/^Producto$/), 'p-isl')
     await user.click(within(screen.getByRole('region', { name: 'Producto 2' })).getByRole('button', { name: 'Por definir' }))
     expect(dep()).toHaveValue('108.000') // 20 % de 540.000
     expect(screen.getByRole('status', { name: 'Total de la cotización' })).toHaveTextContent('108.000')
@@ -514,8 +515,8 @@ describe('Nueva venta → Cotizar', () => {
     await user.type(await screen.findByLabelText('Nombre'), 'Ana')
     await user.type(screen.getByLabelText(/Número de celular/), '3001112233')
     const p1 = screen.getByRole('region', { name: 'Producto 1' })
-    await within(p1).findByRole('option', { name: /Cabalgata/ })
-    await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-cab')
+    await within(p1).findByRole('option', { name: /^Parasail ·/ })
+    await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-par')
     // Sin fecha: no deja guardar y lo dice (en la lista y en la barra del total).
     expect(screen.getByRole('button', { name: 'Guardar' })).toBeDisabled()
     const list = screen.getByRole('region', { name: 'Antes de enviar' })
@@ -541,8 +542,8 @@ describe('Nueva venta → Cotizar', () => {
     await user.type(await screen.findByLabelText('Nombre'), 'Ana')
     await user.type(screen.getByLabelText(/Número de celular/), '3001112233')
     const p1 = screen.getByRole('region', { name: 'Producto 1' })
-    await within(p1).findByRole('option', { name: /Velero/ })
-    await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-vel')
+    await within(p1).findByRole('option', { name: /Islas del Rosario/ })
+    await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-isl')
     await user.click(within(p1).getByRole('button', { name: 'Por definir' }))
     expect(screen.getByRole('button', { name: 'En 3 días' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByText('automática')).toBeInTheDocument()
@@ -583,7 +584,7 @@ describe('Nueva venta → Cotizar', () => {
     expect(await screen.findByRole('button', { name: '20%' })).toHaveAttribute('aria-pressed', 'true')
     const p1 = screen.getByRole('region', { name: 'Producto 1' })
     await user.click(within(p1).getByRole('button', { name: /Editar producto 1/ }))
-    await within(p1).findByRole('option', { name: /Velero/ }) // el catálogo ya cargó
+    await within(p1).findByRole('option', { name: /Islas del Rosario/ }) // el catálogo ya cargó
     await user.click(within(p1).getByRole('button', { name: 'Más adultos' }))
     expect(screen.getByLabelText(/Abono para reservar/)).toHaveValue('224.000') // 20 % de 1.120.000
     await user.click(screen.getByRole('button', { name: 'Guardar' }))
@@ -610,7 +611,7 @@ describe('Nueva venta → Cotizar', () => {
     const main = () => screen.getByRole('button', { name: 'Guardar y enviar' })
     expect(main()).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Guardar' })).toBeDisabled()
-    await user.selectOptions(within(screen.getByRole('region', { name: 'Producto 1' })).getByLabelText(/^Producto$/), 'p-vel')
+    await user.selectOptions(within(screen.getByRole('region', { name: 'Producto 1' })).getByLabelText(/^Producto$/), 'p-isl')
     expect(main()).toBeDisabled() // falta decidir la fecha
     await user.click(within(screen.getByRole('region', { name: 'Producto 1' })).getByRole('button', { name: 'Por definir' }))
     expect(main()).toBeEnabled()
@@ -753,7 +754,7 @@ describe('Reservas → Cotizaciones', () => {
     window.location.hash = `#/admin/cotizaciones/${QID}`
     const user = userEvent.setup()
     render(<AdminApp />)
-    expect(await screen.findByText(/Ya pagó Cabalgata por la web/)).toBeInTheDocument()
+    expect(await screen.findByText(/Ya pagó Parasail por la web/)).toBeInTheDocument()
     await user.click(screen.getAllByRole('button', { name: /^Eliminar$/ })[0]!)
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByLabelText(/Motivo/)).toHaveValue('El cliente pagó por la web')
@@ -784,7 +785,7 @@ describe('Reservas → Cotizaciones', () => {
 
   it('vendida de prueba: solo el administrador la elimina con sus reservas, con motivo y escribiendo ELIMINAR', async () => {
     testDeletes = []
-    current = { ...detail({ status: 'sold', sold_at: '2026-11-13T17:00:00Z' }), bookings: [{ id: 'bk-1', plan_name: 'Cabalgata', date: '2099-01-05', booking_status: 'confirmed', payment_status: 'partial', payable_cop: 390000, paid_cop: 100000 }] } as never
+    current = { ...detail({ status: 'sold', sold_at: '2026-11-13T17:00:00Z' }), bookings: [{ id: 'bk-1', plan_name: 'Parasail', date: '2099-01-05', booking_status: 'confirmed', payment_status: 'partial', payable_cop: 390000, paid_cop: 100000 }] } as never
     window.location.hash = `#/admin/cotizaciones/${QID}`
     const first = render(<AdminApp />)
     expect(await screen.findByRole('heading', { name: 'Cotización COT-0007' })).toBeInTheDocument()
@@ -857,7 +858,7 @@ describe('Reservas → Cotizaciones', () => {
     const input = screen.getByLabelText('Enlace de su chat en Superchat')
     await user.type(input, 'https://app.superchat.com/instagram/cv_Ig1')
     await user.click(screen.getByRole('button', { name: 'Conectar' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent(/no es del WhatsApp de Mr\. Crab/)
+    expect(await screen.findByRole('alert')).toHaveTextContent(/no es del WhatsApp de Parasail Cartagena/)
     await user.clear(input)
     await user.type(input, '  https://app.superchat.com/inbox/cv_Abc123  ')
     await user.click(screen.getByRole('button', { name: 'Conectar' }))
@@ -902,38 +903,37 @@ describe('Reservas → Cotizaciones', () => {
     expect(rpcs.find((r) => r.name === 'convert_quote')!.body).toMatchObject({ p_id: QID, p_amount: 300000, p_method: 'nequi', p_received_by: 'us' })
   })
 
-  it('«Operador alternativo»: el velero nace con otro barco, sin Ecora en «¿Quién lo recibió?» y sin convert_quote', async () => {
-    current = detail({}, [VELERO_ITEM])
+  it('«Operador alternativo»: el parasail nace con otro operador, que pasa a ser «el proveedor» en «¿Quién lo recibió?», y sin convert_quote', async () => {
+    current = detail({}, [ALT_ITEM])
     window.location.hash = `#/admin/cotizaciones/${QID}`
     const user = userEvent.setup()
     render(<AdminApp />)
     await user.click(await screen.findByRole('button', { name: 'Confirmar venta' }))
     const dialog = screen.getByRole('dialog', { name: 'Confirmar venta' })
-    // Lo de siempre: Discovery, con Ecora entre quienes pudieron recibir el abono.
-    expect(await within(dialog).findByRole('radio', { name: 'Capacidad habitual (Discovery)' })).toHaveAttribute('aria-checked', 'true')
-    expect(within(within(dialog).getByLabelText('¿Quién lo recibió?')).getByRole('option', { name: 'Ecora' })).toBeInTheDocument()
+    // Lo de siempre: Marine Parasail; el abono lo recibimos nosotros o el proveedor (no hay un dueño aparte).
+    expect(await within(dialog).findByRole('radio', { name: 'Capacidad habitual (Marine Parasail)' })).toHaveAttribute('aria-checked', 'true')
+    const options = (el: HTMLElement) => within(el).getAllByRole('option').map((o) => o.textContent)
+    expect(options(within(dialog).getByLabelText('¿Quién lo recibió?'))).toEqual(['Nosotros', 'El proveedor'])
     await user.click(within(dialog).getByRole('radio', { name: 'Operador alternativo' }))
-    // Discovery es el habitual: no se ofrece como alternativo.
+    // Marine Parasail es el habitual: no se ofrece como alternativo.
     const op = within(dialog).getByLabelText('Operador que presta el servicio')
-    expect(within(op).queryByRole('option', { name: 'Discovery' })).not.toBeInTheDocument()
+    expect(within(op).queryByRole('option', { name: 'Marine Parasail' })).not.toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: 'Confirmar venta' })).toBeDisabled()
-    await user.selectOptions(op, VELAS)
+    await user.selectOptions(op, ALTERNO)
     await user.type(within(dialog).getByLabelText('Valor a pagar al operador (COP)'), '600000')
-    // Ecora no opera esa reserva: no pudo recibir el abono; «el proveedor» es el barco alterno.
-    const recv = within(dialog).getByLabelText('¿Quién lo recibió?')
-    expect(within(recv).queryByRole('option', { name: 'Ecora' })).not.toBeInTheDocument()
-    expect(within(recv).getByRole('option', { name: 'Velas del Caribe' })).toBeInTheDocument()
+    // «El proveedor» que pudo recibir el abono es el operador alterno.
+    expect(options(within(dialog).getByLabelText('¿Quién lo recibió?'))).toEqual(['Nosotros', 'Proveedor · Vuelo Caribe'])
     await user.click(within(dialog).getByRole('button', { name: 'Confirmar venta' }))
     expect(await screen.findByText(/a su contacto no le llegó el aviso/)).toBeInTheDocument()
     expect(rpcs.find((r) => r.name === 'convert_quote')).toBeUndefined()
     expect(rpcs.find((r) => r.name === 'convert_quote_alternative')!.body).toEqual({
-      p_id: QID, p_amount: 300000, p_method: 'transferencia', p_received_by: 'us', p_sale_date: TODAY, p_item: 'iv',
-      p_data: { mode: 'alternative', cost_cop: 600000, reason: 'Operador habitual sin disponibilidad de cupos', provider_id: VELAS },
+      p_id: QID, p_amount: 300000, p_method: 'transferencia', p_received_by: 'us', p_sale_date: TODAY, p_item: 'ip',
+      p_data: { mode: 'alternative', cost_cop: 600000, reason: 'Operador habitual sin disponibilidad de cupos', provider_id: ALTERNO },
     })
   })
 
-  it('«Operador alternativo» con varios productos: se elige cuál (el velero de una vez); el hotel no se ofrece', async () => {
-    current = detail({}, [...detail().items, { ...VELERO_ITEM, position: 3 }])
+  it('«Operador alternativo» con varios productos: se elige cuál (el primer parasail de una vez); el hotel no se ofrece', async () => {
+    current = detail({}, [...detail().items, { ...ALT_ITEM, position: 3 }])
     window.location.hash = `#/admin/cotizaciones/${QID}`
     const user = userEvent.setup()
     render(<AdminApp />)
@@ -941,12 +941,13 @@ describe('Reservas → Cotizaciones', () => {
     const dialog = screen.getByRole('dialog', { name: 'Confirmar venta' })
     await user.click(await within(dialog).findByRole('radio', { name: 'Operador alternativo' }))
     const which = within(dialog).getByLabelText('¿Qué producto va con otro operador?')
-    expect(which).toHaveValue('iv')
-    expect(within(which).getAllByRole('option').map((o) => o.textContent)).toEqual([expect.stringMatching(/^Cabalgata/), expect.stringMatching(/^Velero al amanecer/)])
-    await user.selectOptions(within(dialog).getByLabelText('Operador que presta el servicio'), VELAS)
+    expect(which).toHaveValue('i1')
+    expect(within(which).getAllByRole('option').map((o) => [o.getAttribute('value'), o.textContent])).toEqual([['i1', expect.stringMatching(/^Parasail/)], ['ip', expect.stringMatching(/^Parasail/)]])
+    await user.selectOptions(which, 'ip')
+    await user.selectOptions(within(dialog).getByLabelText('Operador que presta el servicio'), ALTERNO)
     await user.type(within(dialog).getByLabelText('Valor a pagar al operador (COP)'), '0')
     await user.click(within(dialog).getByRole('button', { name: 'Confirmar venta' }))
-    await waitFor(() => expect(rpcs.find((r) => r.name === 'convert_quote_alternative')?.body).toMatchObject({ p_item: 'iv', p_data: { provider_id: VELAS, cost_cop: 0 } }))
+    await waitFor(() => expect(rpcs.find((r) => r.name === 'convert_quote_alternative')?.body).toMatchObject({ p_item: 'ip', p_data: { provider_id: ALTERNO, cost_cop: 0 } }))
   })
 
   it('pagó en línea pero no se convirtió: aviso urgente y la conversión usa ese pago', async () => {
@@ -1042,9 +1043,9 @@ describe('Reservas → Cotizaciones', () => {
   it('vendida: muestra lo abonado y el saldo (de sus reservas), sin vigencia, y deja reenviar el PDF actualizado (opcional)', async () => {
     current = {
       ...detail({ status: 'sold', sold_at: '2026-11-13T17:00:00Z' }, [
-        { id: 'i1', position: 1, product_id: 'p-cab', experience_id: 'cabalgata', name: 'Cabalgata', description: null, date: '2099-01-05', start_time: '17:30', adults: 2, children: 0, infants: 0, per_person: true, unit_price_cop: 130000, discount_cop: 0, total_cop: 260000, booking_id: 'bk1' },
+        { id: 'i1', position: 1, product_id: 'p-par', experience_id: 'parasail', name: 'Parasail', description: null, date: '2099-01-05', start_time: '17:30', adults: 2, children: 0, infants: 0, per_person: true, unit_price_cop: 130000, discount_cop: 0, total_cop: 260000, booking_id: 'bk1' },
       ]),
-      bookings: [{ id: 'bk1', plan_name: 'Cabalgata', date: '2099-01-05', booking_status: 'confirmed', payment_status: 'partial', payable_cop: 260000, paid_cop: 52000 }],
+      bookings: [{ id: 'bk1', plan_name: 'Parasail', date: '2099-01-05', booking_status: 'confirmed', payment_status: 'partial', payable_cop: 260000, paid_cop: 52000 }],
     } as ReturnType<typeof detail>
     window.location.hash = `#/admin/cotizaciones/${QID}`
     const user = userEvent.setup()

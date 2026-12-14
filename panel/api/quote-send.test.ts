@@ -71,7 +71,7 @@ function waStep(b: StepEvent): Record<string, unknown> {
 const quote = (): QuoteForClient => ({
   id: QID, slug: TOKEN, code: 'COT-0007', created_at: '2026-11-13T15:00:00Z', valid_until: '2099-11-20', state: 'open',
   first_name: 'Ana', last_name: 'Cotiza', hotel: null, message: null, total_cop: 970000, deposit_cop: 300000, paid_cop: 0, seller: 'Laura',
-  items: [{ name: 'Cabalgata', description: null, date: '2099-11-21', start_time: '17:00', adults: 2, children: 0, infants: 0, per_person: true, unit_price_cop: 485000, discount_cop: 0, total_cop: 970000 }],
+  items: [{ name: 'Parasail', description: null, date: '2099-11-21', start_time: '17:00', adults: 2, children: 0, infants: 0, per_person: true, unit_price_cop: 485000, discount_cop: 0, total_cop: 970000 }],
   bold_link_id: null, bold_link_url: null, bold_link_amount: null, bold_link_at: null,
 })
 
@@ -102,6 +102,8 @@ beforeEach(() => {
   for (const [k, v] of Object.entries({
     SITE_URL: 'https://parasailcartagena.com', SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'service', SUPABASE_ANON_KEY: 'anon',
     SUPERCHAT_API_KEY: 'sc-key', SUPERCHAT_CHANNEL_ID: 'mc_canal', DEPOSIT_PERCENT: '20',
+    // Etiquetas de Superchat: ya no vienen escritas en el código, salen de las variables de entorno.
+    SUPERCHAT_LABEL_QUOTE_SENT: 'la_cotizacion', SUPERCHAT_LABEL_PARASAIL: 'la_parasail',
   })) vi.stubEnv(k, v)
   let n = 0
   vi.stubGlobal('fetch', async (url: string, init: { method?: string; headers?: Record<string, string>; body?: unknown } = {}) => {
@@ -183,17 +185,18 @@ describe('enviar la cotización por WhatsApp en 4 mensajes (Superchat, sin plant
     await step(2)
     expect(labelPatches()).toHaveLength(1)
     expect(labelPatches()[0]!.url).toBe('https://api.superchat.com/v1.0/conversations/cv_1')
-    expect(labelPatches()[0]!.body).toEqual({ labels: ['la_pauta', 'la_XWi6LW19jjVEaLADfYuI2'] })
+    expect(labelPatches()[0]!.body).toEqual({ labels: ['la_pauta', 'la_cotizacion'] })
     await step(3)
     await step(4)
     expect(labelPatches()).toHaveLength(1)
   })
 
   it('también la etiqueta del tour cotizado (una por tour, sin repetir; un producto sin experiencia no lleva)', async () => {
-    itemExperiences = ['cabalgata', 'velero', 'cabalgata', null]
+    // Dos veces el parasail, un producto con experiencia pero sin etiqueta de tour (transporte) y uno sin experiencia.
+    itemExperiences = ['parasail', 'transporte', 'parasail', null]
     await step(1)
     await step(2)
-    expect(labelPatches()[0]!.body).toEqual({ labels: ['la_pauta', 'la_XWi6LW19jjVEaLADfYuI2', 'la_jVDPqdJEC96qiEMXNjjCW', 'la_KskyxXAjzi7ASqXb9vkX3'] })
+    expect(labelPatches()[0]!.body).toEqual({ labels: ['la_pauta', 'la_cotizacion', 'la_parasail'] })
   })
 
   it('si Superchat no deja poner la etiqueta, el envío sigue y queda el aviso', async () => {
@@ -211,9 +214,9 @@ describe('enviar la cotización por WhatsApp en 4 mensajes (Superchat, sin plant
 
   it('sin la de cotización, igual se pone la del tour', async () => {
     vi.stubEnv('SUPERCHAT_LABEL_QUOTE_SENT', '')
-    itemExperiences = ['paddle']
+    itemExperiences = ['parasail']
     for (const n of [1, 2]) await step(n)
-    expect(labelPatches()[0]!.body).toEqual({ labels: ['la_pauta', 'la_gfyJW5IKA12Qr1SSBiyuf'] })
+    expect(labelPatches()[0]!.body).toEqual({ labels: ['la_pauta', 'la_parasail'] })
   })
 
   it('cada paso se anota en la base: empieza, Superchat lo acepta (con su id) y WhatsApp lo confirma; el 4 la deja enviada', async () => {
@@ -423,7 +426,7 @@ describe('enviar solo el PDF (vendida: el actualizado; abierta: el asesor escrib
     expect(stepEvents()).toHaveLength(0)
     expect(calls.filter((c) => c.url.endsWith('/rest/v1/rpc/mark_quote_sent')).map((c) => c.body)).toEqual([{ p_id: QID }])
     expect(labelPatches()).toHaveLength(1)
-    expect(labelPatches()[0]!.body).toEqual({ labels: ['la_pauta', 'la_XWi6LW19jjVEaLADfYuI2'] })
+    expect(labelPatches()[0]!.body).toEqual({ labels: ['la_pauta', 'la_cotizacion'] })
     expect(logs().at(-1)).toMatchObject({ level: 'info', message: expect.stringContaining('solo el PDF') })
   })
 
@@ -469,7 +472,7 @@ describe('reactivar el chat cuando la ventana de 24 h está cerrada (POST /api/a
     const body = m!.body as { to: { identifier: string }[]; content: { type: string; template_id: string; variables: { position: number; value: string }[] } }
     expect(body.content.type).toBe('whats_app_template')
     expect(body.content.template_id).toBe('tn_reactivar')
-    expect(body.content.variables.map((v) => v.value)).toEqual(['Ana', expect.stringMatching(/^Cabalgata para el .+ · 2 personas$/)])
+    expect(body.content.variables.map((v) => v.value)).toEqual(['Ana', expect.stringMatching(/^Parasail para el .+ · 2 personas$/)])
   })
 
   it('sin plantilla configurada no manda nada y lo dice', async () => {

@@ -36,17 +36,18 @@ describe('formato', () => {
 describe('página propia del panel (/admin)', () => {
   const html = readFileSync('admin.html', 'utf8')
   it('tiene su propia tarjeta de vista previa con el nombre de la marca y no se indexa', () => {
-    expect(html).toMatch(/og:title" content="Administración de reservas · Mr\. Crab Xperiences"/)
+    expect(html).toMatch(/og:title" content="Panel de reservas · Parasail Cartagena"/)
     expect(html).toMatch(/robots" content="noindex, nofollow"/)
     expect(html).toMatch(/rel="manifest" href="\/admin\.webmanifest"/)
-    expect(html).not.toMatch(/Experiences/)
+    // Nada de la marca anterior.
+    expect(html).not.toMatch(/Mr\. Crab|Xperiences|San Andrés/)
   })
   it('el viewport no usa viewport-fit=cover (en Chrome de iPhone dejaba la barra inferior flotando al recargar)', () => {
     expect(html).not.toMatch(/viewport-fit=cover/)
   })
   it('el manifiesto instala la app en /admin', () => {
     const m = JSON.parse(readFileSync('public/admin.webmanifest', 'utf8')) as { start_url: string; scope: string; name: string }
-    expect(m).toMatchObject({ start_url: '/admin', scope: '/admin', name: expect.stringContaining('Xperiences') })
+    expect(m).toMatchObject({ start_url: '/admin', scope: '/admin', name: expect.stringContaining('Parasail Cartagena') })
   })
   it('no carga la web pública ni analítica', () => {
     const entry = readFileSync('src/admin-main.tsx', 'utf8')
@@ -165,7 +166,7 @@ describe('AdminApp', () => {
     // Los clientes por contactar: potenciales y las reservas web sin pagar.
     await expectTabs('Prospectos', ['Potenciales', 'Sin pagar \\(web\\)'])
     await expectTabs('Reservas', ['Todas', 'Novedades'])
-    await expectTabs('Agenda operativa', ['Agenda del día', 'Cupos', 'Ventas de aliados', 'Recepción'])
+    await expectTabs('Agenda operativa', ['Agenda del día', 'Cupos', 'Ventas de aliados'])
     await expectTabs('Reportes', ['Reportes', 'Embudo y asesores', 'Metas'])
     // Finanzas: Pagos (donde se verifican las transferencias), lo cobrado en línea, cierres y proveedores.
     await expectTabs('Finanzas', ['Pagos', 'En línea', 'Cierres de caja', 'Proveedores'])
@@ -190,7 +191,7 @@ describe('AdminApp', () => {
     window.location.hash = '#/admin/nueva-venta'
     const sent: Record<string, unknown>[] = []
     const base = globalThis.fetch
-    const prod = { id: '11111111-1111-1111-1111-111111111111', name: 'Cabalgata', price_cop: 130000, duration_min: 60, times: ['05:00', '17:00'], experience_id: 'cabalgata', active: true }
+    const prod = { id: '11111111-1111-1111-1111-111111111111', name: 'Parasail', price_cop: 130000, duration_min: 60, times: ['05:00', '17:00'], experience_id: 'parasail', active: true }
     vi.stubGlobal('fetch', async (url: string, init: { method?: string; body?: string } = {}) => {
       if (String(url).includes('sale-products')) return new Response(JSON.stringify({ rows: [prod], total: 1, page: 1, size: 100 }), { status: 200 })
       if (String(url).endsWith('rpc/sale_plan_names')) return new Response(JSON.stringify({ ok: true, result: { plans: [], hotels: ['Hotel Decameron'] } }), { status: 200 })
@@ -230,9 +231,9 @@ describe('AdminApp', () => {
     const sent: Record<string, unknown>[] = []
     const base = globalThis.fetch
     vi.stubGlobal('fetch', async (url: string, init: { method?: string; body?: string } = {}) => {
-      if (String(url).includes('sale-products')) return new Response(JSON.stringify({ rows: [{ id: 'p1', name: 'Cabalgata', price_cop: 130000, duration_min: 60, times: ['05:00', '17:00'], experience_id: 'cabalgata', active: true }], total: 1, page: 1, size: 100 }), { status: 200 })
+      if (String(url).includes('sale-products')) return new Response(JSON.stringify({ rows: [{ id: 'p1', name: 'Parasail', price_cop: 130000, duration_min: 60, times: ['05:00', '17:00'], experience_id: 'parasail', active: true }], total: 1, page: 1, size: 100 }), { status: 200 })
       if (String(url).includes('product-provider-net')) return new Response(JSON.stringify({ rows: [{ product_id: 'p1', provider_id: 'v1', kind: 'fixed_per_pax', amount_cop: 60000 }], total: 1, page: 1, size: 200 }), { status: 200 })
-      if (String(url).includes('/providers')) return new Response(JSON.stringify({ rows: [{ id: 'v1', name: 'Caballos El Cabo', active: true }], total: 1, page: 1, size: 100 }), { status: 200 })
+      if (String(url).includes('/providers')) return new Response(JSON.stringify({ rows: [{ id: 'v1', name: 'Marine Parasail', active: true }], total: 1, page: 1, size: 100 }), { status: 200 })
       if (String(url).endsWith('rpc/admin_save_product') || String(url).endsWith('rpc/admin_set_product_provider_net')) {
         sent.push(JSON.parse(init.body ?? '{}') as Record<string, unknown>)
         return new Response(JSON.stringify({ ok: true, result: 'p2' }), { status: 200 })
@@ -242,17 +243,17 @@ describe('AdminApp', () => {
     const user = userEvent.setup()
     render(<AdminApp />)
     expect(await screen.findByText(/5:00 p\. m\./)).toBeInTheDocument()
-    // El valor neto del proveedor y el margen se ven en la tarjeta del producto; es el que usan las ventas de la web de la cabalgata.
-    expect(await screen.findByText('Caballos El Cabo')).toBeInTheDocument()
+    // El valor neto del proveedor y el margen se ven en la tarjeta del producto; es el que usan las ventas de la web del parasail.
+    expect(await screen.findByText('Marine Parasail')).toBeInTheDocument()
     expect(screen.getByText('Valor de la web')).toBeInTheDocument()
     expect(screen.getAllByText(/margen/).length).toBeGreaterThan(0)
     await user.click(screen.getByRole('button', { name: /^Nuevo producto$/ }))
-    await user.type(await screen.findByLabelText('Nombre'), 'Tour Cabo de la Vela')
+    await user.type(await screen.findByLabelText('Nombre'), 'Tour Islas del Rosario')
     await user.type(screen.getByLabelText(/Precio por persona/), '350000')
     await user.click(screen.getByRole('button', { name: /Agregar horario/ }))
     await user.type(screen.getByLabelText('Horario 1'), '06:00')
     await user.click(screen.getByRole('button', { name: 'Guardar' }))
-    await waitFor(() => expect(sent[0]).toMatchObject({ p_id: null, p_name: 'Tour Cabo de la Vela', p_price: 350000, p_times: ['06:00'], p_active: true, p_experience: null }))
+    await waitFor(() => expect(sent[0]).toMatchObject({ p_id: null, p_name: 'Tour Islas del Rosario', p_price: 350000, p_times: ['06:00'], p_active: true, p_experience: null }))
     expect(sent).toHaveLength(1) // sin proveedor elegido no se toca el valor neto
   })
 

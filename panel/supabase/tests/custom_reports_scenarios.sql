@@ -44,12 +44,12 @@ insert into staff (user_id, role, full_name, provider_id) values (:'adm', 'admin
 
 select public.bogota_date(now()) as hoy \gset
 
--- El operador del velero cobra 20.000 por pasajero; la cabalgata no tiene proveedor (sin valor a pagar).
-insert into providers (id, name) values (:'prov', 'Velas CR');
-insert into commission_rules (provider_id, experience_id, kind, amount_cop, valid_from) values (:'prov', 'velero', 'fixed_per_pax', 20000, current_date - 60);
-insert into experience_providers (experience_id, provider_id) values ('velero', :'prov');
--- El velero controla cupo: 10 por salida.
-update inventory_turns set capacity = 10 where experience_id = 'velero' and turn = '05:30';
+-- El operador del parasail cobra 20.000 por pasajero; el otro plan (experiencia «otro») no tiene proveedor (sin valor a pagar).
+insert into providers (id, name) values (:'prov', 'Marine CR');
+insert into commission_rules (provider_id, experience_id, kind, amount_cop, valid_from) values (:'prov', 'parasail', 'fixed_per_pax', 20000, current_date - 60);
+update experience_providers set provider_id = :'prov' where experience_id = 'parasail';
+-- El parasail controla cupo: una salida a las 05:30 con 10 cupos (las reservas web sin hora caen en la única salida activa).
+insert into inventory_turns (experience_id, turn, capacity) values ('parasail', '05:30', 10);
 
 -- Una venta de HOY (fecha de venta) para una actividad dentro de `dias` días.
 create or replace function pg_temp.venta(n int, exp text, slot text, dias int, adultos int, ninos int, total int, name text, status text default 'confirmed') returns void language plpgsql as
@@ -62,30 +62,30 @@ begin
   if status = 'cancelled' then update bookings set booking_status = 'cancelled' where bookings.id = bid; end if;
 end $$;
 
-select pg_temp.venta(1, 'velero',    'morning',        2, 2, 0, 300000, 'Cliente Privado Uno');   -- sale en 2 días
-select pg_temp.venta(2, 'velero',    'morning',        2, 2, 1, 450000, 'Cliente Privado Dos');   -- misma salida: 3 pasajeros
-select pg_temp.venta(3, 'cabalgata', 'afternoon_1600', 3, 2, 0, 260000, 'Cliente Privado Tres');
-select pg_temp.venta(4, 'velero',    'morning',       20, 4, 0, 600000, 'Cliente Privado Cuatro'); -- se vendió hoy, pero sale en 20 días (fuera de «próximas»)
-select pg_temp.venta(5, 'velero',    'morning',        2, 5, 0, 999000, 'Cancelada CR', 'cancelled'); -- cancelada: no cuenta ni ocupa
+select pg_temp.venta(1, 'parasail', 'morning',  2, 2, 0, 300000, 'Cliente Privado Uno');   -- sale en 2 días
+select pg_temp.venta(2, 'parasail', 'morning',  2, 2, 1, 450000, 'Cliente Privado Dos');   -- misma salida: 3 pasajeros
+select pg_temp.venta(3, 'otro',     'manual',   3, 2, 0, 260000, 'Cliente Privado Tres');  -- otro plan (no es una experiencia de la web)
+select pg_temp.venta(4, 'parasail', 'morning', 20, 4, 0, 600000, 'Cliente Privado Cuatro'); -- se vendió hoy, pero sale en 20 días (fuera de «próximas»)
+select pg_temp.venta(5, 'parasail', 'morning',  2, 5, 0, 999000, 'Cancelada CR', 'cancelled'); -- cancelada: no cuenta ni ocupa
 update bookings set discount_cop = 50000 where id = 'c0b00000-0000-0000-0000-000000000001';
 
 -- Cupos que registró el aliado (sin precio): 3 en la salida de las ventas 1 y 2, y 2 en otra salida donde Parasail Cartagena no vendió.
 insert into inventory_movements (created_by, experience_id, activity_date, turn, units, kind, customer_name) values
-  (:'aliado', 'velero', current_date + 2, '05:30', 3, 'sale', 'Pasajero del Aliado'),
-  (:'aliado', 'velero', current_date + 4, '05:30', 2, 'sale', 'Otro del Aliado');
+  (:'aliado', 'parasail', current_date + 2, '05:30', 3, 'sale', 'Pasajero del Aliado'),
+  (:'aliado', 'parasail', current_date + 4, '05:30', 2, 'sale', 'Otro del Aliado');
 
 -- ============================================================================================================
--- A. El reporte del operador del velero: solo velero, sin valores
+-- A. El reporte del operador del parasail: solo parasail, sin valores
 -- ============================================================================================================
-select pg_temp.q(:'adm', $$insert into custom_reports (name, products) values ('Ventas de Velero · Ecora', '{velero}') returning id$$) as rv \gset
+select pg_temp.q(:'adm', $$insert into custom_reports (name, products) values ('Ventas de Parasail · Marine', '{parasail}') returning id$$) as rv \gset
 select pg_temp.q(:'adm', format($$select custom_report_data(%L, %L)::text$$, :'rv', :'hoy'))::jsonb as a \gset
 
-select pg_temp.ok((:'a'::jsonb #>> '{yesterday,sales}')::int = 3 and (:'a'::jsonb #>> '{yesterday,people}')::int = 9, 'A1. cuenta solo las ventas de velero del día (3 ventas, 9 pasajeros): ni la cabalgata ni la cancelada');
+select pg_temp.ok((:'a'::jsonb #>> '{yesterday,sales}')::int = 3 and (:'a'::jsonb #>> '{yesterday,people}')::int = 9, 'A1. cuenta solo las ventas de parasail del día (3 ventas, 9 pasajeros): ni el otro plan ni la cancelada');
 select pg_temp.ok(:'a'::jsonb #> '{yesterday,value}' = 'null'::jsonb and :'a'::jsonb #> '{month,value}' = 'null'::jsonb, 'A2. sin valores: la plata ni siquiera sale de la base');
 select pg_temp.ok((select bool_and(d -> 'value' = 'null'::jsonb) from jsonb_array_elements(:'a'::jsonb -> 'by_day') d), 'A3. tampoco hay valores día por día');
-select pg_temp.ok(jsonb_array_length(:'a'::jsonb -> 'by_product') = 1 and :'a'::jsonb #>> '{by_product,0,product}' = 'velero', 'A4. por producto solo aparece el velero');
+select pg_temp.ok(jsonb_array_length(:'a'::jsonb -> 'by_product') = 1 and :'a'::jsonb #>> '{by_product,0,product}' = 'parasail', 'A4. por producto solo aparece el parasail');
 select pg_temp.ok((:'a'::jsonb #>> '{month,sales}')::int = 3 and jsonb_array_length(:'a'::jsonb -> 'by_day') = (:'a'::jsonb ->> 'day_n')::int, 'A5. el mes va del día 1 al día informado');
-select pg_temp.ok(:'a'::jsonb #>> '{report,name}' = 'Ventas de Velero · Ecora' and :'a'::jsonb #>> '{report,money}' = 'none', 'A6. el reporte trae su receta');
+select pg_temp.ok(:'a'::jsonb #>> '{report,name}' = 'Ventas de Parasail · Marine' and :'a'::jsonb #>> '{report,money}' = 'none', 'A6. el reporte trae su receta');
 
 -- Próximas salidas: sin el bloque de ocupación solo se ve lo que vendió Parasail Cartagena.
 select pg_temp.ok(jsonb_array_length(:'a'::jsonb -> 'upcoming') = 1, 'A7. próximas salidas: una (la de 20 días queda fuera de los 7 días y la del aliado no cuenta)');
@@ -106,9 +106,9 @@ select pg_temp.ok((:'b'::jsonb #>> '{value_missing}')::int = 0, 'B2. con precio 
 select pg_temp.q(:'adm', format($$update custom_reports set money = 'payout' where id = %L returning id$$, :'rv')) as _ \gset
 select pg_temp.q(:'adm', format($$select custom_report_data(%L, %L)::text$$, :'rv', :'hoy'))::jsonb as p \gset
 select pg_temp.ok((:'p'::jsonb #>> '{yesterday,value}')::int = 180000, 'B3. valor a pagar: 20.000 por pasajero (adultos y niños) de las 3 ventas = 9 × 20.000');
-select pg_temp.ok((:'p'::jsonb #>> '{value_missing}')::int = 0, 'B4. todas las ventas de velero tienen su valor a pagar');
+select pg_temp.ok((:'p'::jsonb #>> '{value_missing}')::int = 0, 'B4. todas las ventas de parasail tienen su valor a pagar');
 
-select pg_temp.q(:'adm', $$insert into custom_reports (name, products, money) values ('Cabalgata sin tarifa', '{cabalgata}', 'payout') returning id$$) as rc \gset
+select pg_temp.q(:'adm', $$insert into custom_reports (name, products, money) values ('Otros planes sin tarifa', '{otro}', 'payout') returning id$$) as rc \gset
 select pg_temp.q(:'adm', format($$select custom_report_data(%L, %L)::text$$, :'rc', :'hoy'))::jsonb as c \gset
 select pg_temp.ok((:'c'::jsonb #>> '{value_missing}')::int = 1 and (:'c'::jsonb #>> '{month,value}')::int = 0, 'B5. un producto sin tarifa de proveedor lo avisa (1 venta sin valor a pagar) y suma 0, no inventa');
 
@@ -118,25 +118,27 @@ select pg_temp.ok((:'c'::jsonb #>> '{value_missing}')::int = 1 and (:'c'::jsonb 
 select pg_temp.q(:'adm', $$insert into custom_reports (name, money, blocks) values ('Todo', 'sale', '{yesterday,month,by_day,by_product,upcoming,occupancy}') returning id$$) as rt \gset
 select pg_temp.q(:'adm', format($$select custom_report_data(%L, %L)::text$$, :'rt', :'hoy'))::jsonb as t \gset
 select pg_temp.ok((:'t'::jsonb #>> '{yesterday,sales}')::int = 4 and (:'t'::jsonb #>> '{yesterday,value}')::int = 1560000, 'C1. sin productos elegidos son todos: 4 ventas por 1.560.000');
-select pg_temp.ok((select string_agg(x ->> 'product', ',' order by x ->> 'product') from jsonb_array_elements(:'t'::jsonb -> 'by_product') x) = 'cabalgata,velero', 'C2. por producto: cabalgata y velero');
+select pg_temp.ok((select string_agg(x ->> 'product', ',' order by x ->> 'product') from jsonb_array_elements(:'t'::jsonb -> 'by_product') x) = 'otro,parasail', 'C2. por producto: parasail y otro');
 
 -- Con ocupación: cupos del aliado, capacidad y libres por salida; y la salida donde solo vendió el aliado.
-select pg_temp.ok(jsonb_array_length(:'t'::jsonb -> 'upcoming') = 3, 'C3. con ocupación: la salida de velero, la de cabalgata y la que solo tiene cupos del aliado');
-select x as v from jsonb_array_elements(:'t'::jsonb -> 'upcoming') x where x ->> 'product' = 'velero' and (x ->> 'sales')::int > 0 \gset
-select pg_temp.ok((:'v'::jsonb ->> 'partner_units')::int = 3 and (:'v'::jsonb ->> 'capacity')::int = 10 and (:'v'::jsonb ->> 'free')::int = 2, 'C4. velero en 2 días: 5 cupos de Parasail Cartagena (adultos y niños) + 3 del aliado de 10 → quedan 2');
-select x as s from jsonb_array_elements(:'t'::jsonb -> 'upcoming') x where x ->> 'product' = 'velero' and (x ->> 'sales')::int = 0 \gset
+select pg_temp.ok(jsonb_array_length(:'t'::jsonb -> 'upcoming') = 3, 'C3. con ocupación: la salida de parasail, la del otro plan y la que solo tiene cupos del aliado');
+select x as v from jsonb_array_elements(:'t'::jsonb -> 'upcoming') x where x ->> 'product' = 'parasail' and (x ->> 'sales')::int > 0 \gset
+select pg_temp.ok((:'v'::jsonb ->> 'partner_units')::int = 3 and (:'v'::jsonb ->> 'capacity')::int = 10 and (:'v'::jsonb ->> 'free')::int = 2, 'C4. parasail en 2 días: 5 cupos de Parasail Cartagena (adultos y niños) + 3 del aliado de 10 → quedan 2');
+select x as s from jsonb_array_elements(:'t'::jsonb -> 'upcoming') x where x ->> 'product' = 'parasail' and (x ->> 'sales')::int = 0 \gset
 select pg_temp.ok((:'s'::jsonb ->> 'partner_units')::int = 2 and (:'s'::jsonb ->> 'people')::int = 0 and (:'s'::jsonb ->> 'free')::int = 8, 'C5. salida solo del aliado: 0 pasajeros de Parasail Cartagena, 2 cupos suyos, 8 libres');
-select x as k from jsonb_array_elements(:'t'::jsonb -> 'upcoming') x where x ->> 'product' = 'cabalgata' \gset
-select pg_temp.ok(:'k'::jsonb -> 'capacity' = 'null'::jsonb and :'k'::jsonb -> 'free' = 'null'::jsonb, 'C6. un horario sin control de cupo no inventa capacidad ni libres');
+select x as k from jsonb_array_elements(:'t'::jsonb -> 'upcoming') x where x ->> 'product' = 'otro' \gset
+select pg_temp.ok(:'k'::jsonb -> 'capacity' = 'null'::jsonb and :'k'::jsonb -> 'free' = 'null'::jsonb, 'C6. un plan sin control de cupo no inventa capacidad ni libres');
 select pg_temp.ok(:'t' !~* 'pasajero del aliado|otro del aliado', 'C7. de los cupos del aliado sale la cantidad, nunca el nombre de su cliente');
 
--- Un producto que no es de los tres va al grupo «otro».
+-- Todo lo que no es parasail va al grupo «otro».
 insert into bookings (id, experience_id, date, slot_id, duration_id, adults, children, total_cop, amount_due_cop, holder_name, holder_email, holder_phone, lodging, status)
 values ('c0b00000-0000-0000-0000-000000000009', 'tour-cabo', current_date + 1, 'manual', 'manual', 2, 0, 400000, 400000, 'Cliente Privado Nueve', 'cr@x.co', '+573001119909', 'Hotel Secreto CR', 'pending_payment');
 update bookings set status = 'paid', paid_at = now(), sale_channel = 'call' where id = 'c0b00000-0000-0000-0000-000000000009';
 select pg_temp.q(:'adm', $$insert into custom_reports (name, products) values ('Otros planes', '{otro}') returning id$$) as ro \gset
 select pg_temp.q(:'adm', format($$select custom_report_data(%L, %L)::text$$, :'ro', :'hoy'))::jsonb as o \gset
-select pg_temp.ok((:'o'::jsonb #>> '{yesterday,sales}')::int = (select count(*) from bookings where id = 'c0b00000-0000-0000-0000-000000000009' and booking_status in ('confirmed', 'rescheduled', 'reschedule_requested', 'completed')), 'C8. «otro» junta lo que no es cabalgata, paddle ni velero');
+select pg_temp.ok((:'o'::jsonb #>> '{yesterday,sales}')::int = 2
+  and (select count(*) from bookings where id in ('c0b00000-0000-0000-0000-000000000003', 'c0b00000-0000-0000-0000-000000000009') and booking_status in ('confirmed', 'rescheduled', 'reschedule_requested', 'completed')) = 2,
+  'C8. «otro» junta todo lo que no es parasail (el otro plan y el tour)');
 
 -- ============================================================================================================
 -- D. Contactos de cada reporte

@@ -19,7 +19,7 @@ let messageReply: Response | null
 const quote = (): QuoteForClient => ({
   id: QID, slug: 'K7P2QX9M', code: 'COT-0037', created_at: '2026-11-13T15:00:00Z', valid_until: '2099-11-20', state: 'open',
   first_name: 'Karina', last_name: 'Durán', hotel: null, message: null, total_cop: 260000, deposit_cop: 52000, paid_cop: 0, seller: 'Laura',
-  items: [{ name: 'Cabalgata', description: null, date: '2099-11-28', start_time: '17:00', adults: 2, children: 0, infants: 0, per_person: true, unit_price_cop: 130000, discount_cop: 0, total_cop: 260000 }],
+  items: [{ name: 'Parasail', description: null, date: '2099-11-28', start_time: '17:00', adults: 2, children: 0, infants: 0, per_person: true, unit_price_cop: 130000, discount_cop: 0, total_cop: 260000 }],
   bold_link_id: null, bold_link_url: null, bold_link_amount: null, bold_link_at: null,
 })
 
@@ -33,6 +33,8 @@ beforeEach(() => {
   for (const [k, v] of Object.entries({
     SITE_URL: 'https://parasailcartagena.com', SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'service', SUPABASE_ANON_KEY: 'anon',
     SUPERCHAT_API_KEY: 'sc', SUPERCHAT_CHANNEL_ID: 'mc_x',
+    // La etiqueta «Cotizacion» de Superchat sale de la variable de entorno (sin ella no se etiqueta).
+    SUPERCHAT_LABEL_QUOTE_SENT: 'la_cotizacion',
   })) vi.stubEnv(k, v)
   vi.stubGlobal('fetch', async (url: string, init: { method?: string; body?: unknown } = {}) => {
     const u = decodeURIComponent(String(url))
@@ -72,10 +74,10 @@ describe('cotización con plantilla (cliente sin escribir en 24 h)', () => {
     expect(m!.to).toEqual([{ identifier: '+573001112233' }])
     expect(m!.content.template_id).toBe('tpl_cot')
     expect(m!.content.file).toEqual({ id: 'fi_pdf' })
-    expect(m!.content.variables.map((v) => v.value)).toEqual(['Karina', expect.stringMatching(/^Cabalgata para el \S+ 28 nov · 2 personas$/), 'k7p2qx9m'])
+    expect(m!.content.variables.map((v) => v.value)).toEqual(['Karina', expect.stringMatching(/^Parasail para el \S+ 28 nov · 2 personas$/), 'k7p2qx9m'])
     expect(((calls.find((c) => c.url === 'https://api.superchat.com/v1.0/files')!.body as FormData).get('file') as File).name).toBe('Cotizacion-0037.pdf')
     expect(calls.filter((c) => c.url.endsWith('/rest/v1/rpc/mark_quote_sent')).map((c) => c.body)).toEqual([{ p_id: QID }])
-    expect(calls.some((c) => c.url.includes('/v1.0/conversations/cv_1') && c.method === 'PATCH')).toBe(true)
+    expect(calls.find((c) => c.url.includes('/v1.0/conversations/cv_1') && c.method === 'PATCH')?.body).toEqual({ labels: ['la_cotizacion'] })
   })
 
   it('plantilla sin botón: solo las 2 variables del cuerpo', async () => {

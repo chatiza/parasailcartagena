@@ -4,15 +4,28 @@ import { claimAbandonedBookings, type BookingRow } from './_lib/store.js'
 import { sendTemplate, toE164 } from './_lib/superchat.js'
 import { buildManualSaleMessages, buildPaidMessages, buildPendingMessages, EXPECTED_VARIABLES, manualPhoneE164, sendMessages } from './_lib/whatsapp-notify.js'
 
+// La web aún no tiene horarios del parasail (datos pendientes): un catálogo de prueba con la salida de las 5:30 a. m. para ver la hora en los avisos.
+vi.mock('../src/config/experiences.js', () => {
+  const experiences = [
+    {
+      id: 'parasail', photo: '/photos/parasail.jpg', artPosition: 'center', photoPosition: 'center 40%',
+      durations: [{ id: 'vuelo', minutes: 60, rates: { adult: 130000, child: 130000, group: null } }],
+      slots: [{ id: 'morning_0530', startTime: '05:30', closesHoursBefore: 9.5 }],
+      maxPassengers: null, childMaxAge: null, extras: [],
+    },
+  ]
+  return { experiences, experienceById: (id: string) => experiences.find((e) => e.id === id) }
+})
+
 const booking = (over: Partial<BookingRow> = {}): BookingRow =>
   ({
     id: '53c198b6-2d03-4295-8fbe-5aedd31cd361',
     created_at: '2026-10-28T18:30:00Z',
     status: 'pending_payment',
-    experience_id: 'cabalgata',
+    experience_id: 'parasail',
     date: '2026-10-30',
     slot_id: 'morning_0530',
-    duration_id: 'h1',
+    duration_id: 'vuelo',
     adults: 2,
     children: 1,
     total_cop: 390000,
@@ -37,6 +50,13 @@ beforeEach(() => {
   vi.stubEnv('SUPERCHAT_TPL_PENDING_CUSTOMER', 'tpl_xc')
   vi.stubEnv('SUPERCHAT_TPL_PAID_ADVISOR', 'tpl_pa')
   vi.stubEnv('SUPERCHAT_TPL_PENDING_ADVISOR', 'tpl_xa')
+  // Buzón web y etiquetas de Superchat: ya no vienen escritas en el código, salen de las variables de entorno.
+  vi.stubEnv('SUPERCHAT_WEB_INBOX_ID', 'ib_web')
+  vi.stubEnv('SUPERCHAT_LABEL_CONFIRMED', 'la_confirmada')
+  vi.stubEnv('SUPERCHAT_LABEL_QUOTE_SENT', 'la_cotizacion')
+  vi.stubEnv('SUPERCHAT_LABEL_PENDING_PAYMENT', 'la_pago_pendiente')
+  vi.stubEnv('SUPERCHAT_LABEL_PROSPECT', 'la_potencial')
+  vi.stubEnv('SUPERCHAT_LABEL_PARASAIL', 'la_parasail')
 })
 afterEach(() => {
   vi.unstubAllEnvs()
@@ -52,22 +72,22 @@ describe('plantillas de WhatsApp: variables', () => {
       ['paidAdvisor', '+573209998877'],
     ])
     const customer = msgs[0]!
-    expect(customer.variables).toEqual(['Ana', 'Cabalgata en la playa y manglar', expect.stringMatching(/^viernes, 30 de octubre de 2026 · Mañana.*5:30/), '2 adultos · 1 niño', '$78.000', '$312.000'])
+    expect(customer.variables).toEqual(['Ana', 'Parasail en Cartagena', expect.stringMatching(/^viernes, 30 de octubre de 2026 · Mañana.*5:30/), '2 adultos · 1 niño', '$78.000', '$312.000'])
     const advisor = msgs[1]!
     expect(advisor.variables).toEqual([
       'Ana María Pérez · +57 3001234567',
-      'Cabalgata · vie 30 oct · 5:30 a. m. · 2 adultos · 1 niño · Pagó $78.000 · Resta $312.000 · Hotel: Hotel Sol Habitación 3 · Correo: ana@correo.com',
+      'Parasail · vie 30 oct · 5:30 a. m. · 2 adultos · 1 niño · Pagó $78.000 · Resta $312.000 · Hotel: Hotel Sol Habitación 3 · Correo: ana@correo.com',
       '573001234567', // variable del botón "Abrir chat con el cliente": solo dígitos
     ])
   })
   it('el pago pendiente lleva el código del link en el botón y avisa al asesor', () => {
     const msgs = buildPendingMessages(booking())
     expect(msgs.map((m) => m.kind)).toEqual(['pendingCustomer', 'pendingAdvisor', 'pendingAdvisor'])
-    expect(msgs[0]!.variables).toEqual(['Ana', 'Cabalgata en la playa y manglar', 'viernes, 30 de octubre de 2026', '$78.000', 'LNK_ABC123'])
+    expect(msgs[0]!.variables).toEqual(['Ana', 'Parasail en Cartagena', 'viernes, 30 de octubre de 2026', '$78.000', 'LNK_ABC123'])
     expect(msgs[1]!.variables).toEqual([
       'Ana María Pérez · +57 3001234567',
       // Pago pendiente: TODO lo de la reserva y los datos del cliente.
-      'Reserva web sin pagar · Cabalgata · vie 30 oct · 5:30 a. m. · 2 adultos · 1 niño · Total $390.000 · Anticipo sin pagar $78.000 · Hotel: Hotel Sol Habitación 3 · Correo: ana@correo.com',
+      'Reserva web sin pagar · Parasail · vie 30 oct · 5:30 a. m. · 2 adultos · 1 niño · Total $390.000 · Anticipo sin pagar $78.000 · Hotel: Hotel Sol Habitación 3 · Correo: ana@correo.com',
       '573001234567',
     ])
   })
@@ -164,43 +184,43 @@ describe('ventas web: buzón web y etiquetas «Confirmada» + tour en Superchat'
     const patches = calls.filter((c) => c.method === 'PATCH')
     expect(patches).toHaveLength(1) // solo la del cliente; los avisos al asesor no se mueven
     expect(patches[0]!.url).toBe('https://api.superchat.com/v1.0/conversations/cv_4567')
-    expect(patches[0]!.body).toEqual({ inbox_id: 'ib_gdPvgFXOIVJqbi3tX25hj', labels: ['la_previa', 'la_4IYCZvpiAHIHaz7Wn5RH6', 'la_jVDPqdJEC96qiEMXNjjCW'] })
+    expect(patches[0]!.body).toEqual({ inbox_id: 'ib_web', labels: ['la_previa', 'la_confirmada', 'la_parasail'] })
   })
   it('al comprar se le QUITAN «Cotizacion», «Pago pendiente» y «Potencial»: queda «Confirmada» con el tour que compró', async () => {
-    const calls = stub(['la_previa', 'la_XWi6LW19jjVEaLADfYuI2', 'la_l6sGzGd3odXW1JB0A6zSr', 'la_XRKX12JdYb0YjEeefD0om', 'la_jVDPqdJEC96qiEMXNjjCW'])
+    const calls = stub(['la_previa', 'la_cotizacion', 'la_pago_pendiente', 'la_potencial', 'la_parasail'])
     await sendMessages(buildPaidMessages(booking({ status: 'paid' })))
     const patches = calls.filter((c) => c.method === 'PATCH')
     expect(patches).toHaveLength(1)
-    expect(patches[0]!.body).toEqual({ inbox_id: 'ib_gdPvgFXOIVJqbi3tX25hj', labels: ['la_previa', 'la_jVDPqdJEC96qiEMXNjjCW', 'la_4IYCZvpiAHIHaz7Wn5RH6'] })
+    expect(patches[0]!.body).toEqual({ inbox_id: 'ib_web', labels: ['la_previa', 'la_parasail', 'la_confirmada'] })
   })
   it('«Pago pendiente» y «Potencial» se cambian por variables de entorno; vacías = no se tocan', async () => {
     vi.stubEnv('SUPERCHAT_LABEL_PENDING_PAYMENT', '')
     vi.stubEnv('SUPERCHAT_LABEL_PROSPECT', 'la_miPotencial')
-    const calls = stub(['la_l6sGzGd3odXW1JB0A6zSr', 'la_miPotencial'])
+    const calls = stub(['la_pago_pendiente', 'la_miPotencial'])
     await sendMessages(buildPaidMessages(booking({ status: 'paid' })))
-    expect(calls.find((c) => c.method === 'PATCH')!.body).toEqual({ inbox_id: 'ib_gdPvgFXOIVJqbi3tX25hj', labels: ['la_l6sGzGd3odXW1JB0A6zSr', 'la_4IYCZvpiAHIHaz7Wn5RH6', 'la_jVDPqdJEC96qiEMXNjjCW'] })
+    expect(calls.find((c) => c.method === 'PATCH')!.body).toEqual({ inbox_id: 'ib_web', labels: ['la_pago_pendiente', 'la_confirmada', 'la_parasail'] })
   })
   it('pago pendiente o recordatorio (no es compra): no se le quita ninguna etiqueta', async () => {
-    const calls = stub(['la_l6sGzGd3odXW1JB0A6zSr', 'la_XRKX12JdYb0YjEeefD0om', 'la_XWi6LW19jjVEaLADfYuI2'])
+    const calls = stub(['la_pago_pendiente', 'la_potencial', 'la_cotizacion'])
     await sendMessages(buildPendingMessages(booking()))
-    expect(calls.filter((c) => c.method === 'PATCH').map((c) => c.body)).toEqual([{ inbox_id: 'ib_gdPvgFXOIVJqbi3tX25hj' }])
+    expect(calls.filter((c) => c.method === 'PATCH').map((c) => c.body)).toEqual([{ inbox_id: 'ib_web' }])
   })
   it('las etiquetas de cada tour se cambian por variables de entorno; vacía = ese tour sin etiqueta', async () => {
-    vi.stubEnv('SUPERCHAT_LABEL_CABALGATA', 'la_miCabalgata')
+    vi.stubEnv('SUPERCHAT_LABEL_PARASAIL', 'la_miParasail')
     let calls = stub()
     await sendMessages(buildPaidMessages(booking({ status: 'paid' })))
-    expect(calls.find((c) => c.method === 'PATCH')!.body).toEqual({ inbox_id: 'ib_gdPvgFXOIVJqbi3tX25hj', labels: ['la_4IYCZvpiAHIHaz7Wn5RH6', 'la_miCabalgata'] })
-    vi.stubEnv('SUPERCHAT_LABEL_CABALGATA', '')
+    expect(calls.find((c) => c.method === 'PATCH')!.body).toEqual({ inbox_id: 'ib_web', labels: ['la_confirmada', 'la_miParasail'] })
+    vi.stubEnv('SUPERCHAT_LABEL_PARASAIL', '')
     calls = stub()
     await sendMessages(buildPaidMessages(booking({ status: 'paid' })))
-    expect(calls.find((c) => c.method === 'PATCH')!.body).toEqual({ inbox_id: 'ib_gdPvgFXOIVJqbi3tX25hj', labels: ['la_4IYCZvpiAHIHaz7Wn5RH6'] })
+    expect(calls.find((c) => c.method === 'PATCH')!.body).toEqual({ inbox_id: 'ib_web', labels: ['la_confirmada'] })
   })
   it('pago pendiente: la conversación del cliente pasa al buzón web, sin etiqueta confirmada', async () => {
     const calls = stub()
     await sendMessages(buildPendingMessages(booking()))
     const patches = calls.filter((c) => c.method === 'PATCH')
     expect(patches).toHaveLength(1)
-    expect(patches[0]!.body).toEqual({ inbox_id: 'ib_gdPvgFXOIVJqbi3tX25hj' })
+    expect(patches[0]!.body).toEqual({ inbox_id: 'ib_web' })
     expect(calls.some((c) => c.url.includes('/conversations/') && c.method === 'GET')).toBe(false)
   })
   it('el buzón y la etiqueta se cambian por variables de entorno; vacías = no se mueve nada', async () => {
@@ -209,7 +229,7 @@ describe('ventas web: buzón web y etiquetas «Confirmada» + tour en Superchat'
     vi.stubEnv('SUPERCHAT_LABEL_QUOTE_SENT', '')
     vi.stubEnv('SUPERCHAT_LABEL_PENDING_PAYMENT', '')
     vi.stubEnv('SUPERCHAT_LABEL_PROSPECT', '')
-    vi.stubEnv('SUPERCHAT_LABEL_CABALGATA', '')
+    vi.stubEnv('SUPERCHAT_LABEL_PARASAIL', '')
     let calls = stub()
     await sendMessages(buildPaidMessages(booking({ status: 'paid' })))
     expect(calls.filter((c) => c.method === 'PATCH').map((c) => c.body)).toEqual([{ inbox_id: 'ib_otro' }])
@@ -282,24 +302,11 @@ describe('GET /c/<número> (abrir chat con el cliente)', () => {
     expect(res.status).toBe(302)
     const loc = new URL(res.headers.get('location')!)
     expect(loc.origin + loc.pathname).toBe('https://wa.me/573001234567')
-    expect(loc.searchParams.get('text')).toContain('Parasail Cartagena')
+    expect(loc.searchParams.get('text')).toBe('Hola, te escribe el equipo de Parasail Cartagena sobre tu reserva.')
   })
-  it('/cv/<número> (visitas al club): el mismo redirector con un saludo que habla de la visita, no de una reserva', async () => {
-    const { GET } = await import('./chat.js')
-    const res = GET(new Request('https://parasailcartagena.com/api/chat?phone=573001234567&topic=visit'))
-    expect(res.status).toBe(302)
-    const loc = new URL(res.headers.get('location')!)
-    expect(loc.origin + loc.pathname).toBe('https://wa.me/573001234567')
-    expect(loc.searchParams.get('text')).toBe('Hola, te escribe el equipo de Parasail Cartagena sobre tu visita.')
-    // Un tema desconocido cae en el saludo de siempre; y sigue sin ser un redirector abierto.
-    const other = new URL(GET(new Request('https://x/api/chat?phone=573001234567&topic=otro')).headers.get('location')!)
-    expect(other.searchParams.get('text')).toContain('sobre tu reserva')
-    expect(GET(new Request('https://x/api/chat?phone=abc&topic=visit')).status).toBe(400)
-  })
-  it('vercel.json enruta /cv/<número> al redirector con el tema «visit»', async () => {
+  it('vercel.json enruta /c/<número> al redirector', async () => {
     const { readFileSync } = await import('node:fs')
     const cfg = JSON.parse(readFileSync('vercel.json', 'utf8')) as { rewrites: { source: string; destination: string }[] }
-    expect(cfg.rewrites).toContainEqual({ source: '/cv/:phone', destination: '/api/chat?phone=:phone&topic=visit' })
     expect(cfg.rewrites).toContainEqual({ source: '/c/:phone', destination: '/api/chat?phone=:phone' })
   })
   it('solo acepta números: no es un redirector abierto', async () => {
@@ -347,7 +354,7 @@ describe('GET /api/whatsapp-check?list=1', () => {
 
 describe('venta manual: confirmación al cliente', () => {
   const manual = (over: Partial<BookingRow> = {}) =>
-    booking({ source: 'manual', status: 'paid', experience_id: 'velero', slot_id: 'manual', plan_name: 'Velero al amanecer', start_time: '05:00', adults: 2, children: 0, total_cop: 320000, discount_cop: 20000, amount_due_cop: 100000, holder_phone: '3001234567', ...over })
+    booking({ source: 'manual', status: 'paid', experience_id: 'parasail', slot_id: 'manual', plan_name: 'Parasail al amanecer', start_time: '05:00', adults: 2, children: 0, total_cop: 320000, discount_cop: 20000, amount_due_cop: 100000, holder_phone: '3001234567', ...over })
 
   it('usa la plantilla de pago confirmado, solo al cliente, con plan, hora y saldo (descuento incluido)', () => {
     const msgs = buildManualSaleMessages(manual(), [])
@@ -355,7 +362,7 @@ describe('venta manual: confirmación al cliente', () => {
     expect(msgs[0]!.kind).toBe('paidCustomer')
     expect(msgs[0]!.to).toBe('+573001234567')
     expect(msgs[0]!.variables).toHaveLength(EXPECTED_VARIABLES.paidCustomer.body)
-    expect(msgs[0]!.variables).toEqual(['Ana', 'Velero al amanecer', expect.stringContaining('5:00 a. m.'), '2 adultos', '$100.000', '$200.000'])
+    expect(msgs[0]!.variables).toEqual(['Ana', 'Parasail al amanecer', expect.stringContaining('5:00 a. m.'), '2 adultos', '$100.000', '$200.000'])
   })
   it('sin hora registrada solo muestra la fecha; sin celular válido no hay mensaje', () => {
     expect(buildManualSaleMessages(manual({ start_time: null }), [])[0]!.variables[2]).not.toContain('·')
@@ -377,7 +384,7 @@ describe('venta manual: confirmación al cliente', () => {
     await notifyManualSale(manual().id)
     const patch = calls.find((c) => c.method === 'PATCH' && c.url.includes('/conversations/'))
     expect(patch?.url).toBe('https://api.superchat.com/v1.0/conversations/cv_m1')
-    expect(patch?.body).toEqual({ inbox_id: 'ib_gdPvgFXOIVJqbi3tX25hj', labels: ['la_4IYCZvpiAHIHaz7Wn5RH6', 'la_KskyxXAjzi7ASqXb9vkX3'] })
+    expect(patch?.body).toEqual({ inbox_id: 'ib_web', labels: ['la_confirmada', 'la_parasail'] })
   })
   it('cliente que solo dejó su usuario de WhatsApp: la confirmación va a su contacto de Superchat (ct_… de su chat ch_…) y cambia sus etiquetas', async () => {
     vi.stubEnv('SUPABASE_URL', 'https://x.supabase.co')
@@ -393,7 +400,7 @@ describe('venta manual: confirmación al cliente', () => {
       // Su contacto de Superchat: el del potencial que tiene ese chat.
       if (url.includes('/rest/v1/prospects?wa_handle_id=eq.ch_AnaSai01')) return new Response(JSON.stringify([{ superchat_contact_id: 'ct_AnaSai' }]), { status: 200 })
       if (url.endsWith('/messages')) return new Response('{"id":"msg_1","conversation_id":"cv_u1"}', { status: 200 })
-      if (url.includes('/conversations/') && method === 'GET') return new Response('{"labels":[{"id":"la_XRKX12JdYb0YjEeefD0om"},{"id":"la_XWi6LW19jjVEaLADfYuI2"},{"id":"la_KskyxXAjzi7ASqXb9vkX3"}]}', { status: 200 })
+      if (url.includes('/conversations/') && method === 'GET') return new Response('{"labels":[{"id":"la_potencial"},{"id":"la_cotizacion"},{"id":"la_parasail"}]}', { status: 200 })
       return new Response('{}', { status: 200 })
     })
     const { notifyManualSale } = await import('./_lib/whatsapp-notify.js')
@@ -403,19 +410,19 @@ describe('venta manual: confirmación al cliente', () => {
     expect(sent.map((m) => m.to[0]!.identifier)).not.toContain('ch_AnaSai01')
     const patch = calls.find((c) => c.method === 'PATCH' && c.url.includes('/conversations/'))
     expect(patch?.url).toBe('https://api.superchat.com/v1.0/conversations/cv_u1')
-    // Salen «Potencial» y «Cotizacion»; queda el tour (velero) y entra «Confirmada».
-    expect(patch?.body).toEqual({ inbox_id: 'ib_gdPvgFXOIVJqbi3tX25hj', labels: ['la_KskyxXAjzi7ASqXb9vkX3', 'la_4IYCZvpiAHIHaz7Wn5RH6'] })
+    // Salen «Potencial» y «Cotizacion»; queda el tour (parasail) y entra «Confirmada».
+    expect(patch?.body).toEqual({ inbox_id: 'ib_web', labels: ['la_parasail', 'la_confirmada'] })
   })
   it('sin celular: con chat de Superchat la confirmación sale a su chat; el botón del asesor nunca lleva el handle', () => {
     const [m, advisor] = buildManualSaleMessages(manual({ holder_phone: '' }), ['+573009998877'], undefined, { customerChat: 'ch_AnaSai01' })
-    expect(m).toMatchObject({ kind: 'paidCustomer', to: 'ch_AnaSai01', experiences: ['velero'] })
+    expect(m).toMatchObject({ kind: 'paidCustomer', to: 'ch_AnaSai01', experiences: ['parasail'] })
     expect(advisor!.variables[2]).toBe('-') // sin celular no hay botón de chat (nunca los dígitos del handle)
     expect(buildManualSaleMessages(manual({ holder_phone: '' }), [], undefined, { customerChat: 'no-es-un-chat' })).toEqual([])
   })
   it('venta rápida SIN ABONO (paga al guía): su propia plantilla con el valor a pagar (descuento incluido), nada de «Pagaste hoy $0»', () => {
     const [m] = buildManualSaleMessages(manual({ amount_due_cop: 0 }), [])
     expect(m!.kind).toBe('onsiteCustomer')
-    expect(m!.variables).toEqual(['Ana', 'Velero al amanecer', expect.stringContaining('5:00 a. m.'), '2 adultos', '$300.000'])
+    expect(m!.variables).toEqual(['Ana', 'Parasail al amanecer', expect.stringContaining('5:00 a. m.'), '2 adultos', '$300.000'])
     expect(m!.variables).toHaveLength(EXPECTED_VARIABLES.onsiteCustomer.body)
   })
   it('el equipo recibe el aviso de venta pagada (cliente, detalle con canal, abono y saldo, y el chat del cliente)', () => {
@@ -423,60 +430,67 @@ describe('venta manual: confirmación al cliente', () => {
     expect(msgs.map((m) => [m.kind, m.to])).toEqual([['paidCustomer', '+573001234567'], ['paidAdvisor', '+573101112233']])
     expect(msgs[1]!.variables).toEqual([
       'Ana María Pérez · 3001234567',
-      'Venta manual por llamada · Velero al amanecer · vie 30 oct · 5:00 a. m. · 2 adultos · Pagó $100.000 · Resta $200.000 · Hotel: Hotel Sol · Correo: ana@correo.com',
+      'Venta manual por llamada · Parasail al amanecer · vie 30 oct · 5:00 a. m. · 2 adultos · Pagó $100.000 · Resta $200.000 · Hotel: Hotel Sol · Correo: ana@correo.com',
       '573001234567',
     ])
     expect(msgs[1]!.variables).toHaveLength(EXPECTED_VARIABLES.paidAdvisor.body + EXPECTED_VARIABLES.paidAdvisor.buttons)
     // Sin abono, el equipo recibe el aviso de PAGO PENDIENTE (no el de venta pagada): «venta rápida sin abono · paga al guía».
     const onsite = buildManualSaleMessages(manual({ amount_due_cop: 0, lodging: '' }), ['+573101112233'])
     expect(onsite.map((m) => m.kind)).toEqual(['onsiteCustomer', 'pendingAdvisor'])
-    expect(onsite[1]!.variables[1]).toBe('Venta manual · Venta rápida sin abono · paga al guía · Velero al amanecer · vie 30 oct · 5:00 a. m. · 2 adultos · Valor $300.000 · Correo: ana@correo.com')
+    expect(onsite[1]!.variables[1]).toBe('Venta manual · Venta rápida sin abono · paga al guía · Parasail al amanecer · vie 30 oct · 5:00 a. m. · 2 adultos · Valor $300.000 · Correo: ana@correo.com')
     // Con todo lo que haya: hotel, documento, correo, quién vendió y la nota.
     const full = buildManualSaleMessages(manual({ amount_due_cop: 0, lodging: 'Be Happy Hotel', holder_document: '1020304050', notes: 'Viene con\nsu mamá' }), ['+573101112233'], undefined, { seller: 'Laura Salamanca' })
-    expect(full[1]!.variables[1]).toBe('Venta manual · Venta rápida sin abono · paga al guía · Velero al amanecer · vie 30 oct · 5:00 a. m. · 2 adultos · Valor $300.000 · Hotel: Be Happy Hotel · Doc. 1020304050 · Correo: ana@correo.com · Vendió: Laura Salamanca · Nota: Viene con su mamá')
+    expect(full[1]!.variables[1]).toBe('Venta manual · Venta rápida sin abono · paga al guía · Parasail al amanecer · vie 30 oct · 5:00 a. m. · 2 adultos · Valor $300.000 · Hotel: Be Happy Hotel · Doc. 1020304050 · Correo: ana@correo.com · Vendió: Laura Salamanca · Nota: Viene con su mamá')
   })
   it('sin celular válido del cliente, el equipo igual recibe el aviso', () => {
     expect(buildManualSaleMessages(manual({ holder_phone: '123' }), ['+573101112233']).map((m) => m.kind)).toEqual(['paidAdvisor'])
   })
   it('cotización con varios productos: UN mensaje al cliente y uno por asesor, con todos los productos y los montos sumados', () => {
-    const first = manual({ id: 'g1', group_id: 'g1', plan_name: 'Velero al amanecer', start_time: '05:00', adults: 3, total_cop: 450000, discount_cop: 0, amount_due_cop: 45000, date: '2026-11-15' })
-    const second = manual({ id: 'g2', group_id: 'g1', experience_id: 'paddle', plan_name: 'Paddle nocturno *pareja', start_time: '18:15', adults: 2, total_cop: 230000, discount_cop: 0, amount_due_cop: 23000, date: '2026-11-15' })
+    const first = manual({ id: 'g1', group_id: 'g1', plan_name: 'Parasail al amanecer', start_time: '05:00', adults: 3, total_cop: 450000, discount_cop: 0, amount_due_cop: 45000, date: '2026-11-15' })
+    // Un producto que no es el parasail (otro plan de la lista de productos de venta).
+    const second = manual({ id: 'g2', group_id: 'g1', experience_id: 'transporte', plan_name: 'Transporte nocturno *pareja', start_time: '18:15', adults: 2, total_cop: 230000, discount_cop: 0, amount_due_cop: 23000, date: '2026-11-15' })
     const msgs = buildManualSaleMessages(first, ['+573101112233'], [first, second])
     expect(msgs.map((m) => m.kind)).toEqual(['paidCustomer', 'paidAdvisor'])
     const v = msgs[0]!.variables
     expect(v).toHaveLength(EXPECTED_VARIABLES.paidCustomer.body)
-    expect(v[1]).toBe('1) Velero al amanecer (5:00 a. m., 3 adultos) · 2) Paddle nocturno *pareja (6:15 p. m., 2 adultos)')
+    expect(v[1]).toBe('1) Parasail al amanecer (5:00 a. m., 3 adultos) · 2) Transporte nocturno *pareja (6:15 p. m., 2 adultos)')
     expect(v[2]).not.toContain('·')
     expect(v[3]).toBe('las indicadas en cada experiencia')
     expect(v.slice(4)).toEqual(['$68.000', '$612.000'])
-    expect(msgs[1]!.variables[1]).toContain('2 productos: Velero al amanecer dom 15 nov 5:00 a. m. 3 adultos / Paddle nocturno *pareja dom 15 nov 6:15 p. m. 2 adultos')
+    expect(msgs[1]!.variables[1]).toContain('2 productos: Parasail al amanecer dom 15 nov 5:00 a. m. 3 adultos / Transporte nocturno *pareja dom 15 nov 6:15 p. m. 2 adultos')
     expect(msgs[1]!.variables[1]).toContain('Pagó $68.000 · Resta $612.000')
     for (const m of msgs) for (const x of m.variables) expect(x).not.toMatch(/[\r\n\t]/)
   })
   it('varios productos: cada asesor recibe solo los productos que tiene encendidos, con su abono y saldo', () => {
-    const first = manual({ id: 'g1', group_id: 'g1', experience_id: 'paddle', plan_name: 'Paddle *pareja', start_time: '18:15', adults: 2, total_cop: 200000, discount_cop: 0, amount_due_cop: 40000, date: '2026-11-27', notes: 'COT-0050' })
-    const second = manual({ id: 'g2', group_id: 'g1', experience_id: 'velero', plan_name: 'Velero', start_time: '05:00', adults: 2, total_cop: 380000, discount_cop: 0, amount_due_cop: 76000, date: '2026-11-28', notes: 'COT-0050' })
-    const msgs = buildManualSaleMessages(first, [{ phone: '+573101112233', products: null }, { phone: '+573104445566', products: ['velero'] }, { phone: '+573207778899', products: ['cabalgata'] }], [first, second])
-    expect(msgs.map((m) => [m.kind, m.to])).toEqual([['paidCustomer', '+573001234567'], ['paidAdvisor', '+573101112233'], ['paidAdvisor', '+573104445566']])
+    // El parasail y un producto fuera de la matriz de avisos (columna «Otros productos»).
+    const first = manual({ id: 'g1', group_id: 'g1', experience_id: 'transporte', plan_name: 'Transporte *pareja', start_time: '18:15', adults: 2, total_cop: 200000, discount_cop: 0, amount_due_cop: 40000, date: '2026-11-27', notes: 'COT-0050' })
+    const second = manual({ id: 'g2', group_id: 'g1', experience_id: 'parasail', plan_name: 'Parasail', start_time: '05:00', adults: 2, total_cop: 380000, discount_cop: 0, amount_due_cop: 76000, date: '2026-11-28', notes: 'COT-0050' })
+    const msgs = buildManualSaleMessages(first, [{ phone: '+573101112233', products: null }, { phone: '+573104445566', products: ['parasail'] }, { phone: '+573207778899', products: ['otro'] }], [first, second])
+    expect(msgs.map((m) => [m.kind, m.to])).toEqual([['paidCustomer', '+573001234567'], ['paidAdvisor', '+573101112233'], ['paidAdvisor', '+573104445566'], ['paidAdvisor', '+573207778899']])
     // El cliente recibe todo.
     expect(msgs[0]!.variables.slice(4)).toEqual(['$116.000', '$464.000'])
     // Quien tiene todo: los dos productos, montos sumados y la nota una sola vez.
-    expect(msgs[1]!.variables[1]).toContain('2 productos: Paddle *pareja vie 27 nov 6:15 p. m. 2 adultos / Velero sáb 28 nov 5:00 a. m. 2 adultos')
+    expect(msgs[1]!.variables[1]).toContain('2 productos: Transporte *pareja vie 27 nov 6:15 p. m. 2 adultos / Parasail sáb 28 nov 5:00 a. m. 2 adultos')
     expect(msgs[1]!.variables[1]).toContain('Pagó $116.000 · Resta $464.000')
     expect(msgs[1]!.variables[1]).toContain('Nota: COT-0050')
     expect(msgs[1]!.variables[1]).not.toContain('COT-0050 · COT-0050')
-    // Sara (solo velero): nada del paddle, y solo la plata del velero.
-    expect(msgs[2]!.variables[1]).toBe('Venta manual · Velero · sáb 28 nov · 5:00 a. m. · 2 adultos · Pagó $76.000 · Resta $304.000 · Hotel: Hotel Sol Habitación 3 · Correo: ana@correo.com · Nota: COT-0050')
+    // El guía (solo parasail): nada del transporte, y solo la plata del parasail.
+    expect(msgs[2]!.variables[1]).toBe('Venta manual · Parasail · sáb 28 nov · 5:00 a. m. · 2 adultos · Pagó $76.000 · Resta $304.000 · Hotel: Hotel Sol Habitación 3 · Correo: ana@correo.com · Nota: COT-0050')
+    // Quien solo tiene «Otros productos»: solo el transporte.
+    expect(msgs[3]!.variables[1]).toContain('Transporte *pareja')
+    expect(msgs[3]!.variables[1]).not.toContain('Parasail')
+    expect(msgs[3]!.variables[1]).toContain('Pagó $40.000 · Resta $160.000')
   })
   it('pago pendiente web con varias actividades: cada asesor solo con las suyas', () => {
-    const a = booking({ id: 'p1', group_id: 'p1', experience_id: 'paddle', status: 'pending_payment' })
-    const b = booking({ id: 'p2', group_id: 'p1', experience_id: 'velero', status: 'pending_payment', total_cop: 380000, amount_due_cop: 76000 })
-    const msgs = buildPendingMessages(a, [{ phone: '+573101112233', products: null }, { phone: '+573104445566', products: ['velero'] }], [a, b])
-    const sara = msgs.find((m) => m.to === '+573104445566')!
-    expect(sara.variables[1]).toContain('Velero')
-    expect(sara.variables[1]).not.toContain('Paddle')
-    expect(sara.variables[1]).toContain('Anticipo sin pagar $76.000')
-    expect(msgs.find((m) => m.to === '+573101112233')!.variables[1]).toContain('Paddle nocturno')
+    // Otra actividad que no es el parasail (cae en «Otros productos») y el parasail.
+    const a = booking({ id: 'p1', group_id: 'p1', experience_id: 'tour-islas', status: 'pending_payment' })
+    const b = booking({ id: 'p2', group_id: 'p1', experience_id: 'parasail', status: 'pending_payment', total_cop: 380000, amount_due_cop: 76000 })
+    const msgs = buildPendingMessages(a, [{ phone: '+573101112233', products: null }, { phone: '+573104445566', products: ['parasail'] }], [a, b])
+    const guia = msgs.find((m) => m.to === '+573104445566')!
+    expect(guia.variables[1]).toContain('Parasail')
+    expect(guia.variables[1]).not.toContain('tour-islas')
+    expect(guia.variables[1]).toContain('Anticipo sin pagar $76.000')
+    expect(msgs.find((m) => m.to === '+573101112233')!.variables[1]).toContain('tour-islas')
   })
   it('varios productos en días distintos: cada uno lleva su día', () => {
     const a = manual({ id: 'g1', group_id: 'g1', date: '2026-11-15' })
@@ -491,7 +505,7 @@ describe('venta manual: confirmación al cliente', () => {
     vi.stubEnv('SUPABASE_URL', 'https://x.supabase.co')
     vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'k')
     const g1 = manual({ id: '11111111-1111-4111-8111-111111111111', group_id: '11111111-1111-4111-8111-111111111111' })
-    const g2 = manual({ id: '22222222-2222-4222-8222-222222222222', group_id: '11111111-1111-4111-8111-111111111111', plan_name: 'Paddle' })
+    const g2 = manual({ id: '22222222-2222-4222-8222-222222222222', group_id: '11111111-1111-4111-8111-111111111111', plan_name: 'Transporte' })
     const sent: Record<string, unknown>[] = []
     vi.stubGlobal('fetch', async (url: string, init: { method?: string; body?: string } = {}) => {
       if (url.includes('/rest/v1/bookings') && url.includes('group_id=eq.')) return new Response(JSON.stringify([g1, g2]), { status: 200 })
@@ -506,7 +520,7 @@ describe('venta manual: confirmación al cliente', () => {
     await Promise.all([notifyManualSale(g1.id), notifyManualSale(g2.id)])
     const toCustomer = sent.filter((m) => JSON.stringify(m).includes('573001234567') && !JSON.stringify(m).includes('Ana María'))
     expect(toCustomer).toHaveLength(1)
-    expect(JSON.stringify(toCustomer[0])).toContain('2) Paddle')
+    expect(JSON.stringify(toCustomer[0])).toContain('2) Transporte')
   })
   it('el celular sin indicativo es colombiano; con indicativo se respeta', () => {
     expect(manualPhoneE164('3001234567')).toBe('+573001234567')

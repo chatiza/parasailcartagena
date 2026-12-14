@@ -45,23 +45,23 @@ insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'admin@x.co'), ('00000000-0000-0000-0000-0000000000b1', 'asesor@x.co'),
   ('00000000-0000-0000-0000-0000000000c1', 'prov1@x.co'), ('00000000-0000-0000-0000-0000000000c2', 'prov2@x.co'),
   ('00000000-0000-0000-0000-0000000000d1', 'nadie@x.co');
-insert into providers (id, name) values ('11111111-1111-1111-1111-111111111111', 'Caballos del Sur'), ('22222222-2222-2222-2222-222222222222', 'Velas del Caribe');
+insert into providers (id, name) values ('11111111-1111-1111-1111-111111111111', 'Marine del Sur'), ('22222222-2222-2222-2222-222222222222', 'Vuelos del Caribe');
 insert into staff (user_id, role, full_name, provider_id) values
   ('00000000-0000-0000-0000-0000000000a1', 'admin', 'Admin Uno', null),
   ('00000000-0000-0000-0000-0000000000b1', 'advisor', 'Asesora Uno', null),
   ('00000000-0000-0000-0000-0000000000c1', 'provider', 'Proveedor Uno', '11111111-1111-1111-1111-111111111111'),
   ('00000000-0000-0000-0000-0000000000c2', 'provider', 'Proveedor Dos', '22222222-2222-2222-2222-222222222222');
 
--- Reglas: Caballos = 10 % de la venta neta; Velas = $20.000 por pasajero (tarifa acordada del velero)
+-- Reglas: Marine del Sur = 10 % de la venta neta; Vuelos del Caribe = $20.000 por pasajero (tarifa acordada del parasail)
 insert into commission_rules (provider_id, experience_id, kind, percent_bp, valid_from) values ('11111111-1111-1111-1111-111111111111', null, 'percent_of_sale', 1000, current_date - 60);
-insert into commission_rules (provider_id, experience_id, kind, amount_cop, valid_from) values ('22222222-2222-2222-2222-222222222222', 'velero', 'fixed_per_pax', 20000, current_date - 60);
+insert into commission_rules (provider_id, experience_id, kind, amount_cop, valid_from) values ('22222222-2222-2222-2222-222222222222', 'parasail', 'fixed_per_pax', 20000, current_date - 60);
 
--- Reserva A (cabalgata, 2 pax, $260.000, anticipo $52.000) creada por la web → el webhook (sistema) la paga
+-- Reserva A (parasail, 2 pax, $260.000, anticipo $52.000) creada por la web → el webhook (sistema) la paga
 insert into bookings (id, experience_id, date, slot_id, duration_id, adults, children, total_cop, amount_due_cop, holder_name, holder_email, holder_phone, lodging, status, provider_id)
-values ('aaaaaaaa-0000-0000-0000-00000000000a', 'cabalgata', current_date + 3, 'morning', 'h1', 2, 0, 260000, 52000, 'Ana', 'a@x.co', '+573001', 'Hotel Sol', 'pending_payment', '11111111-1111-1111-1111-111111111111');
--- Reserva B (velero, 3 pax, $450.000, anticipo $90.000) queda sin pagar
+values ('aaaaaaaa-0000-0000-0000-00000000000a', 'parasail', current_date + 3, 'morning', 'h1', 2, 0, 260000, 52000, 'Ana', 'a@x.co', '+573001', 'Hotel Sol', 'pending_payment', '11111111-1111-1111-1111-111111111111');
+-- Reserva B (parasail, 3 pax, $450.000, anticipo $90.000) queda sin pagar
 insert into bookings (id, experience_id, date, slot_id, duration_id, adults, children, total_cop, amount_due_cop, holder_name, holder_email, holder_phone, lodging, status, provider_id)
-values ('bbbbbbbb-0000-0000-0000-00000000000b', 'velero', current_date + 4, 'morning', 'h3', 3, 0, 450000, 90000, 'Beto', 'b@x.co', '+573002', 'Hostal Mar', 'pending_payment', '22222222-2222-2222-2222-222222222222');
+values ('bbbbbbbb-0000-0000-0000-00000000000b', 'parasail', current_date + 4, 'morning', 'h3', 3, 0, 450000, 90000, 'Beto', 'b@x.co', '+573002', 'Hostal Mar', 'pending_payment', '22222222-2222-2222-2222-222222222222');
 -- (Las dos las vendió la asesora: el asesor ahora solo ve y atiende sus propias ventas.)
 update bookings set advisor_id = '00000000-0000-0000-0000-0000000000b1' where id in ('aaaaaaaa-0000-0000-0000-00000000000a', 'bbbbbbbb-0000-0000-0000-00000000000b');
 
@@ -83,7 +83,7 @@ select pg_temp.ok((select commission_status from bookings where id = 'aaaaaaaa-0
 update bookings set status = 'paid', paid_at = now() where id = 'aaaaaaaa-0000-0000-0000-00000000000a';
 select pg_temp.ok((select count(*) from payments where booking_id = 'aaaaaaaa-0000-0000-0000-00000000000a') = 1, '3d. el ledger no se duplica');
 
--- B pagada: velero 3 pax × 20.000 = 60.000 (regla de tarifa por pasajero)
+-- B pagada: parasail 3 pax × 20.000 = 60.000 (regla de tarifa por pasajero)
 update bookings set status = 'paid', paid_at = now(), bold_payment_id = 'TX-2' where id = 'bbbbbbbb-0000-0000-0000-00000000000b';
 select pg_temp.ok((select commission_cop from bookings where id = 'bbbbbbbb-0000-0000-0000-00000000000b') = 60000, '11c. comisión por pasajero = 60.000');
 
@@ -116,7 +116,7 @@ select pg_temp.ok(pg_temp.err(null, $$select * from admin_bookings$$) like '%per
 
 -- Proveedor = la operación: ve TODAS las reservas (de cualquier empresa) con toda la información
 select pg_temp.ok(pg_temp.q(:'prov1', 'select count(*) from ops_bookings')::int = 2, '7. el proveedor 1 ve todas las reservas');
-select pg_temp.ok(pg_temp.q(:'prov2', $$select string_agg(experience_id, ',' order by experience_id) from ops_bookings$$) = 'cabalgata,velero', '7b. el proveedor 2 también (no solo las de su empresa)');
+select pg_temp.ok(pg_temp.q(:'prov2', $$select string_agg(experience_id, ',' order by experience_id) from ops_bookings$$) = 'parasail,parasail', '7b. el proveedor 2 también (no solo las de su empresa)');
 select pg_temp.ok(pg_temp.q(:'prov1', $$select (holder_phone = '+573001' and balance_due_cop = 208000 and lodging = 'Hotel Sol' and advisor_name = 'Asesora Uno')::text from ops_bookings where id = 'aaaaaaaa-0000-0000-0000-00000000000a'$$) = 'true', '7c. con celular, hospedaje, saldo y quién vendió');
 select pg_temp.ok(pg_temp.err(:'prov1', 'select total_cop from ops_bookings') like '%does not exist%', '7d. la vista operativa no expone descuentos ni comisiones (el valor va en payable_cop)');
 select pg_temp.ok(pg_temp.err(:'prov1', $$select set_attendance('bbbbbbbb-0000-0000-0000-00000000000b', 'attended')$$) like '%activity_not_started%', '7e. el proveedor marca la asistencia de cualquier reserva (solo lo frena que aún no es el día)');
@@ -180,7 +180,7 @@ select pg_temp.ok((select commission_status from bookings where id = 'aaaaaaaa-0
 -- ---------- Cierre mensual ----------
 -- Dos meses atrás para que el periodo esté terminado: se crea una reserva histórica pagada
 insert into bookings (id, experience_id, date, slot_id, duration_id, adults, children, total_cop, amount_due_cop, holder_name, holder_email, holder_phone, lodging, status, created_at, provider_id)
-values ('cccccccc-0000-0000-0000-00000000000c', 'paddle', (date_trunc('month', current_date) - interval '40 days')::date, 'night', 'h2', 2, 0, 420000, 84000, 'Cris', 'c@x.co', '+573003', 'Hotel', 'pending_payment',
+values ('cccccccc-0000-0000-0000-00000000000c', 'parasail', (date_trunc('month', current_date) - interval '40 days')::date, 'night', 'h2', 2, 0, 420000, 84000, 'Cris', 'c@x.co', '+573003', 'Hotel', 'pending_payment',
         (date_trunc('month', current_date) - interval '45 days'), '11111111-1111-1111-1111-111111111111');
 update bookings set status = 'paid', paid_at = (date_trunc('month', current_date) - interval '44 days') where id = 'cccccccc-0000-0000-0000-00000000000c';
 update payments set occurred_at = (date_trunc('month', current_date) - interval '44 days') where booking_id = 'cccccccc-0000-0000-0000-00000000000c';  -- (sistema)
@@ -224,7 +224,7 @@ select pg_temp.err(:'asesor', $$update staff set role = 'admin'$$);
 select pg_temp.err(:'prov1', $$update staff set role = 'admin', provider_id = null$$);
 select pg_temp.ok((select role from staff where user_id = :'asesor') = 'advisor' and (select role from staff where user_id = :'prov1') = 'provider', 'nadie se asciende a sí mismo (RLS: 0 filas)');
 
-select pg_temp.ok((select (x->>'owed_now_cop')::int from json_array_elements(pg_temp.q(:'admin', $$select provider_summary(current_date - 60, current_date + 30)::text$$)::json) x where x->>'name' = 'Caballos del Sur') >= 0, 'resumen por proveedor');
+select pg_temp.ok((select (x->>'owed_now_cop')::int from json_array_elements(pg_temp.q(:'admin', $$select provider_summary(current_date - 60, current_date + 30)::text$$)::json) x where x->>'name' = 'Marine del Sur') >= 0, 'resumen por proveedor');
 select pg_temp.ok(pg_temp.err(:'prov1', $$select provider_summary(current_date - 1, current_date)$$) like '%forbidden%', 'el proveedor no ve el resumen financiero de proveedores');
 
 -- ---------- Datos personales fuera de la auditoría ----------
@@ -239,7 +239,7 @@ select pg_temp.ok((select count(*) from audit_log where old_values::text like '%
 -- ---------- Endurecimiento tras la revisión independiente ----------
 -- (a) report_change de inasistencia / incidencia funciona (había una variable ambigua)
 insert into bookings (id, experience_id, date, slot_id, duration_id, adults, children, total_cop, amount_due_cop, holder_name, holder_email, holder_phone, lodging, status, provider_id)
-values ('dddddddd-0000-0000-0000-00000000000d', 'cabalgata', current_date, 'morning', 'h1', 2, 0, 260000, 52000, 'Dora', 'd@x.co', '+573004', 'Hotel', 'pending_payment', '11111111-1111-1111-1111-111111111111');
+values ('dddddddd-0000-0000-0000-00000000000d', 'parasail', current_date, 'morning', 'h1', 2, 0, 260000, 52000, 'Dora', 'd@x.co', '+573004', 'Hotel', 'pending_payment', '11111111-1111-1111-1111-111111111111');
 update bookings set status = 'paid', paid_at = now(), bold_payment_id = 'TX-D' where id = 'dddddddd-0000-0000-0000-00000000000d';
 select pg_temp.q(:'prov1', $$select report_change('dddddddd-0000-0000-0000-00000000000d', 'no_show', 'No llegaron')$$) is not null as ok_ns \gset
 select pg_temp.ok((select attendance_status from bookings where id = 'dddddddd-0000-0000-0000-00000000000d') = 'no_show', 'H5. el proveedor reporta una inasistencia');
@@ -254,10 +254,10 @@ select pg_temp.ok(pg_temp.err_su($$insert into payments (booking_id, kind, statu
 update bookings set date = current_date - 2 where id = 'cccccccc-0000-0000-0000-00000000000c';
 select pg_temp.ok(pg_temp.err(:'admin', $$select create_settlement('11111111-1111-1111-1111-111111111111', current_date - 1, current_date - 1)$$) like '%nothing_to_settle%', 'H1. una liquidación sin reservas reclamadas falla y no deja una liquidación fantasma');
 select pg_temp.ok((select count(*) from provider_settlements where commission_total_cop > 0 and not exists (select 1 from bookings b where b.settlement_id = provider_settlements.id)) = 0, 'H1b. no existen liquidaciones sin reservas');
--- (d) comisión con regla enorme nunca rompe el pago (webhook)
-insert into commission_rules (provider_id, experience_id, kind, amount_cop, valid_from) values ('22222222-2222-2222-2222-222222222222', 'paddle', 'fixed_per_pax', 100000000, current_date - 60);
+-- (d) comisión con regla enorme nunca rompe el pago (webhook). La regla más nueva del proveedor 2 en parasail manda sobre la de 20.000.
+insert into commission_rules (provider_id, experience_id, kind, amount_cop, valid_from) values ('22222222-2222-2222-2222-222222222222', 'parasail', 'fixed_per_pax', 100000000, current_date - 60);
 insert into bookings (id, experience_id, date, slot_id, duration_id, adults, children, total_cop, amount_due_cop, holder_name, holder_email, holder_phone, lodging, status, provider_id)
-values ('eeeeeeee-0000-0000-0000-00000000000e', 'paddle', current_date + 5, 'night', 'h2', 25, 0, 5250000, 1050000, 'Grupo', 'g@x.co', '+573005', 'Hotel', 'pending_payment', '22222222-2222-2222-2222-222222222222');
+values ('eeeeeeee-0000-0000-0000-00000000000e', 'parasail', current_date + 5, 'night', 'h2', 25, 0, 5250000, 1050000, 'Grupo', 'g@x.co', '+573005', 'Hotel', 'pending_payment', '22222222-2222-2222-2222-222222222222');
 update bookings set status = 'paid', paid_at = now(), bold_payment_id = 'TX-E', advisor_id = '00000000-0000-0000-0000-0000000000b1' where id = 'eeeeeeee-0000-0000-0000-00000000000e';
 select pg_temp.ok((select status from bookings where id = 'eeeeeeee-0000-0000-0000-00000000000e') = 'paid', 'H4. un pago de Bold nunca falla por el cálculo de comisión');
 select pg_temp.ok((select commission_cop from bookings where id = 'eeeeeeee-0000-0000-0000-00000000000e') = 2000000000, 'H4b. la comisión se topa en vez de desbordar');
@@ -272,10 +272,10 @@ select pg_temp.ok(pg_temp.err(:'asesor', $$select set_attendance('cccccccc-0000-
 
 -- ---------- Eliminar reservas ----------
 insert into bookings (id, experience_id, date, slot_id, duration_id, adults, children, total_cop, amount_due_cop, holder_name, holder_email, holder_phone, lodging, status)
-values ('ffffffff-0000-0000-0000-00000000000f', 'velero', current_date + 20, 'morning', 'h3', 2, 0, 300000, 60000, 'Prueba Uno', 'p1@x.co', '+573009', 'Hotel', 'pending_payment');
+values ('ffffffff-0000-0000-0000-00000000000f', 'parasail', current_date + 20, 'morning', 'h3', 2, 0, 300000, 60000, 'Prueba Uno', 'p1@x.co', '+573009', 'Hotel', 'pending_payment');
 update bookings set status = 'paid', paid_at = now(), bold_payment_id = 'TX-F' where id = 'ffffffff-0000-0000-0000-00000000000f';
 insert into bookings (id, experience_id, date, slot_id, duration_id, adults, children, total_cop, amount_due_cop, holder_name, holder_email, holder_phone, lodging, status)
-values ('99999999-0000-0000-0000-000000000009', 'velero', current_date + 21, 'morning', 'h3', 1, 0, 150000, 30000, 'Prueba Dos', 'p2@x.co', '+573010', 'Hotel', 'pending_payment');
+values ('99999999-0000-0000-0000-000000000009', 'parasail', current_date + 21, 'morning', 'h3', 1, 0, 150000, 30000, 'Prueba Dos', 'p2@x.co', '+573010', 'Hotel', 'pending_payment');
 update bookings set status = 'expired' where id = '99999999-0000-0000-0000-000000000009';
 select pg_temp.ok(pg_temp.err(:'asesor', $$select admin_delete_bookings(array['ffffffff-0000-0000-0000-00000000000f']::uuid[], 'prueba', 'ELIMINAR')$$) like '%forbidden%', 'D1. el asesor no elimina reservas');
 select pg_temp.ok(pg_temp.err(:'prov1', $$select admin_delete_bookings(array['ffffffff-0000-0000-0000-00000000000f']::uuid[], 'prueba', 'ELIMINAR')$$) like '%forbidden%', 'D1b. el proveedor no elimina reservas');
@@ -297,26 +297,28 @@ select pg_temp.ok(((pg_temp.q(:'admin', $$select admin_delete_bookings(array['aa
 select pg_temp.ok(((pg_temp.q(:'admin', $$select admin_delete_bookings(array['cccccccc-0000-0000-0000-00000000000c']::uuid[], 'prueba', 'ELIMINAR')::text$$))::json->'skipped'->0->>'reason') in ('period_closed', 'commission_locked'), 'D8b. una reserva de un mes cerrado no se elimina');
 
 -- ---------- Proveedor por defecto de cada experiencia ----------
-select pg_temp.ok(pg_temp.err(:'asesor', $$select set_experience_provider('cabalgata', '11111111-1111-1111-1111-111111111111')$$) like '%forbidden%', 'P1. solo el administrador elige el proveedor de una experiencia');
--- paddle aún sin proveedor: una venta web queda sin proveedor
+select pg_temp.ok(pg_temp.err(:'asesor', $$select set_experience_provider('parasail', '11111111-1111-1111-1111-111111111111')$$) like '%forbidden%', 'P1. solo el administrador elige el proveedor de una experiencia');
+select pg_temp.ok((select p.name from experience_providers ep join providers p on p.id = ep.provider_id where ep.experience_id = 'parasail') = 'Marine Parasail', 'P1b. los datos iniciales asignan Marine Parasail al parasail');
+-- El administrador quita la asignación: una venta web de parasail queda sin proveedor
+select pg_temp.q(:'admin', $$select set_experience_provider('parasail', null)::text$$);
 insert into bookings (id, experience_id, date, slot_id, duration_id, adults, children, total_cop, amount_due_cop, holder_name, holder_email, holder_phone, lodging, status)
-values ('12121212-0000-0000-0000-000000000012', 'paddle', current_date + 30, 'night', 'h2', 2, 0, 420000, 84000, 'Web Uno', 'w1@x.co', '+573011', 'Hotel', 'pending_payment');
+values ('12121212-0000-0000-0000-000000000012', 'parasail', current_date + 30, 'night', 'h2', 2, 0, 420000, 84000, 'Web Uno', 'w1@x.co', '+573011', 'Hotel', 'pending_payment');
 select pg_temp.ok((select provider_id from bookings where id = '12121212-0000-0000-0000-000000000012') is null, 'P2. sin proveedor configurado, la reserva queda sin proveedor');
-select pg_temp.q(:'admin', $$select set_experience_provider('paddle', '22222222-2222-2222-2222-222222222222', true)::text$$) as asg \gset
+select pg_temp.q(:'admin', $$select set_experience_provider('parasail', '22222222-2222-2222-2222-222222222222', true)::text$$) as asg \gset
 select pg_temp.ok((select provider_id from bookings where id = '12121212-0000-0000-0000-000000000012') = '22222222-2222-2222-2222-222222222222', 'P3. "aplicar a las existentes" asigna las reservas sin proveedor');
--- venta web nueva de paddle → proveedor automático → al pagar se calcula el valor neto (regla del proveedor 2: 100.000.000 por pax en paddle, ver arriba)
-update commission_rules set active = false where provider_id = '22222222-2222-2222-2222-222222222222' and experience_id = 'paddle';
-insert into commission_rules (provider_id, experience_id, kind, amount_cop, valid_from) values ('22222222-2222-2222-2222-222222222222', 'paddle', 'fixed_per_pax', 70000, current_date - 90);
+-- venta web nueva de parasail → proveedor automático → al pagar se calcula el valor neto (las reglas del proveedor 2 en parasail se reemplazan por 70.000 por pax)
+update commission_rules set active = false where provider_id = '22222222-2222-2222-2222-222222222222' and experience_id = 'parasail';
+insert into commission_rules (provider_id, experience_id, kind, amount_cop, valid_from) values ('22222222-2222-2222-2222-222222222222', 'parasail', 'fixed_per_pax', 70000, current_date - 90);
 insert into bookings (id, experience_id, date, slot_id, duration_id, adults, children, total_cop, amount_due_cop, holder_name, holder_email, holder_phone, lodging, status)
-values ('13131313-0000-0000-0000-000000000013', 'paddle', current_date + 31, 'night', 'h2', 3, 0, 630000, 126000, 'Web Dos', 'w2@x.co', '+573012', 'Hotel', 'pending_payment');
+values ('13131313-0000-0000-0000-000000000013', 'parasail', current_date + 31, 'night', 'h2', 3, 0, 630000, 126000, 'Web Dos', 'w2@x.co', '+573012', 'Hotel', 'pending_payment');
 select pg_temp.ok((select provider_id from bookings where id = '13131313-0000-0000-0000-000000000013') = '22222222-2222-2222-2222-222222222222', 'P4. una venta web nueva recibe sola el proveedor de su experiencia');
 select pg_temp.ok((select commission_status from bookings where id = '13131313-0000-0000-0000-000000000013') = 'none', 'P5. sin pago aún no hay valor a pagar');
 update bookings set status = 'paid', paid_at = now(), bold_payment_id = 'TX-W2' where id = '13131313-0000-0000-0000-000000000013';
 select pg_temp.ok((select commission_cop from bookings where id = '13131313-0000-0000-0000-000000000013') = 210000, 'P6. al pagarse se calcula el valor neto del proveedor: 3 pax × 70.000');
 select pg_temp.ok(pg_temp.err(:'admin', $$select set_experience_provider('buceo', null)$$) like '%invalid_experience%', 'P7. solo experiencias existentes');
-select pg_temp.q(:'admin', $$select set_experience_provider('paddle', null)::text$$);
+select pg_temp.q(:'admin', $$select set_experience_provider('parasail', null)::text$$);
 insert into bookings (id, experience_id, date, slot_id, duration_id, adults, children, total_cop, amount_due_cop, holder_name, holder_email, holder_phone, lodging, status)
-values ('14141414-0000-0000-0000-000000000014', 'paddle', current_date + 32, 'night', 'h2', 1, 0, 210000, 42000, 'Web Tres', 'w3@x.co', '+573013', 'Hotel', 'pending_payment');
+values ('14141414-0000-0000-0000-000000000014', 'parasail', current_date + 32, 'night', 'h2', 1, 0, 210000, 42000, 'Web Tres', 'w3@x.co', '+573013', 'Hotel', 'pending_payment');
 select pg_temp.ok((select provider_id from bookings where id = '14141414-0000-0000-0000-000000000014') is null, 'P8. al quitar la asignación, las nuevas quedan sin proveedor');
 
 -- ---------- El asesor ve valor, abonado y saldo de sus ventas; el proveedor también (es la operación) ----------
@@ -356,14 +358,18 @@ select pg_temp.ok((select advisor_id from bookings where id = '13131313-0000-000
 select pg_temp.ok((select count(*) from audit_log where table_name = 'staff' and action = 'delete') >= 1, 'U6. la eliminación queda en la auditoría');
 
 -- ---------- Ventas manuales (WhatsApp / llamada) ----------
-select pg_temp.ok((select count(*) from sale_products where active) = 3, 'M0. el catálogo se siembra con las 3 experiencias de la web');
-select id as prod_cab from sale_products where name = 'Cabalgata' \gset
+select pg_temp.ok((select count(*) from sale_products) = 1 and (select count(*) from sale_products where name = 'Parasail' and experience_id = 'parasail' and not active and price_cop = 0) = 1,
+  'M0. el catálogo se siembra solo con Parasail, inactivo y sin precio (la tarifa está pendiente: no se inventa)');
+select id as prod_cab from sale_products where name = 'Parasail' \gset
+select pg_temp.ok(pg_temp.err(:'asesor', format($$select create_manual_sale('whatsapp', 'Ana', 'Pérez', '3001234567', %L, null, current_date + 5, null, null, null, 1, 130000, 0, 0, null)$$, :'prod_cab')) like '%product_not_found%', 'M0b. mientras esté inactivo no se vende desde el catálogo');
+-- El administrador pone la tarifa (dato de prueba) y lo activa.
+select pg_temp.q(:'admin', format($$select admin_save_product(%L, 'Parasail', 130000, 60, '{09:00,17:00}', 'parasail', true)::text$$, :'prod_cab'));
 select pg_temp.q(:'asesor', format($$select create_manual_sale('whatsapp', 'Ana', 'Pérez', '+57 300 123 4567', %L, null, current_date + 5, '17:00', null, 'Hotel Decameron', 3, 390000, 0, 100000, 'nequi')$$, :'prod_cab')) as ms1 \gset
 select pg_temp.ok((select source from bookings where id = :'ms1') = 'manual' and (select booking_status from bookings where id = :'ms1') = 'confirmed', 'M1. la venta manual queda confirmada y marcada como manual');
 select pg_temp.ok((select count(*) from payments where booking_id = :'ms1' and kind = 'online') = 0, 'M2. no crea cobro en línea (Bold) falso');
 select pg_temp.ok((select status from payments where booking_id = :'ms1' and kind = 'manual') = 'pending_verification', 'M3. el abono del asesor queda por verificar');
-select pg_temp.ok((select holder_name || '|' || holder_phone || '|' || plan_name || '|' || sale_channel || '|' || start_time || '|' || lodging from bookings where id = :'ms1') = 'Ana Pérez|+573001234567|Cabalgata|whatsapp|17:00|Hotel Decameron', 'M4. guarda nombre, número, producto, canal, horario y hotel de recogida');
-select pg_temp.ok((select experience_id from bookings where id = :'ms1') = 'cabalgata' and (select advisor_id from bookings where id = :'ms1') = :'asesor'::uuid and (select product_id from bookings where id = :'ms1') = :'prod_cab'::uuid, 'M5. el producto del catálogo se reconoce; queda a nombre del asesor');
+select pg_temp.ok((select holder_name || '|' || holder_phone || '|' || plan_name || '|' || sale_channel || '|' || start_time || '|' || lodging from bookings where id = :'ms1') = 'Ana Pérez|+573001234567|Parasail|whatsapp|17:00|Hotel Decameron', 'M4. guarda nombre, número, producto, canal, horario y hotel de recogida');
+select pg_temp.ok((select experience_id from bookings where id = :'ms1') = 'parasail' and (select advisor_id from bookings where id = :'ms1') = :'asesor'::uuid and (select product_id from bookings where id = :'ms1') = :'prod_cab'::uuid, 'M5. el producto del catálogo se reconoce; queda a nombre del asesor');
 select pg_temp.ok(pg_temp.q(:'asesor', format($$select payable_cop::text || '|' || paid_cop::text from ops_bookings where id = %L$$, :'ms1')) = '390000|0', 'M6. con el abono sin verificar, no cuenta como abonado (nada de recaudo falso)');
 select pg_temp.q(:'admin', format($$select verify_payment((select id from payments where booking_id = %L and kind = 'manual'), true, 'Visto en Nequi')$$, :'ms1'));
 select pg_temp.ok((select net_paid_cop from admin_bookings where id = :'ms1') = 100000 and (select balance_due_cop from admin_bookings where id = :'ms1') = 290000, 'M7. verificado: abonado 100.000 y saldo 290.000');
@@ -385,7 +391,7 @@ select pg_temp.ok(pg_temp.q(:'asesor', format($$select (select x->>'start_time' 
 select pg_temp.ok(pg_temp.q(:'asesor', format($$select (select x->>'start_time' from json_array_elements(ops_summary()->'to_collect') x where x->>'id' = %L)$$, :'ms1')) = '17:00', 'M21. y también en «por cobrar»');
 
 -- Descuento en ventas manuales y precio fijo en la web
-select pg_temp.q(:'asesor', $$select create_manual_sale('whatsapp', 'Eva', 'Ríos', '3109998877', null, 'Paddle nocturno', current_date + 6, null, null, null, 2, 420000, 40000, 100000, 'efectivo')$$) as ms4 \gset
+select pg_temp.q(:'asesor', $$select create_manual_sale('whatsapp', 'Eva', 'Ríos', '3109998877', null, 'Tour Islas del Rosario', current_date + 6, null, null, null, 2, 420000, 40000, 100000, 'efectivo')$$) as ms4 \gset
 select pg_temp.ok((select discount_cop::text || '|' || payable_cop::text from admin_bookings where id = :'ms4') = '40000|380000', 'D1. el descuento de la venta manual se guarda y baja el valor a pagar');
 select pg_temp.ok(pg_temp.err(:'asesor', $$select create_manual_sale('whatsapp', 'Eva', 'R', '3109998877', null, 'X Tour', current_date, null, null, null, 1, 100000, 100000, 0, null)$$) like '%invalid_discount%', 'D2. el descuento no puede igualar o superar el valor');
 select pg_temp.ok(pg_temp.err(:'asesor', $$select create_manual_sale('whatsapp', 'Eva', 'R', '3109998877', null, 'X Tour', current_date, null, null, null, 1, 100000, 20000, 90000, 'efectivo')$$) like '%amount_exceeds_balance%', 'D3. el abono no supera el valor menos el descuento');
@@ -402,7 +408,7 @@ select pg_temp.q(:'admin', $$select admin_save_product(null, 'Tour Cabo de la Ve
 select pg_temp.ok((select times::text from sale_products where id = :'prod_new') = '{05:00,06:00}', 'PR2. el administrador crea un producto; los horarios quedan ordenados y sin repetir');
 select pg_temp.ok(pg_temp.err(:'admin', $$select admin_save_product(null, 'tour cabo de la vela', 1, null, '{}', null, true)$$) like '%product_exists%', 'PR3. no se repite el nombre');
 select pg_temp.ok(pg_temp.err(:'admin', $$select admin_save_product(null, 'Otro', 1, null, '{9:00}', null, true)$$) like '%invalid_time%', 'PR4. horario inválido en el producto');
-select pg_temp.ok(pg_temp.q(:'asesor', $$select count(*) from sale_products$$)::int = 4, 'PR5. el asesor lee el catálogo');
+select pg_temp.ok(pg_temp.q(:'asesor', $$select count(*) from sale_products$$)::int = 2, 'PR5. el asesor lee el catálogo');
 select pg_temp.ok(pg_temp.q(:'prov1', $$select count(*) from sale_products$$)::int = 0, 'PR6. el proveedor no ve el catálogo');
 select pg_temp.ok(pg_temp.err(:'asesor', $$update sale_products set price_cop = 1$$) like '%permission denied%', 'PR7. el asesor no edita precios directamente');
 select pg_temp.q(:'admin', format($$select admin_save_product(%L, 'Tour Cabo de la Vela', 350000, 480, '{05:00}', null, false)$$, :'prod_new'));
@@ -411,12 +417,12 @@ select pg_temp.ok(pg_temp.err(:'asesor', format($$select create_manual_sale('cal
 -- ---------- ¿Quién recibió el pago? y cruce con el proveedor ----------
 select pg_temp.ok((select count(*) from payments where kind = 'online' and received_by <> 'us') = 0, 'Q1. los pagos en línea siempre los recibe la empresa');
 select pg_temp.ok(pg_temp.err_su($$update payments set received_by = 'provider' where kind = 'online'$$) like '%payments_online_received_by_us%', 'Q1b. la base no deja marcar un pago en línea como recibido por el proveedor');
-select id as prod_cab2 from sale_products where name = 'Cabalgata' \gset
+select id as prod_cab2 from sale_products where name = 'Parasail' \gset
 select pg_temp.q(:'admin', format($$select create_manual_sale('whatsapp', 'Rosa', 'Mejía', '3125550000', %L, null, current_date - 1, '05:30', null, null, 2, 260000, 0, 52000, 'transferencia')$$, :'prod_cab2')) as qs \gset
 select pg_temp.ok((select received_by from payments where booking_id = :'qs' and kind = 'manual') = 'us', 'Q2. el abono de una venta manual es nuestro por defecto');
 select pg_temp.ok(pg_temp.err(:'admin', format($$select report_manual_payment(%L, 100000, 'efectivo', now(), null, null, 'provider')$$, :'qs')) like '%provider_required%', 'Q3. sin proveedor asignado no se puede marcar «recibió el proveedor»');
-insert into commission_rules (provider_id, experience_id, kind, amount_cop, valid_from) values ('11111111-1111-1111-1111-111111111111', 'cabalgata', 'fixed_per_pax', 30000, current_date - 60);
-select pg_temp.q(:'admin', format($$select admin_update_booking(%L, '{"provider_id":"11111111-1111-1111-1111-111111111111"}', 'proveedor de la cabalgata')$$, :'qs'));
+insert into commission_rules (provider_id, experience_id, kind, amount_cop, valid_from) values ('11111111-1111-1111-1111-111111111111', 'parasail', 'fixed_per_pax', 30000, current_date - 60);
+select pg_temp.q(:'admin', format($$select admin_update_booking(%L, '{"provider_id":"11111111-1111-1111-1111-111111111111"}', 'proveedor del parasail')$$, :'qs'));
 select pg_temp.ok((select commission_cop from bookings where id = :'qs') = 60000, 'Q3b. con proveedor se calcula su valor neto ($30.000 por pasajero en este caso de prueba)');
 select pg_temp.ok(pg_temp.err(:'admin', format($$select report_manual_payment(%L, 100000, 'efectivo', now(), null, null, 'otro')$$, :'qs')) like '%invalid_received_by%', 'Q4. valor inválido de quién recibió');
 select pg_temp.q(:'admin', format($$select report_manual_payment(%L, 100000, 'efectivo', now(), 'recibo 9', null, 'provider')$$, :'qs')) as qp \gset
@@ -436,7 +442,7 @@ select pg_temp.ok((select net_cop from provider_settlements where id = :'qsid') 
 select pg_temp.ok(pg_temp.err(:'admin', format($$select set_payment_received_by(%L, 'us', 'ya estaba en liquidación')$$, :'qp')) like '%commission_locked%', 'Q10. con la reserva en liquidación ya no se cambia quién recibió');
 select pg_temp.q(:'admin', format($$select pay_settlement(%L, 'transferencia', 'REF-NEG')$$, :'qsid'));
 select pg_temp.ok((select status from provider_settlements where id = :'qsid') = 'paid', 'Q11. una liquidación con neto negativo se puede cerrar (el proveedor nos transfiere la diferencia)');
-select pg_temp.ok((select (x->>'provider_collected_cop')::int is not null and x->>'net_owed_now_cop' is not null from json_array_elements(pg_temp.q(:'admin', $$select provider_summary(current_date - 60, current_date + 30)::text$$)::json) x where x->>'name' = 'Caballos del Sur'), 'Q12. el resumen por proveedor trae lo cobrado por él y el saldo para cruzar');
+select pg_temp.ok((select (x->>'provider_collected_cop')::int is not null and x->>'net_owed_now_cop' is not null from json_array_elements(pg_temp.q(:'admin', $$select provider_summary(current_date - 60, current_date + 30)::text$$)::json) x where x->>'name' = 'Marine del Sur'), 'Q12. el resumen por proveedor trae lo cobrado por él y el saldo para cruzar');
 select pg_temp.ok(((pg_temp.q(:'admin', $$select month_report(current_date)->'totals'->>'cash_in_provider_cop'$$))::numeric) >= 100000, 'Q13. el cierre del mes separa el recaudo del proveedor');
 select pg_temp.ok(((pg_temp.q(:'admin', $$select month_report(current_date)->'totals'->>'cash_in_us_cop'$$))::numeric) > 0, 'Q13b. y el recaudo de la empresa');
 
@@ -462,14 +468,14 @@ select pg_temp.ok(pg_temp.err(:'asesor', format($$select report_manual_payment(%
 select pg_temp.ok(pg_temp.q(:'asesor', format($$select count(*) from ops_payments where booking_id = %L$$, :'ms2'))::int = 0, 'V5. ni ve sus abonos');
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000ad', 'asesor3@x.co');
 insert into staff (user_id, role, full_name) values ('00000000-0000-0000-0000-0000000000ad', 'advisor', 'Asesor Tres');
-select pg_temp.q('00000000-0000-0000-0000-0000000000ad', $$select create_manual_sale('whatsapp', 'Eva', 'Ruiz', '3105550000', null, 'Cabalgata', current_date + 6, '17:00', null, null, 2, 260000, 0, 0, 'efectivo')$$) as ms3 \gset
+select pg_temp.q('00000000-0000-0000-0000-0000000000ad', $$select create_manual_sale('whatsapp', 'Eva', 'Ruiz', '3105550000', null, 'Parasail', current_date + 6, '17:00', null, null, 2, 260000, 0, 0, 'efectivo')$$) as ms3 \gset
 select pg_temp.ok(pg_temp.q(:'asesor', format($$select count(*) from ops_bookings where id = %L$$, :'ms3'))::int = 0, 'V6. un asesor no ve las ventas de otro asesor');
 select pg_temp.ok(pg_temp.err(:'asesor', format($$select set_attendance(%L, 'attended')$$, :'ms3')) like '%forbidden%', 'V7. ni actúa sobre ellas');
 select pg_temp.ok(pg_temp.q('00000000-0000-0000-0000-0000000000ad', format($$select count(*) from ops_bookings where id = %L$$, :'ms3'))::int = 1, 'V7b. quien la vendió sí la ve');
 select pg_temp.ok(pg_temp.q(:'admin', format($$select count(*) from ops_bookings where id in (%L, %L)$$, :'ms2', :'ms3'))::int = 2, 'V8. el administrador sigue viendo todo');
 select pg_temp.ok(pg_temp.q(:'prov1', format($$select count(*) from ops_bookings where id in (%L, %L)$$, :'ms2', :'ms3'))::int = 2, 'V9. el proveedor (la operación) ve las ventas de todos');
 insert into bookings (id, experience_id, date, slot_id, duration_id, adults, children, total_cop, amount_due_cop, holder_name, holder_email, holder_phone, lodging, status)
-values ('cdcdcdcd-0000-0000-0000-0000000000cd', 'cabalgata', current_date + 8, 'morning', 'h1', 2, 0, 260000, 52000, 'Carla', 'c@x.co', '+573003', 'Hotel Luna', 'pending_payment');
+values ('cdcdcdcd-0000-0000-0000-0000000000cd', 'parasail', current_date + 8, 'morning', 'h1', 2, 0, 260000, 52000, 'Carla', 'c@x.co', '+573003', 'Hotel Luna', 'pending_payment');
 select pg_temp.ok(pg_temp.q(:'asesor', $$select count(*) from ops_bookings where id = 'cdcdcdcd-0000-0000-0000-0000000000cd'$$)::int = 0
   and pg_temp.q(:'admin', $$select count(*) from admin_bookings where id = 'cdcdcdcd-0000-0000-0000-0000000000cd'$$)::int = 1, 'V10. una reserva sin pago confirmado sigue sin verse para el asesor (el administrador sí la ve), como antes');
 select pg_temp.q(:'admin', format($$select admin_cancel_booking(%L, 'prueba de visibilidad')$$, :'ms3'));

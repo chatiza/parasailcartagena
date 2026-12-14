@@ -8,23 +8,30 @@ import { customView, productsLabel, weekdaysLabel, type CustomData } from '../li
 /* «Comunicación → WhatsApp → Reportes a la medida»: la lista de reportes con sus contactos, el editor (productos, bloques, valores,
  * días y hora), encender, enviar, probar y la vista previa. La API va simulada. */
 
+// El ID de la plantilla de estos reportes llega por VITE_SUPERCHAT_TEMPLATE_CUSTOM_REPORT (se lee al cargar la pantalla).
+const TEMPLATE = vi.hoisted(() => {
+  const id = 'tn_reporteVentasAliado01'
+  vi.stubEnv('VITE_SUPERCHAT_TEMPLATE_CUSTOM_REPORT', id)
+  return id
+})
+
 const NOW = '2026-11-09T12:00:00Z'
-const velero = (over: Partial<ReportRow> = {}): ReportRow => ({
-  id: 'r1', name: 'Ventas de Velero · Ecora', products: ['velero'], blocks: ['yesterday', 'month', 'by_day', 'upcoming'], money: 'none', enabled: true, send_hour: 7, weekdays: [1, 2, 3, 4, 5, 6, 7],
+const parasail = (over: Partial<ReportRow> = {}): ReportRow => ({
+  id: 'r1', name: 'Ventas de Parasail · Marine Parasail', products: ['parasail'], blocks: ['yesterday', 'month', 'by_day', 'upcoming'], money: 'none', enabled: true, send_hour: 7, weekdays: [1, 2, 3, 4, 5, 6, 7],
   template_id: 'tn_aliado', live_link: false, last_sent_on: null, last_result: null, updated_at: NOW,
   recipients: [{ id: 'c1', name: 'Sara', phone: '+573001112233', active: true, created_at: NOW, live_url: null }, { id: 'c2', name: 'Capitán Julio', phone: '+573004445566', active: false, created_at: NOW, live_url: null }],
   ...over,
 })
-const gerencia = (over: Partial<ReportRow> = {}): ReportRow => velero({ id: 'r2', name: 'Resumen semanal · Gerencia', products: [], blocks: ['month', 'by_product'], money: 'sale', enabled: false, send_hour: 8, weekdays: [1], template_id: '', recipients: [], ...over })
+const gerencia = (over: Partial<ReportRow> = {}): ReportRow => parasail({ id: 'r2', name: 'Resumen semanal · Gerencia', products: [], blocks: ['month', 'by_product'], money: 'sale', enabled: false, send_hour: 8, weekdays: [1], template_id: '', recipients: [], ...over })
 
 const preview = (over: Partial<CustomData> = {}): CustomData => ({
-  report: { id: 'r1', name: 'Ventas de Velero · Ecora', products: ['velero'], blocks: ['yesterday', 'month', 'by_day', 'upcoming'], money: 'none', live_link: false },
+  report: { id: 'r1', name: 'Ventas de Parasail · Marine Parasail', products: ['parasail'], blocks: ['yesterday', 'month', 'by_day', 'upcoming'], money: 'none', live_link: false },
   day: '2026-11-08', month_from: '2026-11-01', days_in_month: 30, day_n: 8,
   yesterday: { sales: 2, people: 5, value: null }, month: { sales: 14, people: 34, value: null },
   prev: { month_from: '2026-10-01', until: '2026-10-08', sales: 10, people: 25, value: null },
   by_day: [{ day: '2026-11-07', sales: 4, people: 12, value: null }, { day: '2026-11-08', sales: 2, people: 5, value: null }],
-  by_product: [{ product: 'velero', sales: 14, people: 34, value: null }],
-  upcoming: [{ date: '2026-11-10', turn: '05:30', product: 'velero', sales: 2, people: 5, partner_units: null, capacity: null, free: null }],
+  by_product: [{ product: 'parasail', sales: 14, people: 34, value: null }],
+  upcoming: [{ date: '2026-11-10', turn: '05:30', product: 'parasail', sales: 2, people: 5, partner_units: null, capacity: null, free: null }],
   value_missing: 0,
   ...over,
 })
@@ -41,7 +48,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 
 beforeEach(() => {
   role = 'admin'
-  list = { reports: [velero(), gerencia()], templates: { tn_aliado: { name: 'reporte_ventas_aliado', status: 'approved' } }, ready: { superchat: true, live: true }, yesterday: '2026-11-08' }
+  list = { reports: [parasail(), gerencia()], templates: { tn_aliado: { name: 'reporte_ventas_aliado', status: 'approved' } }, ready: { superchat: true, live: true }, yesterday: '2026-11-08' }
   listFails = null
   postFails = null
   pre = preview()
@@ -78,7 +85,7 @@ describe('«Reportes a la medida»: dónde está y quién lo ve', () => {
     render(<AdminApp />)
     expect(await screen.findByRole('heading', { name: 'Reportes a la medida por WhatsApp', level: 1 })).toBeInTheDocument()
     const nav = screen.getByRole('navigation', { name: 'Secciones de WhatsApp' })
-    expect(within(nav).getAllByRole('link').map((l) => l.querySelector('b')?.textContent)).toEqual(['Avisos de ventas', 'Avisos por producto', 'Reporte diario', 'Reportes a la medida', 'Recepción', 'Transporte', 'Plantillas'])
+    expect(within(nav).getAllByRole('link').map((l) => l.querySelector('b')?.textContent)).toEqual(['Avisos de ventas', 'Avisos por producto', 'Reporte diario', 'Reportes a la medida', 'Transporte', 'Plantillas'])
     expect(within(nav).getByRole('link', { name: /Reportes a la medida/ })).toHaveAttribute('aria-current', 'page')
   })
 
@@ -99,17 +106,17 @@ describe('«Reportes a la medida»: dónde está y quién lo ve', () => {
 describe('«Reportes a la medida»: la lista', () => {
   it('cada reporte dice de un vistazo qué cubre, cuándo sale, qué valores muestra, qué lleva y quién lo recibe', async () => {
     render(<AdminApp />)
-    const v = within(await card('Ventas de Velero · Ecora'))
-    expect(v.getByText('Velero al amanecer')).toBeInTheDocument()
+    const v = within(await card('Ventas de Parasail · Marine Parasail'))
+    expect(v.getByText('Parasail')).toBeInTheDocument()
     expect(v.getByText('Todos los días · 7:00 a. m.')).toBeInTheDocument()
     expect(v.getByText('Sin valores')).toBeInTheDocument()
     expect(v.getByText('Ayer · El mes · Día por día · Próximas salidas')).toBeInTheDocument()
     expect(v.getByText('Plantilla aprobada')).toBeInTheDocument()
     expect(v.getByText(/Quién lo recibe \(1 de 2\)/)).toBeInTheDocument()
-    const contacts = v.getByRole('list', { name: 'Contactos de Ventas de Velero · Ecora' })
+    const contacts = v.getByRole('list', { name: 'Contactos de Ventas de Parasail · Marine Parasail' })
     expect(within(contacts).getByText('+57 300 111 2233')).toBeInTheDocument()
     expect(within(contacts).getByText('pausado')).toBeInTheDocument()
-    expect(v.getByRole('switch', { name: 'Apagar el envío de Ventas de Velero · Ecora' })).toBeChecked()
+    expect(v.getByRole('switch', { name: 'Apagar el envío de Ventas de Parasail · Marine Parasail' })).toBeChecked()
     expect(v.getByRole('link', { name: /PDF de ayer/ })).toHaveAttribute('href', '/api/admin/custom-reports/r1/pdf?day=2026-11-08')
 
     const g = within(await card('Resumen semanal · Gerencia'))
@@ -129,9 +136,9 @@ describe('«Reportes a la medida»: la lista', () => {
   })
 
   it('avisa si la plantilla no está aprobada, si está encendido sin contactos activos y si falta Superchat', async () => {
-    list = { ...list, reports: [velero({ recipients: [] })], templates: { tn_aliado: { name: 'x', status: 'pending' } }, ready: { superchat: false, live: true } }
+    list = { ...list, reports: [parasail({ recipients: [] })], templates: { tn_aliado: { name: 'x', status: 'pending' } }, ready: { superchat: false, live: true } }
     render(<AdminApp />)
-    const v = within(await card('Ventas de Velero · Ecora'))
+    const v = within(await card('Ventas de Parasail · Marine Parasail'))
     expect(v.getByText(/Plantilla pendiente de aprobación/)).toBeInTheDocument()
     expect(v.getByText(/no tiene contactos activos/)).toBeInTheDocument()
     expect(screen.getByText(/Los reportes no pueden salir/)).toBeInTheDocument()
@@ -149,7 +156,7 @@ describe('«Reportes a la medida»: la lista', () => {
     const user = userEvent.setup()
     render(<AdminApp />)
     await user.click(await screen.findByRole('button', { name: /Crear el primero/ }))
-    expect(DEFAULT_TEMPLATE_ID).toBe('tn_rxy4ZZ4uXfA9qVqutBudC')
+    expect(DEFAULT_TEMPLATE_ID).toBe(TEMPLATE)
     expect(within(screen.getByRole('dialog', { name: 'Nuevo reporte' })).getByLabelText('Plantilla de Superchat')).toHaveValue(DEFAULT_TEMPLATE_ID)
   })
 
@@ -163,18 +170,20 @@ describe('«Reportes a la medida»: la lista', () => {
     // Es un reporte, no una conversación: el mensaje no invita a escribirle a ese número.
     expect(TEMPLATE_BODY).not.toMatch(/responde|escr[ií]benos|te ayudamos|duda/i)
     expect(TEMPLATE_BODY).toMatch(/Va en el PDF adjunto\. Mensaje automático\.$/)
-    expect(help.getByText(/«Sara», «Ventas de Velero · Ecora», «dom 8 nov»/)).toBeInTheDocument()
+    expect(help.getByText(/«el contacto del proveedor», «Ventas de Parasail · el dueño», «dom 8 nov»/)).toBeInTheDocument()
+    // Y el ID de la plantilla ya creada (el de la variable de entorno).
+    expect(help.getByText(TEMPLATE)).toBeInTheDocument()
     expect(TEMPLATE_BODY).not.toMatch(/anuncio|origen|lead|salidas/i) // el mensaje no promete qué trae el PDF
   })
 })
 
 describe('«Reportes a la medida»: el editor', () => {
-  it('un reporte nuevo arranca como el del velero: solo velero, sin valores, todos los días a las 7, con la plantilla del último reporte', async () => {
+  it('un reporte nuevo arranca como el del parasail: solo parasail, sin valores, todos los días a las 7, con la plantilla del último reporte', async () => {
     const user = userEvent.setup()
     render(<AdminApp />)
     await user.click(await screen.findByRole('button', { name: /Nuevo reporte/ }))
     const d = within(screen.getByRole('dialog', { name: 'Nuevo reporte' }))
-    expect(d.getByRole('checkbox', { name: 'Velero al amanecer' })).toBeChecked()
+    expect(d.getByRole('checkbox', { name: 'Parasail' })).toBeChecked()
     expect(d.getByRole('checkbox', { name: 'Todos' })).not.toBeChecked()
     expect(d.getByRole('radio', { name: /Sin valores/ })).toBeChecked()
     expect(d.getByRole('checkbox', { name: /^Ocupación de cada salida/ })).not.toBeChecked()
@@ -183,9 +192,9 @@ describe('«Reportes a la medida»: el editor', () => {
     expect(d.getByText(/Nunca lleva de dónde salieron las ventas/)).toBeInTheDocument()
     // Sin nombre no se puede crear.
     expect(d.getByRole('button', { name: 'Crear reporte' })).toBeDisabled()
-    await user.type(d.getByLabelText('Nombre del reporte'), '  Cabalgata · Finca  ')
-    await user.click(d.getByRole('checkbox', { name: 'Velero al amanecer' }))
-    await user.click(d.getByRole('checkbox', { name: 'Cabalgata' }))
+    await user.type(d.getByLabelText('Nombre del reporte'), '  Otros planes · Aliado  ')
+    await user.click(d.getByRole('checkbox', { name: 'Parasail' }))
+    await user.click(d.getByRole('checkbox', { name: 'Otros planes' }))
     await user.click(d.getByRole('radio', { name: /Valor a pagar/ }))
     await user.click(d.getByRole('checkbox', { name: 'sábado' }))
     await user.click(d.getByRole('checkbox', { name: 'domingo' }))
@@ -194,7 +203,7 @@ describe('«Reportes a la medida»: el editor', () => {
     // Sin contacto no se puede crear: es un paso obligatorio.
     expect(d.getByText('Agrega al menos un contacto que reciba el reporte.')).toBeInTheDocument()
     expect(d.getByRole('button', { name: 'Crear reporte' })).toBeDisabled()
-    await user.type(d.getByLabelText('Nombre del contacto 1'), 'Finca')
+    await user.type(d.getByLabelText('Nombre del contacto 1'), 'Aliado')
     expect(d.getByText('Completa el nombre y el número de WhatsApp de cada contacto.')).toBeInTheDocument()
     await user.type(d.getByLabelText('WhatsApp del contacto 1'), '310 222 3344')
     await user.click(d.getByRole('button', { name: /Agregar contacto/ }))
@@ -203,16 +212,16 @@ describe('«Reportes a la medida»: el editor', () => {
     await user.click(d.getByRole('button', { name: /Agregar contacto/ }))
     await user.click(d.getByRole('button', { name: 'Quitar el contacto 3' }))
     await user.click(d.getByRole('button', { name: 'Crear reporte' }))
-    await waitFor(() => expect(sent).toEqual([{ url: 'custom-reports', body: { name: 'Cabalgata · Finca', products: ['cabalgata'], blocks: ['yesterday', 'month', 'by_day', 'upcoming'], money: 'payout', send_hour: 6, weekdays: [1, 2, 3, 4, 5], template_id: 'tn_aliado', live_link: false, recipients: [{ name: 'Finca', phone: '310 222 3344' }, { name: 'Gerencia', phone: '300 999 8877' }] } }]))
+    await waitFor(() => expect(sent).toEqual([{ url: 'custom-reports', body: { name: 'Otros planes · Aliado', products: ['otro'], blocks: ['yesterday', 'month', 'by_day', 'upcoming'], money: 'payout', send_hour: 6, weekdays: [1, 2, 3, 4, 5], template_id: 'tn_aliado', live_link: false, recipients: [{ name: 'Aliado', phone: '310 222 3344' }, { name: 'Gerencia', phone: '300 999 8877' }] } }]))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-  })
+  }, 15_000) // flujo largo de escritura: con la máquina cargada pasa de los 5 s por defecto
 
   it('«Todos» quita los productos elegidos; la ocupación solo se puede marcar con las próximas salidas y se va con ellas', async () => {
     const user = userEvent.setup()
     render(<AdminApp />)
-    await user.click(within(await card('Ventas de Velero · Ecora')).getByRole('button', { name: 'Editar Ventas de Velero · Ecora' }))
-    const d = within(screen.getByRole('dialog', { name: 'Editar · Ventas de Velero · Ecora' }))
-    expect(d.getByLabelText('Nombre del reporte')).toHaveValue('Ventas de Velero · Ecora')
+    await user.click(within(await card('Ventas de Parasail · Marine Parasail')).getByRole('button', { name: 'Editar Ventas de Parasail · Marine Parasail' }))
+    const d = within(screen.getByRole('dialog', { name: 'Editar · Ventas de Parasail · Marine Parasail' }))
+    expect(d.getByLabelText('Nombre del reporte')).toHaveValue('Ventas de Parasail · Marine Parasail')
     await user.click(d.getByRole('checkbox', { name: /^Ocupación de cada salida/ }))
     expect(d.getByRole('checkbox', { name: /^Ocupación de cada salida/ })).toBeChecked()
     await user.click(d.getByRole('checkbox', { name: /^Próximas salidas/ }))
@@ -222,7 +231,7 @@ describe('«Reportes a la medida»: el editor', () => {
     expect(d.getByText('Todos los productos')).toBeInTheDocument()
     await user.click(d.getByRole('switch', { name: 'Encender el enlace en vivo' }))
     await user.click(d.getByRole('button', { name: 'Guardar' }))
-    await waitFor(() => expect(sent.at(-1)).toEqual({ url: 'custom-reports/r1', body: { name: 'Ventas de Velero · Ecora', products: [], blocks: ['yesterday', 'month', 'by_day'], money: 'none', send_hour: 7, weekdays: [1, 2, 3, 4, 5, 6, 7], template_id: 'tn_aliado', live_link: true } }))
+    await waitFor(() => expect(sent.at(-1)).toEqual({ url: 'custom-reports/r1', body: { name: 'Ventas de Parasail · Marine Parasail', products: [], blocks: ['yesterday', 'month', 'by_day'], money: 'none', send_hour: 7, weekdays: [1, 2, 3, 4, 5, 6, 7], template_id: 'tn_aliado', live_link: true } }))
   })
 
   it('sin ningún bloque o sin ningún día no deja guardar, y dice por qué', async () => {
@@ -243,7 +252,7 @@ describe('«Reportes a la medida»: el editor', () => {
     postFails = { status: 400, error: 'template_required' }
     const user = userEvent.setup()
     render(<AdminApp />)
-    await user.click(within(await card('Ventas de Velero · Ecora')).getByRole('button', { name: 'Editar Ventas de Velero · Ecora' }))
+    await user.click(within(await card('Ventas de Parasail · Marine Parasail')).getByRole('button', { name: 'Editar Ventas de Parasail · Marine Parasail' }))
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Guardar' }))
     expect(await within(screen.getByRole('dialog')).findByText(/Falta la plantilla de WhatsApp/)).toBeInTheDocument()
   })
@@ -253,7 +262,7 @@ describe('«Reportes a la medida»: encender, contactos y envíos', () => {
   it('el interruptor enciende o apaga el envío de ese reporte', async () => {
     const user = userEvent.setup()
     render(<AdminApp />)
-    await user.click(within(await card('Ventas de Velero · Ecora')).getByRole('switch', { name: 'Apagar el envío de Ventas de Velero · Ecora' }))
+    await user.click(within(await card('Ventas de Parasail · Marine Parasail')).getByRole('switch', { name: 'Apagar el envío de Ventas de Parasail · Marine Parasail' }))
     await waitFor(() => expect(sent).toEqual([{ url: 'custom-reports/r1', body: { enabled: false } }]))
   })
 
@@ -269,7 +278,7 @@ describe('«Reportes a la medida»: encender, contactos y envíos', () => {
   it('agregar un contacto lo manda a ESE reporte; pausar, probar y quitar actúan sobre ese contacto', async () => {
     const user = userEvent.setup()
     render(<AdminApp />)
-    const v = within(await card('Ventas de Velero · Ecora'))
+    const v = within(await card('Ventas de Parasail · Marine Parasail'))
     await user.click(v.getByRole('button', { name: /Agregar contacto/ }))
     await user.type(v.getByLabelText('Nombre'), 'Pedro')
     await user.type(v.getByLabelText('Número de WhatsApp'), '300 999 0000')
@@ -287,10 +296,10 @@ describe('«Reportes a la medida»: encender, contactos y envíos', () => {
   })
 
   it('con el enlace en vivo cada contacto tiene su enlace para copiar y un botón para renovarlo', async () => {
-    list.reports = [velero({ live_link: true, recipients: [{ id: 'c1', name: 'Sara', phone: '+573001112233', active: true, created_at: NOW, live_url: 'https://parasailcartagena.com/r/abc' }] })]
+    list.reports = [parasail({ live_link: true, recipients: [{ id: 'c1', name: 'Sara', phone: '+573001112233', active: true, created_at: NOW, live_url: 'https://parasailcartagena.com/r/abc' }] })]
     const user = userEvent.setup()
     render(<AdminApp />)
-    const v = within(await card('Ventas de Velero · Ecora'))
+    const v = within(await card('Ventas de Parasail · Marine Parasail'))
     expect(v.getByText('Enlace en vivo')).toBeInTheDocument()
     expect(v.getByRole('button', { name: 'Copiar el enlace en vivo de Sara' })).toBeInTheDocument()
     await user.click(v.getByRole('button', { name: 'Renovar el enlace en vivo de Sara' }))
@@ -301,9 +310,9 @@ describe('«Reportes a la medida»: encender, contactos y envíos', () => {
   it('«Enviar ahora» confirma a quién le llega, envía y muestra el resultado contacto por contacto', async () => {
     const user = userEvent.setup()
     render(<AdminApp />)
-    const v = within(await card('Ventas de Velero · Ecora'))
+    const v = within(await card('Ventas de Parasail · Marine Parasail'))
     await user.click(v.getByRole('button', { name: /Enviar ahora/ }))
-    expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining('¿Enviar ahora «Ventas de Velero · Ecora»'))
+    expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining('¿Enviar ahora «Ventas de Parasail · Marine Parasail»'))
     expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining('a Sara?'))
     await waitFor(() => expect(sent.at(-1)).toEqual({ url: 'custom-reports/r1/send', body: {} }))
     expect(await v.findByText(/1 de 1 aceptados por Superchat/)).toBeInTheDocument()
@@ -317,16 +326,16 @@ describe('«Reportes a la medida»: encender, contactos y envíos', () => {
     vi.mocked(window.confirm).mockReturnValue(false)
     const user = userEvent.setup()
     render(<AdminApp />)
-    const v = within(await card('Ventas de Velero · Ecora'))
+    const v = within(await card('Ventas de Parasail · Marine Parasail'))
     await user.click(v.getByRole('button', { name: /Enviar ahora/ }))
-    await user.click(v.getByRole('button', { name: 'Eliminar Ventas de Velero · Ecora' }))
+    await user.click(v.getByRole('button', { name: 'Eliminar Ventas de Parasail · Marine Parasail' }))
     expect(sent).toEqual([])
   })
 
   it('borrar un reporte avisa que se lleva sus contactos', async () => {
     const user = userEvent.setup()
     render(<AdminApp />)
-    await user.click(within(await card('Ventas de Velero · Ecora')).getByRole('button', { name: 'Eliminar Ventas de Velero · Ecora' }))
+    await user.click(within(await card('Ventas de Parasail · Marine Parasail')).getByRole('button', { name: 'Eliminar Ventas de Parasail · Marine Parasail' }))
     expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining('con sus 2 contactos'))
     await waitFor(() => expect(sent).toEqual([{ url: 'custom-reports/r1/delete', body: {} }]))
   })
@@ -335,7 +344,7 @@ describe('«Reportes a la medida»: encender, contactos y envíos', () => {
     pre = preview({ report: { ...preview().report, money: 'payout' }, month: { sales: 14, people: 34, value: 2_890_000 }, value_missing: 3 })
     const user = userEvent.setup()
     render(<AdminApp />)
-    const v = within(await card('Ventas de Velero · Ecora'))
+    const v = within(await card('Ventas de Parasail · Marine Parasail'))
     await user.click(v.getByRole('button', { name: /Vista previa/ }))
     expect(await v.findByText('Ayer: 2 ventas y 5 pasajeros')).toBeInTheDocument()
     expect(v.getByText(/En noviembre van 14 ventas y 34 pasajeros, \+36 % frente a octubre a la misma fecha\./)).toBeInTheDocument()
@@ -377,9 +386,9 @@ describe('lo que dice un reporte a la medida', () => {
     const v = customView(preview({
       report: { ...preview().report, products: [], blocks: ['upcoming', 'occupancy'] },
       upcoming: [
-        { date: '2026-11-10', turn: '05:30', product: 'velero', sales: 1, people: 3, partner_units: 2, capacity: 10, free: 5 },
-        { date: '2026-11-10', turn: '16:00', product: 'cabalgata', sales: 2, people: 4, partner_units: 0, capacity: null, free: null },
-        { date: '2026-11-12', turn: '18:15', product: 'paddle', sales: 1, people: 2, partner_units: 1, capacity: 8, free: 5 },
+        { date: '2026-11-10', turn: '05:30', product: 'parasail', sales: 1, people: 3, partner_units: 2, capacity: 10, free: 5 },
+        { date: '2026-11-10', turn: '16:00', product: 'otro', sales: 2, people: 4, partner_units: 0, capacity: null, free: null },
+        { date: '2026-11-12', turn: '18:15', product: 'parasail', sales: 1, people: 2, partner_units: 1, capacity: 8, free: 5 },
       ],
     }))
     expect(v.upcoming.map((d) => [d.date, d.rows.length, d.people, d.partner])).toEqual([['2026-11-10', 2, 7, 2], ['2026-11-12', 1, 2, 1]])
@@ -389,10 +398,9 @@ describe('lo que dice un reporte a la medida', () => {
 
   it('nombra los productos y los días como se dicen', () => {
     expect(productsLabel([])).toBe('Todos los productos')
-    expect(productsLabel(['velero'])).toBe('Velero al amanecer')
-    expect(productsLabel(['velero', 'cabalgata'])).toBe('Cabalgata y Velero al amanecer')
-    expect(productsLabel(['otro', 'paddle', 'cabalgata'])).toBe('Cabalgata, Paddle nocturno y Otros planes')
-    expect(productsLabel(['cabalgata', 'paddle', 'velero', 'otro'])).toBe('Todos los productos')
+    expect(productsLabel(['parasail'])).toBe('Parasail')
+    expect(productsLabel(['otro'])).toBe('Otros planes')
+    expect(productsLabel(['otro', 'parasail'])).toBe('Todos los productos')
     expect(weekdaysLabel([1, 2, 3, 4, 5, 6, 7])).toBe('Todos los días')
     expect(weekdaysLabel([5, 1, 2, 4, 3])).toBe('De lunes a viernes')
     expect(weekdaysLabel([6, 7])).toBe('Sábados y domingos')

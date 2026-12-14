@@ -45,7 +45,7 @@ select public.bogota_date(now()) as hoy \gset
 select pg_temp.q(:'adm', format($$select ads_summary(%L, %L)::text$$, :'hoy', :'hoy')) as base \gset
 select pg_temp.q(:'adm', format($$select ads_sales(%L, %L)::text$$, :'hoy', :'hoy')) as base_v \gset
 
--- Clientes de Superchat: A entró por AD131 (velero), B por AD121 (paddle), C por un anuncio de tráfico.
+-- Clientes de Superchat: A entró por AD131, B por AD121 y D por AD112 (anuncios de venta: todos son de Parasail), C por un anuncio de tráfico.
 insert into superchat_leads (contact_id, conversation_id, channel_id, phone10, arrived_at, origin, ad_code) values
   ('ct_AB0001', 'cv_AB0001', 'mc_AB', '3001118801', now() - interval '1 hour', 'PC-AD131', 'PC-AD131'),
   ('ct_AB0002', 'cv_AB0002', 'mc_AB', '3001118802', now() - interval '1 hour', 'PC-AD121', 'PC-AD121'),
@@ -62,14 +62,15 @@ begin
   if status = 'cancelled' then update bookings set booking_status = 'cancelled' where bookings.id = bid; end if;
 end $$;
 
-select pg_temp.venta(1, 'velero',    '+573001118801', 'whatsapp', 150000, 'Cliente Uno AB');       -- AD131 (velero) compra velero
-select pg_temp.venta(2, 'cabalgata', '3001118801',    'whatsapp', 130000, 'Cliente Uno AB');       -- el mismo cliente compra además cabalgata (venta cruzada)
-select pg_temp.venta(3, 'paddle',    '(300) 111-8802', 'whatsapp', 210000, 'Cliente Dos AB');      -- AD121 (paddle) compra paddle
-select pg_temp.venta(4, 'cabalgata', '300 111 8803',  'call',     130000, 'Cliente Tres AB');      -- anuncio de tráfico
-select pg_temp.venta(5, 'cabalgata', '3001118899',    'whatsapp', 130000, 'Cliente Cinco AB');     -- sin cliente en Superchat
-select pg_temp.venta(6, 'paddle',    '3001118898',    'call',     210000, 'Cliente Seis AB');      -- sin cliente en Superchat (llamada)
-select pg_temp.venta(7, 'velero',    '+573001118801', 'web',      150000, 'Cliente Uno AB');       -- la WEB no se atribuye
-select pg_temp.venta(8, 'cabalgata', '3001118801',    'whatsapp', 999000, 'Cancelada AB', 'cancelled'); -- cancelada: no cuenta
+-- «otro» = un plan que no es una experiencia de la web (venta de otro producto).
+select pg_temp.venta(1, 'parasail', '+573001118801', 'whatsapp', 150000, 'Cliente Uno AB');       -- AD131 compra parasail
+select pg_temp.venta(2, 'otro',     '3001118801',    'whatsapp', 130000, 'Cliente Uno AB');       -- el mismo cliente compra además otro plan (venta cruzada)
+select pg_temp.venta(3, 'parasail', '(300) 111-8802', 'whatsapp', 210000, 'Cliente Dos AB');      -- AD121 compra parasail
+select pg_temp.venta(4, 'otro',     '300 111 8803',  'call',     130000, 'Cliente Tres AB');      -- anuncio de tráfico
+select pg_temp.venta(5, 'otro',     '3001118899',    'whatsapp', 130000, 'Cliente Cinco AB');     -- sin cliente en Superchat
+select pg_temp.venta(6, 'parasail', '3001118898',    'call',     210000, 'Cliente Seis AB');      -- sin cliente en Superchat (llamada)
+select pg_temp.venta(7, 'parasail', '+573001118801', 'web',      150000, 'Cliente Uno AB');       -- la WEB no se atribuye
+select pg_temp.venta(8, 'otro',     '3001118801',    'whatsapp', 999000, 'Cancelada AB', 'cancelled'); -- cancelada: no cuenta
 
 select pg_temp.q(:'adm', format($$select ads_summary(%L, %L)::text$$, :'hoy', :'hoy')) as r \gset
 select pg_temp.q(:'adm', format($$select ads_sales(%L, %L)::text$$, :'hoy', :'hoy')) as rv \gset
@@ -90,18 +91,16 @@ select pg_temp.ok((select sum((x->>'sales')::int) from jsonb_array_elements(:'r'
 select pg_temp.ok((select sum((x->>'revenue_cop')::bigint) from jsonb_array_elements(:'r'::jsonb->'by_origin') x) = (:'r'::jsonb->'sales'->>'revenue_cop')::bigint, 'R8. y en dinero también');
 
 -- Experiencia comprada
-select pg_temp.ok((select (x->>'sales')::int from jsonb_array_elements(:'r'::jsonb->'by_experience') x where x->>'experience' = 'velero') - coalesce((select (x->>'sales')::int from jsonb_array_elements(:'base'::jsonb->'by_experience') x where x->>'experience' = 'velero'), 0) = 2
-  and (select (x->>'sales')::int from jsonb_array_elements(:'r'::jsonb->'by_experience') x where x->>'experience' = 'paddle') - coalesce((select (x->>'sales')::int from jsonb_array_elements(:'base'::jsonb->'by_experience') x where x->>'experience' = 'paddle'), 0) = 2
-  and (select (x->>'sales')::int from jsonb_array_elements(:'r'::jsonb->'by_experience') x where x->>'experience' = 'cabalgata') - coalesce((select (x->>'sales')::int from jsonb_array_elements(:'base'::jsonb->'by_experience') x where x->>'experience' = 'cabalgata'), 0) = 3, 'E1. por experiencia comprada: velero 2, paddle 2, cabalgata 3');
+select pg_temp.ok((select (x->>'sales')::int from jsonb_array_elements(:'r'::jsonb->'by_experience') x where x->>'experience' = 'parasail') - coalesce((select (x->>'sales')::int from jsonb_array_elements(:'base'::jsonb->'by_experience') x where x->>'experience' = 'parasail'), 0) = 4
+  and (select (x->>'sales')::int from jsonb_array_elements(:'r'::jsonb->'by_experience') x where x->>'experience' = 'otro') - coalesce((select (x->>'sales')::int from jsonb_array_elements(:'base'::jsonb->'by_experience') x where x->>'experience' = 'otro'), 0) = 3, 'E1. por experiencia comprada: parasail 4, otro 3');
 
--- Experiencia de ENTRADA (la del anuncio por el que llegó el cliente) y venta cruzada
-select pg_temp.ok((select (x->>'sales')::int from jsonb_array_elements(:'r'::jsonb->'by_entry') x where x->>'entry' = 'velero') - coalesce((select (x->>'sales')::int from jsonb_array_elements(:'base'::jsonb->'by_entry') x where x->>'entry' = 'velero'), 0) = 2
-  and (select (x->>'sales')::int from jsonb_array_elements(:'r'::jsonb->'by_entry') x where x->>'entry' = 'paddle') - coalesce((select (x->>'sales')::int from jsonb_array_elements(:'base'::jsonb->'by_entry') x where x->>'entry' = 'paddle'), 0) = 1, 'X1. por experiencia de entrada: lo que compró el cliente del anuncio de velero son 2 ventas, el de paddle 1');
-select pg_temp.ok((select (x->>'leads')::int from jsonb_array_elements(:'r'::jsonb->'by_entry') x where x->>'entry' = 'velero') - coalesce((select (x->>'leads')::int from jsonb_array_elements(:'base'::jsonb->'by_entry') x where x->>'entry' = 'velero'), 0) = 1
-  and (select (x->>'leads')::int from jsonb_array_elements(:'r'::jsonb->'by_entry') x where x->>'entry' = 'cabalgata') - coalesce((select (x->>'leads')::int from jsonb_array_elements(:'base'::jsonb->'by_entry') x where x->>'entry' = 'cabalgata'), 0) = 1, 'X2. y sus clientes que llegaron: 1 por velero, 1 por cabalgata (el de tráfico no cuenta como entrada de venta)');
-select pg_temp.ok((select (x->>'sales')::int from jsonb_array_elements(:'r'::jsonb->'cross') x where x->>'entry' = 'velero' and x->>'bought' = 'cabalgata') - coalesce((select (x->>'sales')::int from jsonb_array_elements(:'base'::jsonb->'cross') x where x->>'entry' = 'velero' and x->>'bought' = 'cabalgata'), 0) = 1,
-  'X3. venta cruzada: entró por el velero y compró además cabalgata (1)');
-select pg_temp.ok((select (x->>'sales')::int from jsonb_array_elements(:'r'::jsonb->'cross') x where x->>'entry' = 'velero' and x->>'bought' = 'velero') - coalesce((select (x->>'sales')::int from jsonb_array_elements(:'base'::jsonb->'cross') x where x->>'entry' = 'velero' and x->>'bought' = 'velero'), 0) = 1, 'X4. y entró por el velero y compró velero (la compra de la web del mismo cliente no entra)');
+-- Experiencia de ENTRADA (la del anuncio por el que llegó el cliente: hoy todos los anuncios de venta son de Parasail) y venta cruzada
+select pg_temp.ok((select (x->>'sales')::int from jsonb_array_elements(:'r'::jsonb->'by_entry') x where x->>'entry' = 'parasail') - coalesce((select (x->>'sales')::int from jsonb_array_elements(:'base'::jsonb->'by_entry') x where x->>'entry' = 'parasail'), 0) = 3
+  and jsonb_array_length(:'r'::jsonb->'by_entry') = 1, 'X1. por experiencia de entrada: lo que compraron los clientes de los anuncios de Parasail son 3 ventas (la de tráfico y la web no entran)');
+select pg_temp.ok((select (x->>'leads')::int from jsonb_array_elements(:'r'::jsonb->'by_entry') x where x->>'entry' = 'parasail') - coalesce((select (x->>'leads')::int from jsonb_array_elements(:'base'::jsonb->'by_entry') x where x->>'entry' = 'parasail'), 0) = 3, 'X2. y sus clientes que llegaron: 3 por anuncios de Parasail (el de tráfico no cuenta como entrada de venta)');
+select pg_temp.ok((select (x->>'sales')::int from jsonb_array_elements(:'r'::jsonb->'cross') x where x->>'entry' = 'parasail' and x->>'bought' = 'otro') - coalesce((select (x->>'sales')::int from jsonb_array_elements(:'base'::jsonb->'cross') x where x->>'entry' = 'parasail' and x->>'bought' = 'otro'), 0) = 1,
+  'X3. venta cruzada: entró por el anuncio de Parasail y compró además otro plan (1)');
+select pg_temp.ok((select (x->>'sales')::int from jsonb_array_elements(:'r'::jsonb->'cross') x where x->>'entry' = 'parasail' and x->>'bought' = 'parasail') - coalesce((select (x->>'sales')::int from jsonb_array_elements(:'base'::jsonb->'cross') x where x->>'entry' = 'parasail' and x->>'bought' = 'parasail'), 0) = 2, 'X4. y entraron por Parasail y compraron parasail: 2 (la compra de la web del mismo cliente no entra)');
 
 -- Por día
 select pg_temp.ok((select (x->>'sales')::int from jsonb_array_elements(:'r'::jsonb->'by_day') x where (x->>'day')::date = :'hoy'::date) - coalesce((select (x->>'sales')::int from jsonb_array_elements(:'base'::jsonb->'by_day') x where (x->>'day')::date = :'hoy'::date), 0) = 7, 'D1. por día: hoy suma las 7 ventas');
@@ -140,7 +139,8 @@ select pg_temp.ok(not has_function_privilege('anon', 'public.ads_summary(date,da
 select pg_temp.ok(not has_function_privilege('authenticated', 'public.ads_sales_base(date,date)', 'execute') and not has_function_privilege('authenticated', 'public.ads_check_period(date,date)', 'execute') and not has_function_privilege('authenticated', 'public.ads_code_experience(text)', 'execute'), 'S6. las ayudas internas no se llaman desde fuera');
 
 -- ---------- Experiencia de un código ----------
-select pg_temp.ok(public.ads_code_experience('PC-AD111') = 'cabalgata' and public.ads_code_experience('PC-AD122') = 'paddle' and public.ads_code_experience('PC-AD131') = 'velero'
-  and public.ads_code_experience('PC-AD141') = 'otro' and public.ads_code_experience('PC-TR01') is null and public.ads_code_experience(null) is null, 'C1. el 2.º dígito del código dice la experiencia (1 cabalgata, 2 paddle, 3 velero); tráfico y vacío, ninguna');
+select pg_temp.ok(public.ads_code_experience('PC-AD111') = 'parasail' and public.ads_code_experience('PC-AD122') = 'parasail' and public.ads_code_experience('PC-AD131') = 'parasail'
+  and public.ads_code_experience('PC-AD141') = 'parasail' and public.ads_code_experience('PC-TR01') is null and public.ads_code_experience('MC-AD111') is null
+  and public.ads_code_experience(null) is null, 'C1. todo anuncio de venta (PC-AD…) es de Parasail; tráfico, el prefijo viejo MC- y vacío, ninguna');
 
 \echo '=== ANUNCIOS · TABLERO POR PERIODO: TODAS LAS PRUEBAS PASARON ==='
