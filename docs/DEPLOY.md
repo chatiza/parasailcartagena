@@ -24,7 +24,7 @@
 
 ## El brand book
 
-`/marca`, `/marca/aplicaciones` y `/marca/redes` se publican junto con el sitio, pero no se indexan (`noindex` + `Disallow: /marca`). Si se quiere que solo el equipo pueda verlas, activar **Vercel Authentication** o mover el brand book a un proyecto aparte con protección por contraseña.
+`/marca`, `/marca/aplicaciones` y `/marca/redes` están protegidas con contraseña (ver "Manual de marca protegido" más abajo) y no se indexan (`noindex` + `Disallow: /marca`).
 
 
 ## Manual de marca protegido (/marca)
