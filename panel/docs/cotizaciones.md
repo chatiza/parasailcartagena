@@ -110,7 +110,7 @@ El código tiene 8 caracteres al azar (sin 0/O ni 1/I, para dictarlo sin confusi
 - **Hoja ordenada:** si sobra espacio, las tarjetas se separan un poco más (hasta 16 pt) y el contacto de la empresa va abajo, al pie de la hoja, como un membrete. Nada queda amontonado arriba con la hoja vacía.
 - **Pago seguro:** debajo del botón «Ver y pagar en línea», un candado con «Pago 100 % seguro en línea: tarjeta, PSE o Nequi» (sin nombrar la pasarela: vale para Bold y Wompi).
 - **Así confirmas tu reserva** (solo si la cotización está abierta y tiene su enlace): 1. *Paga el abono* (o *Paga el total*, *Paga la reserva* en «Solo comisión», *Confirma tu asistencia* en «Todo en la actividad»), 2. *Recibe tu confirmación* por WhatsApp, 3. *Vive Cartagena*.
-- **Quién la emite:** Parasail Cartagena (razón social y NIT solo si se configuran LEGAL_NAME y LEGAL_NIT), con el WhatsApp comercial (+57 315 324 9802), la web y el Instagram (la cuenta de INSTAGRAM_HANDLE). Se cambian en `COMPANY` de `api/_lib/quote-pdf.ts`.
+- **Quién la emite:** Parasail Cartagena (razón social y NIT solo si se configuran LEGAL_NAME y LEGAL_NIT), con el WhatsApp comercial (+57 300 132 5957), la web y el Instagram (la cuenta de INSTAGRAM_HANDLE). Se cambian en `COMPANY` de `api/_lib/quote-pdf.ts`.
 - Los dos van solo si caben en la última hoja: nunca agregan una hoja. Primero el contacto, después los pasos.
 - **Descuento:** debajo del precio del producto, una ficha verde **AHORRAS $40.000** (en el PDF y en el enlace del cliente).
 

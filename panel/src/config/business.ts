@@ -30,12 +30,12 @@ export const business: BusinessConfig = {
     art: '/photos/parasail.jpg',
     map: '/photos/parasail.jpg',
   },
-  whatsappNumber: normalizeWhatsAppNumber(env.VITE_WHATSAPP_NUMBER) ?? '573153249802',
+  whatsappNumber: normalizeWhatsAppNumber(env.VITE_WHATSAPP_NUMBER) ?? '573001325957',
   instagramUrl: url(env.VITE_INSTAGRAM_URL), // PENDIENTE: usuario oficial de Instagram
   facebookUrl: url(env.VITE_FACEBOOK_URL),
   tiktokUrl: url(env.VITE_TIKTOK_URL),
   mapsUrl: url(env.VITE_MAPS_URL), // PENDIENTE: enlace de Google Maps del punto de encuentro
-  contact: { email: 'reservas@parasailcartagena.com', phone: '+573153249802', phoneDisplay: '+57 315 324 9802' },
+  contact: { email: 'reservas@parasailcartagena.com', phone: '+573001325957', phoneDisplay: '+57 300 132 5957' },
   /** Reseñas de Parasail Cartagena en Google (la página /reseña lleva aquí al cliente). PENDIENTE: VITE_GOOGLE_REVIEW_URL. */
   googleReviewUrl: url(env.VITE_GOOGLE_REVIEW_URL),
   languages: ['es', 'en'],

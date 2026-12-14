@@ -12,7 +12,7 @@
 
 El panel (`panel/`) se publica con la web: `https://parasailcartagena.com/admin`. No lleva proyecto ni dominio aparte. Cómo encaja: `panel/README.md`, «Un solo proyecto en Vercel».
 
-1. **Settings → Environment Variables** (Production): `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (secreta, márcala *Sensitive*), `SITE_URL=https://parasailcartagena.com`, `VITE_SITE_URL=https://parasailcartagena.com`, `VITE_WHATSAPP_NUMBER=573153249802` y `CRON_SECRET` (clave larga y aleatoria). El resto (Superchat, Bold, Wompi, Resend…) en `panel/.env.example`, a medida que existan.
+1. **Settings → Environment Variables** (Production): `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (secreta, márcala *Sensitive*), `SITE_URL=https://parasailcartagena.com`, `VITE_SITE_URL=https://parasailcartagena.com`, `VITE_WHATSAPP_NUMBER=573001325957` y `CRON_SECRET` (clave larga y aleatoria). El resto (Superchat, Bold, Wompi, Resend…) en `panel/.env.example`, a medida que existan.
 2. **Redeploy** después de cambiar variables: las `VITE_*` se leen al construir.
 3. Las tareas programadas del panel están en `vercel.json` (deben ser las mismas de `panel/vercel.json`; el build lo revisa).
 
