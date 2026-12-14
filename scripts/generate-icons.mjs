@@ -1,25 +1,73 @@
 /**
- * Genera los íconos de la app (favicon, apple-touch-icon) a partir del
- * símbolo oficial extraído de la hoja de logo.
+ * Genera los íconos del sitio a partir del paracaídas oficial (sin letras ni sol),
+ * con colores sólidos de marca y fondo transparente:
+ *   - src/app/favicon.ico    16, 32 y 48 px (pestaña del navegador, transparente)
+ *   - src/app/icon.png       512 px (navegadores modernos, Android, Google; transparente)
+ *   - src/app/apple-icon.png 180 px (iPhone/iPad; fondo blanco porque iOS pinta de
+ *                            negro cualquier transparencia en la pantalla de inicio)
+ *
  *   node scripts/generate-icons.mjs
- * Si se reemplaza el símbolo por un original vectorial, volver a ejecutar.
+ *
+ * Fuente: public/brand/logo/parasail-cartagena-paracaidas.png (PNG transparente,
+ * extraído del símbolo oficial). Si llega el original vectorial, reemplazar ese
+ * archivo y volver a ejecutar.
  */
 import sharp from "sharp";
+import { writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const symbol = join(root, "public/brand/logo/parasail-cartagena-simbolo.png");
+const source = join(root, "public/brand/logo/parasail-cartagena-paracaidas.png");
+const CLEAR = { r: 0, g: 0, b: 0, alpha: 0 };
 
-async function make(size, out, padRatio = 0.14) {
-  const inner = Math.round(size * (1 - padRatio * 2));
-  const sym = await sharp(symbol).resize({ width: inner, height: inner, fit: "inside" }).toBuffer();
-  await sharp({ create: { width: size, height: size, channels: 4, background: "#FFFFFF" } })
-    .composite([{ input: sym, gravity: "center" }])
+/** PNG cuadrado con el paracaídas centrado. `pad` = margen por lado (fracción). */
+async function square(size, pad, background = CLEAR) {
+  const inner = Math.round(size * (1 - pad * 2));
+  const art = await sharp(source)
+    .resize({ width: inner, height: inner, fit: "inside", kernel: "lanczos3" })
     .png()
-    .toFile(join(root, out));
-  console.log("✓", out);
+    .toBuffer();
+  return sharp({ create: { width: size, height: size, channels: 4, background } })
+    .composite([{ input: art, gravity: "center" }])
+    .png({ compressionLevel: 9 })
+    .toBuffer();
 }
 
-await make(512, "src/app/icon.png", 0.1);
-await make(180, "src/app/apple-icon.png", 0.12);
+/** Archivo .ico con imágenes PNG embebidas (formato aceptado por todos los navegadores). */
+function ico(images) {
+  const header = Buffer.alloc(6);
+  header.writeUInt16LE(0, 0);
+  header.writeUInt16LE(1, 2);
+  header.writeUInt16LE(images.length, 4);
+  const entries = [];
+  let offset = 6 + 16 * images.length;
+  for (const { size, data } of images) {
+    const e = Buffer.alloc(16);
+    e.writeUInt8(size >= 256 ? 0 : size, 0);
+    e.writeUInt8(size >= 256 ? 0 : size, 1);
+    e.writeUInt8(0, 2);
+    e.writeUInt8(0, 3);
+    e.writeUInt16LE(1, 4);
+    e.writeUInt16LE(32, 6);
+    e.writeUInt32LE(data.length, 8);
+    e.writeUInt32LE(offset, 12);
+    offset += data.length;
+    entries.push(e);
+  }
+  return Buffer.concat([header, ...entries, ...images.map((i) => i.data)]);
+}
+
+const out = (p) => join(root, p);
+
+// Pestaña: margen mínimo para que el paracaídas se vea lo más grande posible.
+const icoImages = [];
+for (const size of [16, 32, 48]) icoImages.push({ size, data: await square(size, 0.02) });
+await writeFile(out("src/app/favicon.ico"), ico(icoImages));
+console.log("✓ src/app/favicon.ico");
+
+await writeFile(out("src/app/icon.png"), await square(512, 0.06));
+console.log("✓ src/app/icon.png");
+
+await writeFile(out("src/app/apple-icon.png"), await square(180, 0.14, "#FFFFFF"));
+console.log("✓ src/app/apple-icon.png");

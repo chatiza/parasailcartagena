@@ -17,3 +17,8 @@ Versiones extraídas de la hoja oficial (`../referencias/logo-hoja-oficial.jpg`)
 Son PNG obtenidos de una imagen JPEG de resolución media. Sirven para web y pantallas, **no para impresión**.
 
 Cuando tengas los originales vectoriales, guárdalos aquí con **el mismo nombre** (puede ser `.svg` en lugar de `.png`) y el sitio los usará automáticamente. Después ejecuta `npm run brand:icons` para regenerar el favicon.
+
+## Paracaídas (íconos)
+`parasail-cartagena-paracaidas.png` — solo el paracaídas del símbolo oficial (sin letras ni sol),
+colores sólidos de marca y fondo transparente, 1600 px. Es la fuente del favicon y los íconos
+de la app (`npm run brand:icons`).
