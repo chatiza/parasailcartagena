@@ -65,7 +65,7 @@ export function resetProviderCache(): void {
 let templateCache: { at: number; value: string | undefined } | null = null
 
 /**
- * Plantilla «completa tu pago» de Wompi (`pago_pendiente_web`): la variable SUPERCHAT_TPL_PENDING_CUSTOMER_SITE si está; si no, la que creó el
+ * Plantilla «completa tu pago» de Wompi (`parasail_pago_pendiente_web`): la variable SUPERCHAT_TPL_PENDING_CUSTOMER_SITE si está; si no, la que creó el
  * panel (Finanzas → En línea → «Crear plantilla»), guardada en la base. undefined = no hay (al cliente no se le envía). Nunca lanza.
  */
 export async function pendingSiteTemplateId(now = Date.now()): Promise<string | undefined> {

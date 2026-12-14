@@ -1,4 +1,4 @@
--- Pruebas de Copiloto · Etapa 3: el tipo de acción «platform_op» (un cambio del panel, con o sin registro de destino) y las TAREAS
+-- Pruebas de Cometa · Etapa 3: el tipo de acción «platform_op» (un cambio del panel, con o sin registro de destino) y las TAREAS
 -- (crear, asignar, ligar a una reserva o a un potencial que se pueda ver, hecha / otra vez pendiente, borrar, la lista y quién ve qué).
 -- Contra Postgres real (supabase/tests/run.sh). Autónomo.
 \set ON_ERROR_STOP on
@@ -67,7 +67,7 @@ select pg_temp.ok(pg_temp.err(:'laura', $$select craby_action_propose('platform_
 select pg_temp.ok(pg_temp.err(:'laura', $$select craby_action_propose('platform_op', null, '{"op":"DROP TABLE","args":{}}'::jsonb, 'x')$$) = 'invalid_data', 'A5. el nombre de la operación es solo letras y _');
 select pg_temp.ok(pg_temp.err(:'laura', $$select craby_action_propose('platform_op', null, '{"op":"set_attendance","args":[]}'::jsonb, 'x')$$) = 'invalid_data', 'A6. sus datos son un objeto');
 select pg_temp.ok(pg_temp.err(:'laura', $$select craby_action_propose('prospect_take', null, '{}'::jsonb, 'Tomar')$$) = 'invalid_data', 'A7. las acciones de antes siguen exigiendo su registro de destino');
-select pg_temp.ok(pg_temp.err(:'oper', $$select craby_action_propose('platform_op', null, '{"op":"set_attendance","args":{}}'::jsonb, 'x')$$) = 'forbidden', 'A8. el proveedor no usa Copiloto');
+select pg_temp.ok(pg_temp.err(:'oper', $$select craby_action_propose('platform_op', null, '{"op":"set_attendance","args":{}}'::jsonb, 'x')$$) = 'forbidden', 'A8. el proveedor no usa Cometa');
 select pg_temp.ok(pg_temp.err(null, $$insert into craby_actions (user_id, kind, params, summary) values ('c3000000-0000-0000-0000-000000000002', 'prospect_take', '{}', 'x')$$) like 'permission denied%',
   'A9. nadie escribe en la tabla directamente');
 select pg_temp.q(:'laura', format('select craby_action_claim(%L)::text', :'a1'::jsonb ->> 'id')) as c1 \gset

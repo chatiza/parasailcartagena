@@ -74,13 +74,13 @@ export default function AiSettings() {
   const cols: Col<UsageRow & { id: string }>[] = [
     { key: 'name', header: 'Persona', mobile: 'title', render: (r) => <b className="font-extrabold text-navy">{r.name}</b> },
     { key: 'requests', header: 'Este mes', align: 'right', render: (r) => <span className="tabular-nums">{num(r.requests)}</span> },
-    { key: 'copilot', header: 'A Copiloto', align: 'right', render: (r) => <span className="tabular-nums">{num(r.copilot ?? 0)}</span> },
+    { key: 'copilot', header: 'A Cometa', align: 'right', render: (r) => <span className="tabular-nums">{num(r.copilot ?? 0)}</span> },
     { key: 'today', header: 'Hoy', align: 'right', render: (r) => <span className="tabular-nums">{num(r.today)}</span> },
     { key: 'cost', header: 'Costo aprox.', align: 'right', mobile: 'subtitle', render: (r) => <span className="tabular-nums">{usd(r.cost_usd)}</span> },
   ]
   return (
     <>
-      <PageTitle title="Asistente de ventas con IA" sub="«Sugerir respuesta» redacta el siguiente mensaje de WhatsApp de cada cliente; Copiloto, el copiloto, responde las preguntas del equipo consultando el panel. La guía de ventas es para los dos." />
+      <PageTitle title="Asistente de ventas con IA" sub="«Sugerir respuesta» redacta el siguiente mensaje de WhatsApp de cada cliente; Cometa, el copiloto, responde las preguntas del equipo consultando el panel. La guía de ventas es para los dos." />
       {res.loading && !d && <Loading rows={5} />}
       {res.error && !d && <ErrorState message={res.error.message} onRetry={res.reload} />}
       {d && (
@@ -102,7 +102,7 @@ export default function AiSettings() {
           <Panel title="Ajustes y guía de ventas" icon={BookOpenText}>
             <SettingsForm key={d.settings.updated_at} d={d} onSaved={res.reload} />
           </Panel>
-          <Panel title="Copiloto · copiloto del equipo" icon={MessagesSquare}>
+          <Panel title="Cometa · copiloto del equipo" icon={MessagesSquare}>
             <div className="grid gap-4 lg:grid-cols-2">
               <CopilotSettings key={d.settings.updated_at} enabled={d.settings.copilot_enabled ?? true} limit={d.settings.copilot_limit ?? 40} aiOn={d.settings.enabled} onSaved={res.reload} />
               <div className="space-y-2">
@@ -115,13 +115,13 @@ export default function AiSettings() {
               </div>
             </div>
           </Panel>
-          <Panel title="Acciones de Copiloto" icon={ListChecks}>
+          <Panel title="Acciones de Cometa" icon={ListChecks}>
             <CrabyActionsLog />
           </Panel>
-          <Panel title="Copiloto en WhatsApp" icon={MessageCircle}>
+          <Panel title="Cometa en WhatsApp" icon={MessageCircle}>
             <WhatsappSettings />
           </Panel>
-          <Panel title="Copiloto en Telegram" icon={Send}>
+          <Panel title="Cometa en Telegram" icon={Send}>
             <TelegramSettings />
           </Panel>
           <Panel title="Ficha del cliente en Superchat" icon={Contact}>
@@ -132,7 +132,7 @@ export default function AiSettings() {
           </Panel>
           <p className="text-xs text-slate-600">
             El costo es aproximado (precios de Claude Opus 5.5: US$4 por millón de tokens de entrada y US$20 de salida); lo exacto está en platform.claude.com → Usage.
-            Lo que la IA lee (la conversación y los datos del cliente o lo que consulta Copiloto) se envía a Anthropic solo para responder; las conversaciones con Copiloto en el panel no se guardan (en Telegram y WhatsApp, las últimas 30 líneas por persona durante 3 días, para que las recuerde).
+            Lo que la IA lee (la conversación y los datos del cliente o lo que consulta Cometa) se envía a Anthropic solo para responder; las conversaciones con Cometa en el panel no se guardan (en Telegram y WhatsApp, las últimas 30 líneas por persona durante 3 días, para que las recuerde).
           </p>
         </div>
       )}

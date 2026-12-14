@@ -645,7 +645,7 @@ export async function campaignSettingsSave(session: Session, body: Record<string
 
 /**
  * POST /api/admin/campaign-settings/connect · registra en Superchat los avisos que necesitan las campañas (`message_failed` para el motivo
- * de cada fallo, `message_inbound` para las bajas y, con `message_outbound`, quién habló de último para el radar de chats de Copiloto),
+ * de cada fallo, `message_inbound` para las bajas y, con `message_outbound`, quién habló de último para el radar de chats de Cometa),
  * solo del canal de Parasail Cartagena. Crea una clave nueva para la URL y guarda el secreto con
  * que Superchat firma cada aviso; si ya había una conexión, la reemplaza.
  */

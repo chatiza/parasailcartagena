@@ -10,7 +10,7 @@ import { json } from './_lib/http.js'
 import type { Session } from './_lib/admin/session.js'
 
 /**
- * Copiloto · Etapa 2: Copiloto PREPARA acciones (con la sesión de quien pregunta y validando lo que manda el modelo) y SOLO se hacen cuando el
+ * Cometa · Etapa 2: Cometa PREPARA acciones (con la sesión de quien pregunta y validando lo que manda el modelo) y SOLO se hacen cuando el
  * asesor confirma: una sola vez, con las mismas funciones del panel, y el resultado lo anota el servidor.
  */
 
@@ -93,14 +93,14 @@ const ask = (s: Session, tools: Block[]) => {
   script = [tools, [text('Te lo dejé listo, confírmalo.')]]
   return crabyAsk(s, { messages: [{ role: 'user', text: 'hazlo' }] }).then((r) => r.json() as Promise<{ reply: string; actions: ProposedAction[] }>)
 }
-/** Lo que Copiloto le devolvió a Claude en la última pregunta (la vuelta después de las herramientas). */
+/** Lo que Cometa le devolvió a Claude en la última pregunta (la vuelta después de las herramientas). */
 const toolResult = (): string => {
   const msgs = claude[claude.length - 1]!.messages as { content: unknown }[]
   return (msgs[msgs.length - 1]!.content as { type: string; content: unknown }[]).filter((b) => b.type === 'tool_result').map((b) => String(b.content)).join('\n')
 }
 const proposed = () => sb.filter((c) => c.url.endsWith('/rpc/craby_action_propose')).map((c) => c.body)
 
-describe('Copiloto prepara acciones (no las hace)', () => {
+describe('Cometa prepara acciones (no las hace)', () => {
   it('«ya le escribí a Ana, el próximo el viernes»: queda PREPARADA con su botón, nada se hace en el panel', async () => {
     const next = addDaysISO(today, 2)
     const r = await ask(advisor, [toolUse('prepare_followup', { prospect_id: PID, next_date: next, note: 'Le mandé precios del velero' })])

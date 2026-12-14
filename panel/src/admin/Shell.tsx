@@ -87,7 +87,7 @@ export const NAV: NavItem[] = [
   { page: 'potenciales', label: 'Potenciales', icon: CalendarClock, roles: ['admin', 'advisor'], group: 'potenciales' },
   // Estatus: tablero y calendario del avance de cada venta (cotizada → preconfirmada → confirmada → reconfirmada, o cancelada).
   { page: 'estatus', label: 'Estatus', full: 'Estatus: avance de cada venta (tablero y calendario)', icon: Columns3, roles: ['admin', 'advisor'], group: 'estatus' },
-  // Radar de chats (Copiloto): de todos los chats de WhatsApp, los sin responder, los que nos dejaron en visto y los que están o llegan.
+  // Radar de chats (Cometa): de todos los chats de WhatsApp, los sin responder, los que nos dejaron en visto y los que están o llegan.
   { page: 'radar', label: 'Radar de chats', short: 'Radar', icon: Radar, roles: ['admin', 'advisor'], group: 'radar' },
   { page: 'cotizaciones', label: 'Cotizaciones', icon: FileText, roles: ['admin', 'advisor'], group: 'cotizaciones' },
   { page: 'seguimiento', label: 'Sin pagar (web)', full: 'Sin pagar: reservas web sin pago', icon: PhoneCall, roles: ['admin'], group: 'potenciales' },

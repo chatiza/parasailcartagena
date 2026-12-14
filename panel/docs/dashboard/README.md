@@ -812,11 +812,11 @@ Antes, al entrar al panel se descargaban **todas** las páginas juntas: ~1,36 MB
 * **Código:** `src/admin/lazyPage.tsx` (`lazyPage`, `preloadPages`, `PageBoundary`). Las páginas y su opción del menú están en `PAGES` (`src/admin/AdminApp.tsx`). Pruebas: `src/admin/lazyPage.test.tsx`.
 * Sin SQL ni cambios en la base.
 
-## 8zi. Copiloto, el copiloto (Etapa 1: consulta) y la ficha del cliente en Superchat
+## 8zi. Cometa, el copiloto (Etapa 1: consulta) y la ficha del cliente en Superchat
 
 La auditoría, la arquitectura y el plan por etapas están en [`docs/dashboard/craby.md`](craby.md).
 
-* **Qué es:** un botón **Copiloto** en el panel del administrador y de los asesores. Al abrirlo saluda con el resumen del día (sin gastar IA): reservas de hoy y de mañana, pendientes de «Hoy» y alertas que se pueden tocar. Debajo hay accesos rápidos y un chat.
+* **Qué es:** un botón **Cometa** en el panel del administrador y de los asesores. Al abrirlo saluda con el resumen del día (sin gastar IA): reservas de hoy y de mañana, pendientes de «Hoy» y alertas que se pueden tocar. Debajo hay accesos rápidos y un chat.
 * **Qué consulta, con los permisos de quien pregunta:**
   * reservas con abonos y saldos (por fecha, producto, nombre o solo con saldo);
   * el detalle de una reserva;
@@ -851,9 +851,9 @@ SQL: `docs/dashboard/aplicar-craby-ficha-superchat.sql` (migración `20270129000
 
 Pruebas en Postgres real: `supabase/tests/copilot_superchat_card_scenarios.sql` (61 comprobaciones). Servidor: `api/craby.test.ts` (con el ciclo real de herramientas de la librería de Claude) y `api/superchatCard.test.ts`. Panel: `src/admin/craby.test.tsx`.
 
-## 8zj. Copiloto, Etapa 2: acciones con confirmación
+## 8zj. Cometa, Etapa 2: acciones con confirmación
 
-Copiloto ahora también **prepara acciones**. Ninguna se hace hasta que la persona toca el botón de la tarjeta («Confirmar», «Tomar», «Marcar perdido» o «Enviar por WhatsApp»).
+Cometa ahora también **prepara acciones**. Ninguna se hace hasta que la persona toca el botón de la tarjeta («Confirmar», «Tomar», «Marcar perdido» o «Enviar por WhatsApp»).
 
 * **Qué puede preparar:**
   * registrar un seguimiento («ya le escribí») y agendar el próximo;
@@ -865,14 +865,14 @@ Copiloto ahora también **prepara acciones**. Ninguna se hace hasta que la perso
   * **enviar una cotización por WhatsApp** (el envío de siempre de 4 mensajes, con su avance en la ficha de la cotización);
   * **enviar una plantilla de WhatsApp** a un potencial (con el texto final para revisar).
 * **Cómo es seguro:**
-  * Copiloto valida los datos con los permisos de quien pregunta y deja la acción **pendiente** en la base.
+  * Cometa valida los datos con los permisos de quien pregunta y deja la acción **pendiente** en la base.
   * Al confirmar, la base la toma **una sola vez**: dos clics o dos pestañas no la repiten.
   * Se ejecuta con las **mismas funciones del panel** y la misma sesión, así que aplican las reglas, los permisos y la Auditoría de siempre.
-  * El resultado lo anota el servidor y es lo que ve el asesor: **Copiloto nunca dice que algo se hizo**.
+  * El resultado lo anota el servidor y es lo que ve el asesor: **Cometa nunca dice que algo se hizo**.
   * Una acción sin confirmar **vence a los 15 minutos**. Una igual que sigue pendiente no se duplica, y el tope es de 60 por persona por hora.
-* **Lo que Copiloto recuerda:** en la siguiente pregunta, Copiloto recibe cómo salió cada acción (hecha, cancelada, falló o venció).
+* **Lo que Cometa recuerda:** en la siguiente pregunta, Cometa recibe cómo salió cada acción (hecha, cancelada, falló o venció).
 * **Qué no hace todavía:** crear, cambiar ni cancelar reservas, pagos ni cupos. Llega en la Etapa 3.
-* **Historial:** en Ajustes → Asistente IA → «Acciones de Copiloto» está lo preparado, quién, cuándo y cómo salió, con las cuentas del mes.
+* **Historial:** en Ajustes → Asistente IA → «Acciones de Cometa» está lo preparado, quién, cuándo y cómo salió, con las cuentas del mes.
 * **Base:** tabla `craby_actions`; funciones `craby_action_propose`, `craby_action_claim`, `craby_action_cancel`, `craby_action_finish` (solo el servidor) y `craby_actions_recent`.
 * **Servidor:** `api/_lib/crabyActions.ts` (rutas `craby/actions/:id/confirm`, `craby/actions/:id/cancel` y `craby/actions`).
 * **Panel:** la tarjeta de acción en `src/admin/craby/CrabyPanel.tsx` y el historial en `CrabySettings.tsx`.
@@ -881,20 +881,20 @@ SQL: `docs/dashboard/aplicar-craby-acciones.sql` (migración `20270130000000_cra
 
 Pruebas en Postgres real: `supabase/tests/craby_actions_scenarios.sql` (33 comprobaciones). Servidor: `api/crabyActions.test.ts`, con el ciclo real de herramientas. Panel: `src/admin/craby.test.tsx`.
 
-## 8zk. Copiloto en Telegram
+## 8zk. Cometa en Telegram
 
-El **mismo Copiloto** desde un bot de Telegram: las mismas instrucciones, herramientas, permisos, topes y acciones con confirmación (`runCraby` en `api/_lib/craby.ts`). Telegram es solo otro canal: no hay un segundo asistente. La guía de configuración en producción y la arquitectura están en [`craby.md`](craby.md#4-craby-en-telegram).
+El **mismo Cometa** desde un bot de Telegram: las mismas instrucciones, herramientas, permisos, topes y acciones con confirmación (`runCraby` en `api/_lib/craby.ts`). Telegram es solo otro canal: no hay un segundo asistente. La guía de configuración en producción y la arquitectura están en [`craby.md`](craby.md#4-craby-en-telegram).
 
-* **Vincular:** cada persona abre Copiloto → el ícono del avión de papel («Copiloto en Telegram y WhatsApp») → **«Vincular mi Telegram»**, y toca «Abrir Telegram y vincular» (o le manda el código al bot).
+* **Vincular:** cada persona abre Cometa → el ícono del avión de papel («Cometa en Telegram y WhatsApp») → **«Vincular mi Telegram»**, y toca «Abrir Telegram y vincular» (o le manda el código al bot).
   * El código sirve una sola vez y vence en 10 minutos. En la base queda solo su huella.
   * Tras 5 códigos fallidos en una hora, esa cuenta de Telegram queda frenada.
   * El bot reconoce a la persona por su **id de Telegram**, nunca por su @nombre.
   * Solo administradores y asesores activos. Una cuenta de Telegram por persona y viceversa.
 * **Qué puede hacer:** lo mismo que en el panel. Escribe en palabras normales o usa los atajos:
   * `/hoy` (sin IA): reservas de hoy y de mañana y pendientes;
-  * `/pendientes`, `/reservas`, `/manana`, `/cupos`, `/ventas` y `/seguimientos` (son preguntas a Copiloto);
+  * `/pendientes`, `/reservas`, `/manana`, `/cupos`, `/ventas` y `/seguimientos` (son preguntas a Cometa);
   * `/nuevo` (empieza de cero), `/ayuda` y `/desvincular`.
-* **Acciones:** cada acción que Copiloto prepara llega en su propio mensaje con **«✅ Confirmar»** y **«✖️ Cancelar»**.
+* **Acciones:** cada acción que Cometa prepara llega en su propio mensaje con **«✅ Confirmar»** y **«✖️ Cancelar»**.
   * Sirve una sola vez, solo para quien la preparó y antes de 15 minutos.
   * Los permisos se revisan otra vez al ejecutar.
   * El mensaje muestra el resultado real que dio el panel.
@@ -905,7 +905,7 @@ El **mismo Copiloto** desde un bot de Telegram: las mismas instrucciones, herram
   * Una sola vez por persona y por día: se aparta antes de mandarlo, así dos revisiones a la vez no lo duplican.
   * Cada quien los apaga en «Mi Telegram».
   * Van en la tarea de cada 5 minutos (paso 1h), de a 4 por revisión.
-* **Ajustes → Asistente IA → Copiloto en Telegram (administrador):** conectar el bot, encender, horarios, quién está vinculado (con su actividad) y **revocar**. También muestra los resúmenes enviados y fallidos, las acciones desde Telegram y el último error del aviso. Los errores quedan en Auditoría → Errores.
+* **Ajustes → Asistente IA → Cometa en Telegram (administrador):** conectar el bot, encender, horarios, quién está vinculado (con su actividad) y **revocar**. También muestra los resúmenes enviados y fallidos, las acciones desde Telegram y el último error del aviso. Los errores quedan en Auditoría → Errores.
 * **Seguridad del aviso:** Telegram llama a `POST /api/admin/telegram/webhook` con su cabecera secreta (sale de la llave del bot). Sin ella responde 401. Cada actualización se procesa una sola vez, y grupos y otros bots se ignoran.
 * **Base:** tablas `telegram_settings`, `telegram_links`, `telegram_link_codes`, `telegram_link_failures`, `telegram_updates`, `telegram_messages` y `telegram_notifications`.
   * Funciones `telegram_link_code`, `telegram_link_claim`, `telegram_identity`, `telegram_seen`, `telegram_history`, `telegram_remember`, `telegram_forget`, `telegram_notifications_due`, `telegram_notification_claim`, `telegram_notification_done`, `telegram_my_status`, `telegram_set_my_notifications`, `telegram_unlink`, `save_telegram_settings`, `telegram_set_bot` y `telegram_admin_summary`.
@@ -917,20 +917,20 @@ SQL: `docs/dashboard/aplicar-craby-telegram.sql` (migración `20270201000000_cra
 
 Pruebas en Postgres real: `supabase/tests/craby_telegram_scenarios.sql` (63 comprobaciones). Servidor: `api/telegram.test.ts` (31 casos: vinculación de gerente y asesor, no autorizado, consultas, acciones, confirmar y rechazar, vencida, duplicados, resúmenes, aislamiento y permisos), con el ciclo real de herramientas. Panel: `src/admin/craby.test.tsx`.
 
-## 8zl. Copiloto en WhatsApp
+## 8zl. Cometa en WhatsApp
 
-El **mismo Copiloto** por un **número de WhatsApp exclusivo del equipo** con la API oficial de Meta (Cloud API). No es el número de ventas ni pasa por Superchat. Es solo otro canal de `runCraby`, como Telegram. La guía paso a paso (número, app de Meta, llave permanente, variables de Vercel y plantillas) y la arquitectura están en [`craby.md`](craby.md#5-craby-en-whatsapp).
+El **mismo Cometa** por un **número de WhatsApp exclusivo del equipo** con la API oficial de Meta (Cloud API). No es el número de ventas ni pasa por Superchat. Es solo otro canal de `runCraby`, como Telegram. La guía paso a paso (número, app de Meta, llave permanente, variables de Vercel y plantillas) y la arquitectura están en [`craby.md`](craby.md#5-craby-en-whatsapp).
 
-* **Vincular:** Copiloto → avión de papel → **«Vincular mi WhatsApp»** → «Abrir WhatsApp y vincular». Se abre el chat con Copiloto con `Copiloto <código>` ya escrito y solo hay que tocar «Enviar».
+* **Vincular:** Cometa → avión de papel → **«Vincular mi WhatsApp»** → «Abrir WhatsApp y vincular». Se abre el chat con Cometa con `Cometa <código>` ya escrito y solo hay que tocar «Enviar».
   * Mismas reglas que Telegram: el código sirve una vez y vence en 10 minutos, tras 5 fallos en una hora ese WhatsApp queda frenado y una cuenta de WhatsApp es de una sola persona.
-  * Copiloto reconoce a la persona por su **id de WhatsApp** (su celular verificado por Meta).
+  * Cometa reconoce a la persona por su **id de WhatsApp** (su celular verificado por Meta).
   * Alguien revocado puede volver con un código nuevo. Un desconocido no ve ni un dato: se le dice que el número es del equipo y se le da el WhatsApp de ventas.
 * **Qué puede hacer:** lo mismo que en el panel, en palabras normales. Palabras clave sin barra (`hoy`, `pendientes`, `mañana`, `ventas`, `seguimientos`, `anuncios`, `nuevo`, `ayuda`, `desvincular`) y todos los atajos de Telegram con barra. `ayuda` trae un menú con 3 botones (Mi día, Pendientes, Mis ventas).
-* **Mensajes para el cliente:** cada bloque de mensaje que escribe Copiloto llega como un mensaje aparte, listo para reenviarlo o copiarlo a Superchat.
+* **Mensajes para el cliente:** cada bloque de mensaje que escribe Cometa llega como un mensaje aparte, listo para reenviarlo o copiarlo a Superchat.
 * **Acciones:** cada una llega con los botones **«✅ Confirmar»** y **«✖️ Cancelar»**. Una sola vez, solo su dueño y antes de 15 minutos. WhatsApp no deja quitar los botones, así que un segundo toque solo recibe «ya se había procesado».
-* **Resúmenes (sin IA) y la regla de las 24 horas:** si la persona escribió a Copiloto en las últimas 24 horas, el resumen sale completo como texto (gratis). Si no, sale con la **plantilla** del administrador (nombre + resumen en una línea + botón «Ver detalle», que trae el resumen completo). Sin plantilla, ese día no sale y queda anotado. Paso 1i de la tarea de cada 5 minutos, de a 4 por revisión.
-* **Ajustes → Asistente IA → Copiloto en WhatsApp (administrador):** qué variables faltan en Vercel (solo los nombres), conectar (verifica el número, suscribe la app y registra el aviso cuando están los ids opcionales), los «Datos para Meta» para registrar el aviso a mano, encender, horarios, plantillas e idioma, actividad (resúmenes enviados, con plantilla y fallidos; acciones desde WhatsApp), personas vinculadas (número enmascarado) y **revocar**.
-* **Seguridad del aviso:** Meta llama a `POST /api/admin/whatsapp/webhook` con la firma `X-Hub-Signature-256` (secreto de la app). Sin firma válida responde 401. Solo se atiende el número de Copiloto y cada mensaje se procesa una sola vez. `GET` de la misma dirección responde la verificación de Meta solo con la clave correcta.
+* **Resúmenes (sin IA) y la regla de las 24 horas:** si la persona escribió a Cometa en las últimas 24 horas, el resumen sale completo como texto (gratis). Si no, sale con la **plantilla** del administrador (nombre + resumen en una línea + botón «Ver detalle», que trae el resumen completo). Sin plantilla, ese día no sale y queda anotado. Paso 1i de la tarea de cada 5 minutos, de a 4 por revisión.
+* **Ajustes → Asistente IA → Cometa en WhatsApp (administrador):** qué variables faltan en Vercel (solo los nombres), conectar (verifica el número, suscribe la app y registra el aviso cuando están los ids opcionales), los «Datos para Meta» para registrar el aviso a mano, encender, horarios, plantillas e idioma, actividad (resúmenes enviados, con plantilla y fallidos; acciones desde WhatsApp), personas vinculadas (número enmascarado) y **revocar**.
+* **Seguridad del aviso:** Meta llama a `POST /api/admin/whatsapp/webhook` con la firma `X-Hub-Signature-256` (secreto de la app). Sin firma válida responde 401. Solo se atiende el número de Cometa y cada mensaje se procesa una sola vez. `GET` de la misma dirección responde la verificación de Meta solo con la clave correcta.
 * **Base:** tablas `craby_wa_settings`, `craby_wa_links`, `craby_wa_link_codes`, `craby_wa_link_failures`, `craby_wa_inbound`, `craby_wa_messages` y `craby_wa_notifications`.
   * Funciones `craby_wa_link_code`, `craby_wa_link_claim`, `craby_wa_identity`, `craby_wa_seen`, `craby_wa_history`, `craby_wa_remember`, `craby_wa_forget`, `craby_wa_notifications_due`, `craby_wa_notification_claim`, `craby_wa_notification_done`, `craby_wa_my_status`, `craby_wa_set_my_notifications`, `craby_wa_unlink`, `save_craby_wa_settings`, `craby_wa_set_number` y `craby_wa_admin_summary`.
   * `craby_actions.channel` admite `whatsapp` (se ve en el historial de acciones).
@@ -941,9 +941,9 @@ SQL: `docs/dashboard/aplicar-craby-whatsapp.sql` (migración `20270203000000_cra
 
 Pruebas en Postgres real: `supabase/tests/craby_whatsapp_scenarios.sql` (53 comprobaciones). Servidor: `api/crabyWhatsapp.test.ts` (32 casos: firma y verificación del aviso, vinculación, desconocidos, revocado, consultas, mensajes para el cliente aparte, acciones con botones y doble toque, cotización, duplicados y atrasados, resúmenes con y sin ventana, conectar y formato), con el ciclo real de herramientas. Panel: `src/admin/craby.test.tsx`.
 
-## 8zl. Copiloto consulta todo el panel (anuncios incluidos)
+## 8zl. Cometa consulta todo el panel (anuncios incluidos)
 
-Copiloto ahora también responde con lo que muestran las demás pantallas del panel, en el panel y en Telegram. Cada herramienta llama a la **misma función** que alimenta esa pantalla, con la sesión de quien pregunta. No hay consultas aparte ni SQL nuevo, y todo es de solo lectura.
+Cometa ahora también responde con lo que muestran las demás pantallas del panel, en el panel y en Telegram. Cada herramienta llama a la **misma función** que alimenta esa pantalla, con la sesión de quien pregunta. No hay consultas aparte ni SQL nuevo, y todo es de solo lectura.
 
 * **Solo el administrador** (a un asesor ni se le ofrecen, igual que en el panel):
   * **Anuncios de Meta** (`get_ads_performance`): inversión, impresiones, alcance, clics, CTR, CPM, conversaciones y costo por conversación, por campaña, conjunto o anuncio.
@@ -962,7 +962,7 @@ Copiloto ahora también responde con lo que muestran las demás pantallas del pa
   * grupos de clientes (`get_customer_segments`).
 * **Atajos:**
   * en el panel, «¿Cómo van los anuncios?» (administrador);
-  * en Telegram, `/anuncios` y `/mes`. Para que aparezcan en el menú «/» del bot, toca «Volver a conectar» en Ajustes → Asistente IA → Copiloto en Telegram.
+  * en Telegram, `/anuncios` y `/mes`. Para que aparezcan en el menú «/» del bot, toca «Volver a conectar» en Ajustes → Asistente IA → Cometa en Telegram.
 * **Código:** `api/_lib/crabyInsights.ts`. Pruebas: `api/crabyInsights.test.ts`.
 
 ## 8zm. Accesos: el asesor es vendedor y el proveedor es la operación
@@ -980,9 +980,9 @@ Desaparece «asesor / operativo»: el **asesor** es solo **vendedor** y la **ope
   * Marca asistencia, reporta novedades y registra abonos (quedan por verificar).
   * No vende ni ve potenciales, cotizaciones ni clientes.
   * En el menú tiene **Reservas** (la lista completa), **Operación**, **Novedades** y su **Resumen** con «Por cobrar».
-* **Candados en la base:** si un asesor intenta tocar un potencial o una cotización que no es suya, la base lo rechaza (`prospect_not_yours` / `quote_not_yours`), aunque llame a la función directamente o desde Copiloto o Telegram.
+* **Candados en la base:** si un asesor intenta tocar un potencial o una cotización que no es suya, la base lo rechaza (`prospect_not_yours` / `quote_not_yours`), aunque llame a la función directamente o desde Cometa o Telegram.
   * Lo que el sistema hace por su cuenta sigue funcionando. Por ejemplo, si un asesor le vende a un celular que tenía un potencial de otra persona, la venta sale y el potencial se cierra solo.
-* **Copiloto y Telegram:** usan la sesión de cada persona, así que quedan con estas mismas reglas sin tocar nada más.
+* **Cometa y Telegram:** usan la sesión de cada persona, así que quedan con estas mismas reglas sin tocar nada más.
 * **Base:** migración `20270202000000_roles_seller_operations.sql` (SQL para pegar: `docs/dashboard/aplicar-accesos-asesor-proveedor.sql`). Solo cambia reglas (vistas, permisos de lectura, funciones y tres candados) y no toca datos. Es idempotente.
 * **Pruebas:** `supabase/tests/roles_seller_operations_scenarios.sql` (43 comprobaciones). También se actualizaron los escenarios que asumían las reglas anteriores.
 
@@ -1005,9 +1005,9 @@ El sistema no le escribe a grupos de WhatsApp. Por eso, después de una venta, u
 * **Código:** `src/admin/saleReport.ts` (el texto) y `src/admin/CopyReport.tsx` (el botón). Pruebas: `src/admin/saleReport.test.tsx`.
 
 
-## 8zo. Copiloto hace cambios en todo el panel (Etapa 3) y tareas
+## 8zo. Cometa hace cambios en todo el panel (Etapa 3) y tareas
 
-Le das la indicación a Copiloto en palabras y te deja el cambio listo con un botón: **nada se hace hasta que lo confirmas** (en el panel, en
+Le das la indicación a Cometa en palabras y te deja el cambio listo con un botón: **nada se hace hasta que lo confirmas** (en el panel, en
 Telegram o en WhatsApp). Detalle completo: [`craby.md` §6](craby.md).
 
 * **Qué puede cambiar:** cada persona, lo mismo que puede hacer en el panel.
@@ -1018,8 +1018,8 @@ Telegram o en WhatsApp). Detalle completo: [`craby.md` §6](craby.md).
   * **Fuera de la lista, a propósito:** usuarios, roles y contraseñas; borrar en bloque; cierres contables; llaves e integraciones.
 * **Seguro por diseño:** cada cambio se ejecuta con la misma función del panel, sus permisos y su Auditoría; la tarjeta la arma el servidor
   con los datos reales; una acción se confirma una sola vez y vence a los 15 minutos.
-* **Tareas:** en **Resumen → Hoy** (✓ para marcarlas hechas; el administrador las ve todas y las asigna), en los resúmenes de Copiloto,
-  Telegram y WhatsApp, y con `/tareas`. Copiloto las crea con «recuérdame…».
+* **Tareas:** en **Resumen → Hoy** (✓ para marcarlas hechas; el administrador las ve todas y las asigna), en los resúmenes de Cometa,
+  Telegram y WhatsApp, y con `/tareas`. Cometa las crea con «recuérdame…».
 * **Requiere** la migración `20270204000000_craby_stage3.sql` (`docs/dashboard/aplicar-craby-etapa3.sql`): **aplicarla antes de publicar**.
 
 
@@ -1103,7 +1103,7 @@ Superchat (Web 2, Instagram, Linktree, Referido…), la venta muestra y cuenta *
   «Otros» (marcada así) o «Sin anuncio». Una venta marcada «Otros» con origen anotado muestra el origen y conserva la etiqueta «a mano».
 * **Anuncios → Atribución:** una fila por origen anotado («Web 2 (origen anotado en Superchat)») con sus ventas y su dinero. Esas ventas salen de
   «Otros», de «Sin anuncio identificado» y de las «atribuibles» (como «otros», son un origen conocido que no es un anuncio), así que la cobertura
-  de anuncios no baja por ellas. Las ventas con anuncio (automático o puesto a mano) y las de la web no cambian. Copiloto también lo menciona.
+  de anuncios no baja por ellas. Las ventas con anuncio (automático o puesto a mano) y las de la web no cambian. Cometa también lo menciona.
 * **De dónde sale:** `superchat_leads.origin_label` guarda el «Origen del Lead» tal cual (las opciones marcadas, separadas por coma; máx. 120).
   Lo llena la sincronización (al guardar un cliente y en el repaso horario; nunca se borra uno ya guardado) y el panel al cambiarlo desde
   Ventas. Los clientes que ya existían se llenan solos en el repaso: primero los celulares de las ventas de los últimos 60 días (cada hora), y los
@@ -1182,20 +1182,20 @@ nombre, apellido, celular, fecha, actividad (lista de la web + «Otra»), adulto
 - El panel no publica páginas para buscadores: lo indexable es la web de marca (raíz del repositorio), que cierra las rutas del panel en su `robots.txt`.
 - Pendiente del dueño: verificar el dominio en Google Search Console (propiedad «Dominio», registro TXT en el DNS), enviar `https://parasailcartagena.com/sitemap.xml` y crear el Perfil de Negocio de Google (Maps) con fotos, horario y enlace de reserva.
 
-## 8zm. Copiloto te manda el reporte de cada venta
+## 8zm. Cometa te manda el reporte de cada venta
 
-Al registrarse una venta, Copiloto le manda por Telegram el **mismo reporte del botón «Copiar reporte para el grupo»**, listo para pegar en el grupo del proveedor, sin entrar al panel.
+Al registrarse una venta, Cometa le manda por Telegram el **mismo reporte del botón «Copiar reporte para el grupo»**, listo para pegar en el grupo del proveedor, sin entrar al panel.
 
 * **Cuándo:** al registrarse la venta: «Nueva venta», cotización convertida en venta, cotización pagada por enlace y venta web pagada (aviso de Bold, conciliación o confirmación manual). **Una sola vez por compra**: una venta de varias actividades (o una cotización) llega en un solo reporte, aunque lleguen varios avisos (`craby_sale_report_claim`).
-* **A quién:** a quien vendió (asesor de la reserva) y a todos los administradores, cada uno una vez. Las ventas web (sin asesor) solo a los administradores. Solo a quien tiene Copiloto vinculado.
-* **Cómo llega:** en Telegram, el aviso «🧾 Venta nueva · Ana» y el reporte en un recuadro que se copia con un toque (con los `*` del formato de WhatsApp). Por WhatsApp de Copiloto, solo si la persona le escribió en las últimas 24 horas: el aviso y el reporte como mensaje aparte para reenviar.
+* **A quién:** a quien vendió (asesor de la reserva) y a todos los administradores, cada uno una vez. Las ventas web (sin asesor) solo a los administradores. Solo a quien tiene Cometa vinculado.
+* **Cómo llega:** en Telegram, el aviso «🧾 Venta nueva · Ana» y el reporte en un recuadro que se copia con un toque (con los `*` del formato de WhatsApp). Por WhatsApp de Cometa, solo si la persona le escribió en las últimas 24 horas: el aviso y el reporte como mensaje aparte para reenviar.
 * **Con los permisos de cada quien:** el reporte se arma con la sesión de cada persona, como «Copiar reporte» en el panel.
 * **A pedido:** «mándame el reporte de la venta de Ana» o `/reporte Ana Ruiz` (herramienta `get_sale_report`).
 * **Apagarlo:** cada quien desmarca «Reporte de cada venta» en «Mi Telegram» o «Mi WhatsApp» (`telegram_set_my_sales`, `craby_wa_set_my_sales`).
 * **Si no sale:** queda en Auditoría → Errores (fuente `craby`). La venta nunca se frena por esto.
 * **Código:** `api/_lib/crabySaleReport.ts` (usa `src/admin/saleReport.ts`, el mismo del botón). Se llama desde `callRpc` (`create_manual_sale`, `convert_quote`), `quote-payments.ts`, `bold-webhook.ts` y `paid-effects.ts`.
 
-SQL: `docs/dashboard/aplicar-craby-reporte-venta.sql` (migración `20270208000001_craby_sale_report.sql`). Solo agrega una tabla, dos columnas y funciones. Requiere los SQL de Copiloto en Telegram y en WhatsApp.
+SQL: `docs/dashboard/aplicar-craby-reporte-venta.sql` (migración `20270208000001_craby_sale_report.sql`). Solo agrega una tabla, dos columnas y funciones. Requiere los SQL de Cometa en Telegram y en WhatsApp.
 
 Pruebas en Postgres real: `supabase/tests/craby_sale_report_scenarios.sql` (15 comprobaciones). Servidor: `api/crabySaleReport.test.ts` (7 casos).
 

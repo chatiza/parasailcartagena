@@ -22,7 +22,7 @@ export interface GatewayEvent {
 
 /**
  * Aplica un aviso firmado de la pasarela a una reserva web (y a las demás de su compra si es un carrito). Es la MISMA regla para Bold y
- * Wompi: el monto aprobado debe ser el cobrado; solo el primer aviso marca pagada y dispara correos, WhatsApp, Meta/GA4, hoja y Copiloto;
+ * Wompi: el monto aprobado debe ser el cobrado; solo el primer aviso marca pagada y dispara correos, WhatsApp, Meta/GA4, hoja y Cometa;
  * un rechazo deja la reserva «pago fallido» si seguía pendiente; una anulación aprobada la deja reembolsada. Devuelve la reserva (o null).
  */
 export async function applyBookingEvent(provider: PayProvider, event: GatewayEvent, reference: string): Promise<BookingRow | null> {
@@ -87,7 +87,7 @@ export async function applyBookingEvent(provider: PayProvider, event: GatewayEve
     waitUntil(notifyPaid(paid)) // WhatsApp al cliente y al asesor (plantillas de Superchat)
     waitUntil(sendPurchaseConversions(paid)) // compra a Meta (CAPI) y GA4, atribuida al anuncio
   }
-  // Copiloto: el reporte para el grupo a los administradores (una vez por compra, aunque sean varias actividades).
+  // Cometa: el reporte para el grupo a los administradores (una vez por compra, aunque sean varias actividades).
   if (justPaid || alsoPaid.length) waitUntil(sendSaleReport(updated.id))
   return booking
 }

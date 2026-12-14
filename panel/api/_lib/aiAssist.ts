@@ -236,7 +236,7 @@ let makeClient = (): Anthropic => new Anthropic({ timeout: 45_000, maxRetries: 1
 export const setAiClientForTests = (f: () => unknown): void => {
   makeClient = f as () => Anthropic
 }
-/** El cliente de la API para Copiloto (el mismo de las sugerencias: misma llave, mismos tiempos). */
+/** El cliente de la API para Cometa (el mismo de las sugerencias: misma llave, mismos tiempos). */
 export const aiClient = (): Anthropic => makeClient()
 
 /** El código de error para el panel, según lo que respondió la API. */

@@ -39,7 +39,7 @@ const DRIVER: Role[] = ['driver']
 /** Todo el equipo con sesión (catálogo de alojamientos: buscar y agregar). */
 const STAFF: Role[] = ['admin', 'advisor', 'provider', 'availability', 'driver']
 export const RPC: Record<string, RpcDef> = {
-  // Radar de chats (Copiloto): la lista (la base filtra por dueño para el asesor) y la etiqueta de «No compró». «Ya no importa» va por /chat-radar/dismiss (cierra en Superchat).
+  // Radar de chats (Cometa): la lista (la base filtra por dueño para el asesor) y la etiqueta de «No compró». «Ya no importa» va por /chat-radar/dismiss (cierra en Superchat).
   chat_radar_list: { roles: ['admin', 'advisor'], args: { p_bucket: 'text', p_days: 'int?', p_hours: 'int?', p_limit: 'int?' }, required: ['p_bucket'] },
   chat_radar_settings_get: { roles: ['admin', 'advisor'], args: {}, required: [] },
   admin_delete_booking_leads: { roles: ADMIN, args: { p_ids: 'uuidarr?', p_reason: 'text', p_confirm: 'text' }, required: ['p_ids', 'p_reason', 'p_confirm'] },
@@ -184,24 +184,24 @@ export const RPC: Record<string, RpcDef> = {
   save_ai_settings: { roles: ADMIN, args: { p_enabled: 'bool', p_daily_limit: 'int', p_guide: 'longtext' }, required: ['p_enabled', 'p_daily_limit', 'p_guide'] },
   save_copilot_settings: { roles: ADMIN, args: { p_enabled: 'bool', p_limit: 'int' }, required: ['p_enabled', 'p_limit'] },
   save_sc_card_settings: { roles: ADMIN, args: { p_enabled: 'bool' }, required: ['p_enabled'] },
-  // Copiloto en Telegram: encendido y horas de los resúmenes (administrador); cada quien elige si recibe los suyos.
+  // Cometa en Telegram: encendido y horas de los resúmenes (administrador); cada quien elige si recibe los suyos.
   save_telegram_settings: {
     roles: ADMIN,
     args: { p_enabled: 'bool', p_morning_on: 'bool', p_morning_at: 'text', p_evening_on: 'bool', p_evening_at: 'text' },
     required: ['p_enabled', 'p_morning_on', 'p_morning_at', 'p_evening_on', 'p_evening_at'],
   },
   telegram_set_my_notifications: { roles: ['admin', 'advisor'], args: { p_morning: 'bool', p_evening: 'bool' }, required: ['p_morning', 'p_evening'] },
-  // Copiloto en WhatsApp: encendido, horas y plantillas de los resúmenes (administrador); cada quien elige si recibe los suyos.
+  // Cometa en WhatsApp: encendido, horas y plantillas de los resúmenes (administrador); cada quien elige si recibe los suyos.
   save_craby_wa_settings: {
     roles: ADMIN,
     args: { p_enabled: 'bool', p_morning_on: 'bool', p_morning_at: 'text', p_evening_on: 'bool', p_evening_at: 'text', p_template_morning: 'text', p_template_evening: 'text', p_template_lang: 'text' },
     required: ['p_enabled', 'p_morning_on', 'p_morning_at', 'p_evening_on', 'p_evening_at'],
   },
   craby_wa_set_my_notifications: { roles: ['admin', 'advisor'], args: { p_morning: 'bool', p_evening: 'bool' }, required: ['p_morning', 'p_evening'] },
-  // Copiloto te manda el reporte de cada venta: cada quien lo prende o apaga en Telegram y en WhatsApp.
+  // Cometa te manda el reporte de cada venta: cada quien lo prende o apaga en Telegram y en WhatsApp.
   telegram_set_my_sales: { roles: ['admin', 'advisor'], args: { p_on: 'bool' }, required: ['p_on'] },
   craby_wa_set_my_sales: { roles: ['admin', 'advisor'], args: { p_on: 'bool' }, required: ['p_on'] },
-  // Tareas del equipo comercial (las crea la persona, el administrador o Copiloto al confirmarlas). La base decide quién puede qué.
+  // Tareas del equipo comercial (las crea la persona, el administrador o Cometa al confirmarlas). La base decide quién puede qué.
   // «Ya lo atendí» en Pendientes (migración 20270211000000): cada persona, solo sus marcas.
   pending_mark: { roles: ['admin', 'advisor'], args: { p_kind: 'text', p_id: 'uuid', p_sig: 'text' }, required: ['p_kind', 'p_id'] },
   pending_unmark: { roles: ['admin', 'advisor'], args: { p_kind: 'text', p_id: 'uuid' }, required: ['p_kind', 'p_id'] },
@@ -282,7 +282,7 @@ export const RPC: Record<string, RpcDef> = {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const bad = (code: string) => new ApiError(400, code)
 
-/** Revisa y convierte un dato según su tipo (lanza 400 invalid_data). También lo usa Copiloto para decir qué dato está mal. */
+/** Revisa y convierte un dato según su tipo (lanza 400 invalid_data). También lo usa Cometa para decir qué dato está mal. */
 export function coerce(type: ArgType, v: unknown): unknown {
   switch (type) {
     case 'uuid':
@@ -382,7 +382,7 @@ export async function callRpc(session: Session, name: string, body: unknown, req
     const id = uuidArg(data)
     if (id) {
       waitUntil(notifyManualSale(id))
-      // Copiloto le manda el reporte para el grupo a quien vendió y a los administradores (Telegram/WhatsApp), una vez por venta.
+      // Cometa le manda el reporte para el grupo a quien vendió y a los administradores (Telegram/WhatsApp), una vez por venta.
       waitUntil(sendSaleReport(id))
     }
   }
@@ -400,7 +400,7 @@ export async function callRpc(session: Session, name: string, body: unknown, req
         await notifyManualSale(id)
         await syncManualToSheet(id).catch((e: unknown) => console.error('[sheets] cotización', e))
       }))
-      // Copiloto: un solo reporte para toda la cotización (sus reservas comparten grupo).
+      // Cometa: un solo reporte para toda la cotización (sus reservas comparten grupo).
       if (ids[0]) await sendSaleReport(ids[0])
     }))
   }
@@ -499,7 +499,7 @@ async function attachNames(session: Session, rows: Record<string, unknown>[], fi
   for (const r of rows) for (const f of fields) if (typeof r[f] === 'string') r[`${f}_name`] = names.get(r[f] as string) ?? null
 }
 
-/** Una página de un listado del panel (con los mismos roles, columnas y filtros): la usan el panel y Copiloto (que consulta como quien pregunta). */
+/** Una página de un listado del panel (con los mismos roles, columnas y filtros): la usan el panel y Cometa (que consulta como quien pregunta). */
 export async function listRows(session: Session, resource: string, p: URLSearchParams): Promise<{ rows: Record<string, unknown>[]; total: number; page: number; size: number }> {
   const def = Object.hasOwn(LISTS, resource) ? LISTS[resource] : undefined
   if (!def) throw new ApiError(404, 'not_found')

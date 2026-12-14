@@ -8,11 +8,11 @@ import { money } from './aiAssist.js'
 import { ToolInputError, day, need, type CrabyCtx } from './craby.js'
 
 /**
- * Copiloto · Etapa 3: CAMBIOS EN TODO EL PANEL, con confirmación.
+ * Cometa · Etapa 3: CAMBIOS EN TODO EL PANEL, con confirmación.
  *
  * Una lista CERRADA de operaciones del panel (reservas, abonos, novedades, cotizaciones, potenciales, tareas, cupos, anuncios,
  * metas, comisiones, proveedores, productos, referidos y ajustes). Cada una es una función que el panel YA usa (`RPC` en handlers.ts):
- *  · Copiloto la prepara con `prepare_change`: se revisan sus datos (los mismos tipos del panel), el registro tiene que estar a la vista de
+ *  · Cometa la prepara con `prepare_change`: se revisan sus datos (los mismos tipos del panel), el registro tiene que estar a la vista de
  *    quien pregunta y el resumen de la tarjeta lo arma ESTE servidor con los datos reales (no el texto de la IA).
  *  · Nada se hace hasta «Confirmar». Al confirmar se ejecuta con `callRpc`, la misma puerta del panel: la misma lista permitida, el mismo
  *    rol, la misma sesión, los mismos efectos (hoja de Google, WhatsApp al cliente, Auditoría) y la base vuelve a revisar todo.
@@ -494,7 +494,7 @@ export const OPS: Record<string, OpDef> = {
   /* ---------- Ajustes ---------- */
   save_sales_guide: {
     rpc: 'save_ai_settings', area: 'Ajustes', title: 'Guardar la guía de ventas de la IA',
-    help: 'La guía que siguen Copiloto y «Sugerir respuesta» (precios clave, objeciones, cómo cerrar, tono). Reemplaza la anterior: si te piden agregar algo, parte de la guía actual.',
+    help: 'La guía que siguen Cometa y «Sugerir respuesta» (precios clave, objeciones, cómo cerrar, tono). Reemplaza la anterior: si te piden agregar algo, parte de la guía actual.',
     args: { p_guide: A('Guía', 'texto completo (hasta 6000 letras)'), p_enabled: A('IA encendida', 'se conserva', 'hide'), p_daily_limit: A('Tope diario', 'se conserva', 'hide') },
     fill: fillGuide, auto: ['p_enabled', 'p_daily_limit'], done: 'Guía de ventas guardada.',
   },
@@ -626,7 +626,7 @@ const TYPE_HINT: Partial<Record<ArgType, string>> = {
 
 type Propose = (c: CrabyCtx, kind: 'platform_op', target: string | null, params: Record<string, unknown>, summary: string, details: string[], label: { confirm: string; tone: Tone }) => Promise<string>
 
-/** Revisa los datos como el panel, pero diciendo CUÁL dato está mal (para que Copiloto lo corrija). */
+/** Revisa los datos como el panel, pero diciendo CUÁL dato está mal (para que Cometa lo corrija). */
 function checkArgs(def: OpDef, a: Args): Args {
   const rdef = RPC[def.rpc]!
   const out: Args = {}

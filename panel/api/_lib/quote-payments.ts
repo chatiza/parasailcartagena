@@ -22,7 +22,7 @@ export function quotePaidEffects(out: QuotePaidResult): void {
     waitUntil(notifyManualSale(id))
     waitUntil(syncManualToSheet(id).catch((e: unknown) => console.error('[sheets] cotización', e)))
   }
-  // Copiloto: el reporte para el grupo, uno por cotización (sus reservas comparten grupo).
+  // Cometa: el reporte para el grupo, uno por cotización (sus reservas comparten grupo).
   if (out.bookingIds[0]) waitUntil(sendSaleReport(out.bookingIds[0]))
   for (const id of out.touchedIds ?? []) waitUntil(syncManualToSheet(id).catch((e: unknown) => console.error('[sheets] cotización', e)))
 }

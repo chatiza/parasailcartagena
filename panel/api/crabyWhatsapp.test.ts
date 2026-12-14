@@ -9,7 +9,7 @@ import { ApiError, json } from './_lib/http.js'
 import type { Session } from './_lib/admin/session.js'
 
 /**
- * Copiloto en WhatsApp (número exclusivo del equipo con la API oficial de Meta). Un «mundo» falso (Supabase con sus reglas, Meta y Claude
+ * Cometa en WhatsApp (número exclusivo del equipo con la API oficial de Meta). Un «mundo» falso (Supabase con sus reglas, Meta y Claude
  * guionado): firma del aviso, verificación, vinculación, quien no está vinculado, consultas, acciones con botones (confirmar, cancelar,
  * doble toque, de otra persona), duplicados y atrasados, resúmenes con la regla de las 24 horas y conectar.
  */
@@ -98,7 +98,7 @@ beforeEach(() => {
     if (u.startsWith('https://graph.facebook.com/')) {
       const path = u.slice(GRAPH.length + 1)
       meta.push({ path, body: body ?? {}, auth })
-      if (path.startsWith(`${PHONE_ID}?fields=`)) return ok({ id: PHONE_ID, display_phone_number: '+57 300 111 2233', verified_name: 'Copiloto Parasail Cartagena', quality_rating: 'GREEN' })
+      if (path.startsWith(`${PHONE_ID}?fields=`)) return ok({ id: PHONE_ID, display_phone_number: '+57 300 111 2233', verified_name: 'Cometa Parasail Cartagena', quality_rating: 'GREEN' })
       if (path === `${PHONE_ID}/messages`) {
         expect(auth).toBe(`Bearer ${TOKEN}`)
         if (body?.status === 'read') return ok({ success: true })
@@ -220,11 +220,11 @@ const msg = (from: string, body: string) => ({ from, id: `wamid.in${++mid}`, tim
 const tap = (from: string, id: string) => ({ from, id: `wamid.in${++mid}`, timestamp: now(), type: 'interactive', interactive: { type: 'button_reply', button_reply: { id, title: 'x' } } })
 const cfg = () => waConfig()!
 const send = (m: ReturnType<typeof msg> | ReturnType<typeof tap>, name = 'Laura') => processMessage(cfg(), m, name)
-/** Lo que Copiloto le mandó a ese WhatsApp: los textos, y de los mensajes con botones, el cuerpo. */
+/** Lo que Cometa le mandó a ese WhatsApp: los textos, y de los mensajes con botones, el cuerpo. */
 const out = (to?: string) => meta.filter((c) => c.path === `${PHONE_ID}/messages` && !c.body.status && (to === undefined || c.body.to === to))
 const texts = (to?: string) => out(to).map((c) => String((c.body.text as { body?: string } | undefined)?.body ?? ((c.body.interactive as { body?: { text?: string } } | undefined)?.body?.text) ?? ''))
 const rpcCalls = (fn: string) => sb.filter((c) => c.url.endsWith(`/rpc/${fn}`))
-/** Vincula ese WhatsApp con el código solo (el formato «Copiloto CÓDIGO» del enlace del panel lo prueba «vinculación segura»). */
+/** Vincula ese WhatsApp con el código solo (el formato «Cometa CÓDIGO» del enlace del panel lo prueba «vinculación segura»). */
 const link = async (who: keyof typeof WA, code: string) => {
   await send(msg(WA[who], code))
   meta = []
@@ -247,7 +247,7 @@ describe('el aviso de Meta', () => {
     expect(texts(WA.stranger)[0]).toContain('solo para el equipo')
   })
 
-  it('solo atiende al número de Copiloto (los demás números de la cuenta se ignoran)', async () => {
+  it('solo atiende al número de Cometa (los demás números de la cuenta se ignoran)', async () => {
     await processWebhook(cfg(), JSON.parse(payload('999')) as never)
     expect(out()).toHaveLength(0)
     expect(rpcCalls('craby_wa_seen')).toHaveLength(0)
@@ -272,9 +272,9 @@ describe('el aviso de Meta', () => {
 
 describe('vinculación segura', () => {
   it('el asesor manda el código que dejó escrito el enlace del panel y queda identificado por su WhatsApp', async () => {
-    await send(msg(WA.laura, 'Copiloto LAURA234'))
+    await send(msg(WA.laura, 'Cometa LAURA234'))
     expect(rpcCalls('craby_wa_link_claim')[0]!.body).toEqual({ p_code: 'LAURA234', p_wa: WA.laura, p_name: 'Laura' })
-    expect(texts(WA.laura)[0]).toContain('Tu WhatsApp quedó vinculado a Copiloto como asesor')
+    expect(texts(WA.laura)[0]).toContain('Tu WhatsApp quedó vinculado a Cometa como asesor')
     // Y el menú con botones para empezar.
     const menu = out(WA.laura).pop()!.body.interactive as { action: { buttons: { reply: { id: string } }[] } }
     expect(menu.action.buttons.map((b) => b.reply.id)).toEqual(['cmd:hoy', 'cmd:pendientes', 'cmd:ventas'])
@@ -330,7 +330,7 @@ describe('vinculación segura', () => {
   })
 })
 
-describe('consultas: el mismo Copiloto, con la sesión de la persona', () => {
+describe('consultas: el mismo Cometa, con la sesión de la persona', () => {
   it('responde con las herramientas del panel como esa persona; el mensaje para el cliente sale aparte', async () => {
     await link('laura', 'LAURA234')
     script = [[toolUse('get_today_agenda', {})], [text('Tienes **1 seguimiento atrasado**.\n```mensaje\nHola Ana 👋 ¿seguimos?\n```\nEscríbele hoy.')]]
@@ -404,7 +404,7 @@ describe('acciones con confirmación (botones de WhatsApp)', () => {
     return actions[0]!
   }
 
-  it('Copiloto la PREPARA (no la hace): llega con los botones Confirmar y Cancelar, y queda anotada como de WhatsApp', async () => {
+  it('Cometa la PREPARA (no la hace): llega con los botones Confirmar y Cancelar, y queda anotada como de WhatsApp', async () => {
     const a = await prepare()
     expect(a).toMatchObject({ user: 'u2', kind: 'prospect_followup', channel: 'whatsapp', status: 'pending' })
     expect(rpcCalls('prospect_followup')).toHaveLength(0)
@@ -499,7 +499,7 @@ describe('resúmenes programados y la regla de las 24 horas', () => {
     expect(notif['u2:evening']).toBe('failed:template:outside_window')
   })
 
-  it('el botón «Ver detalle» de la plantilla del cierre: Copiloto responde el cierre completo', async () => {
+  it('el botón «Ver detalle» de la plantilla del cierre: Cometa responde el cierre completo', async () => {
     await link('laura', 'LAURA234')
     await send({ from: WA.laura, id: 'wamid.tpl', timestamp: now(), type: 'button', button: { payload: 'cmd:cierre', text: 'Ver detalle' } } as never)
     expect(texts(WA.laura)[0]).toContain('*Cierre del día, Laura*')
@@ -519,7 +519,7 @@ describe('conectar (administrador)', () => {
   it('sin el id de la app: verifica el número, lo guarda y deja el aviso como paso manual; las llaves nunca salen', async () => {
     const r = (await (await whatsappConnect(admin)).json()) as Record<string, unknown>
     expect(r).toMatchObject({ display_phone: '+57 300 111 2233', subscribed: 'manual', webhook: 'manual', session_ok: true })
-    expect(rpcCalls('craby_wa_set_number')[0]!.body).toEqual({ p_display: '+57 300 111 2233', p_digits: '573001112233', p_name: 'Copiloto Parasail Cartagena' })
+    expect(rpcCalls('craby_wa_set_number')[0]!.body).toEqual({ p_display: '+57 300 111 2233', p_digits: '573001112233', p_name: 'Cometa Parasail Cartagena' })
     expect(JSON.stringify(r)).not.toContain(TOKEN)
     expect(JSON.stringify(r)).not.toContain(SECRET)
   })
@@ -539,7 +539,7 @@ describe('conectar (administrador)', () => {
     await expect(whatsappConnect(advisor)).rejects.toMatchObject({ status: 403 })
     await expect(whatsappAdmin(advisor)).rejects.toMatchObject({ status: 403 })
     const c = (await (await whatsappCode(advisor)).json()) as { link: string }
-    expect(c.link).toBe('https://wa.me/573001112233?text=Copiloto%20LAURA234')
+    expect(c.link).toBe('https://wa.me/573001112233?text=Cometa%20LAURA234')
   })
 })
 
@@ -562,7 +562,7 @@ describe('formato y comandos', () => {
     expect(t).toContain('Vence en 15 minutos')
   })
 
-  it('palabras sueltas conocidas son atajos; las preguntas normales van a Copiloto', () => {
+  it('palabras sueltas conocidas son atajos; las preguntas normales van a Cometa', () => {
     expect(parseCommand('Hoy')).toEqual(['hoy', ''])
     expect(parseCommand('mañana!')).toEqual(['manana', ''])
     expect(parseCommand('/cupos parasail sábado')).toEqual(['cupos', 'parasail sábado'])

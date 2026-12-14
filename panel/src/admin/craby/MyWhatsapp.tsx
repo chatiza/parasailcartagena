@@ -5,8 +5,8 @@ import { useAction, useQuery } from '../hooks'
 import { Button, LINK_BTN_MD, Notice } from '../ui'
 
 /**
- * Copiloto → WhatsApp: cada persona vincula SU WhatsApp con un código de un solo uso (vence en 10 minutos) que le manda al número exclusivo
- * de Copiloto, elige si recibe los resúmenes y puede desvincularlo. Copiloto la reconoce por su WhatsApp (el celular que verifica Meta) y le
+ * Cometa → WhatsApp: cada persona vincula SU WhatsApp con un código de un solo uso (vence en 10 minutos) que le manda al número exclusivo
+ * de Cometa, elige si recibe los resúmenes y puede desvincularlo. Cometa la reconoce por su WhatsApp (el celular que verifica Meta) y le
  * responde con sus mismos permisos del panel.
  */
 
@@ -57,16 +57,16 @@ export function MyWhatsapp({ isAdmin, onSettings }: { isAdmin: boolean; onSettin
   return (
     <section aria-labelledby="wa-title" className="space-y-3 text-sm">
       <div className="rounded-2xl bg-white p-3.5 ring-1 ring-navy/10">
-        <h3 id="wa-title" className="font-brand text-lg text-navy">Copiloto en WhatsApp</h3>
+        <h3 id="wa-title" className="font-brand text-lg text-navy">Cometa en WhatsApp</h3>
         <p className="mt-1 text-slate-700">
-          El mismo Copiloto en el WhatsApp de siempre, por un número solo para el equipo (no el de clientes). Confirmas lo que te prepare con un botón.
+          El mismo Cometa en el WhatsApp de siempre, por un número solo para el equipo (no el de clientes). Confirmas lo que te prepare con un botón.
         </p>
       </div>
 
       {off ? (
         <Notice tone="info">
           {isAdmin ? (
-            <>Todavía no está conectado. Conéctalo en <button type="button" className="font-bold text-deep underline" onClick={onSettings}>Ajustes → Asistente IA → Copiloto en WhatsApp</button>.</>
+            <>Todavía no está conectado. Conéctalo en <button type="button" className="font-bold text-deep underline" onClick={onSettings}>Ajustes → Asistente IA → Cometa en WhatsApp</button>.</>
           ) : (
             'Todavía no está encendido: el administrador lo conecta en el panel.'
           )}
@@ -90,13 +90,13 @@ export function MyWhatsapp({ isAdmin, onSettings }: { isAdmin: boolean; onSettin
             <label className="flex items-start gap-2.5 font-bold text-navy">
               <input type="checkbox" className="mt-0.5 size-4" checked={d.notify_sales !== false} onChange={(e) => void sales.run(e.target.checked)} />
               <span>Reporte de cada venta
-                <span className="block text-xs font-medium text-slate-600">Te llega listo para reenviar al grupo del proveedor (si le escribiste a Copiloto en las últimas 24 horas). Te llegan tus ventas (y todas si eres administrador).</span></span>
+                <span className="block text-xs font-medium text-slate-600">Te llega listo para reenviar al grupo del proveedor (si le escribiste a Cometa en las últimas 24 horas). Te llegan tus ventas (y todas si eres administrador).</span></span>
             </label>
           </fieldset>
           {sales.error && <Notice tone="danger">{sales.error}</Notice>}
-          <p className="text-xs text-slate-600">Si no le has escrito a Copiloto en las últimas 24 horas, el resumen te llega corto, con un botón «Ver detalle» (regla de WhatsApp).</p>
+          <p className="text-xs text-slate-600">Si no le has escrito a Cometa en las últimas 24 horas, el resumen te llega corto, con un botón «Ver detalle» (regla de WhatsApp).</p>
           {prefs.error && <Notice tone="danger">{prefs.error}</Notice>}
-          <Button busy={unlink.busy} onClick={() => { if (window.confirm('¿Desvincular tu WhatsApp? Copiloto dejará de responderte allí y se borra la conversación.')) void unlink.run() }}>
+          <Button busy={unlink.busy} onClick={() => { if (window.confirm('¿Desvincular tu WhatsApp? Cometa dejará de responderte allí y se borra la conversación.')) void unlink.run() }}>
             <Link2Off className="size-4" aria-hidden /> Desvincular WhatsApp
           </Button>
           {unlink.error && <Notice tone="danger">{unlink.error}</Notice>}
@@ -111,14 +111,14 @@ export function MyWhatsapp({ isAdmin, onSettings }: { isAdmin: boolean; onSettin
                 <a className={LINK_BTN_MD} href={code.link} target="_blank" rel="noreferrer"><ExternalLink className="size-4" aria-hidden /> Abrir WhatsApp y vincular</a>
               )}
               <p className="text-xs text-slate-600">
-                Se abre el chat con Copiloto ({code.display_phone ?? `+${code.phone_digits}`}) con el código ya escrito: solo toca «Enviar». Hazlo desde
+                Se abre el chat con Cometa ({code.display_phone ?? `+${code.phone_digits}`}) con el código ya escrito: solo toca «Enviar». Hazlo desde
                 TU WhatsApp: ese número queda vinculado a tu cuenta. Sirve una sola vez.
               </p>
               <p role="status" className="text-xs font-bold text-slate-500">Esperando a que lo mandes…</p>
             </>
           ) : (
             <>
-              <p className="text-slate-700">Pide un código y mándaselo a Copiloto desde tu WhatsApp. Sirve una sola vez y vence en 10 minutos.</p>
+              <p className="text-slate-700">Pide un código y mándaselo a Cometa desde tu WhatsApp. Sirve una sola vez y vence en 10 minutos.</p>
               <Button variant="primary" busy={ask.busy} onClick={() => void ask.run()}>{code ? 'Pedir otro código' : 'Vincular mi WhatsApp'}</Button>
               {code && <p className="text-xs font-semibold text-amber-800">Ese código ya venció.</p>}
             </>
@@ -129,7 +129,7 @@ export function MyWhatsapp({ isAdmin, onSettings }: { isAdmin: boolean; onSettin
 
       <p className="flex items-start gap-1.5 text-xs text-slate-600">
         <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-deep" aria-hidden />
-        Copiloto te reconoce por tu número de WhatsApp. Si pierdes el celular o cambias de número, desvincúlalo aquí o pídeselo al administrador.
+        Cometa te reconoce por tu número de WhatsApp. Si pierdes el celular o cambias de número, desvincúlalo aquí o pídeselo al administrador.
       </p>
     </section>
   )

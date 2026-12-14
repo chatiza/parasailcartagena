@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import AdminApp from './AdminApp'
 import { AnswerView } from './craby/CrabyPanel'
 
-/** Copiloto (Etapa 1) en el panel: el botón, el resumen al abrir (sin IA), el chat con tarjetas y mensajes para copiar, y sus ajustes. */
+/** Cometa (Etapa 1) en el panel: el botón, el resumen al abrir (sin IA), el chat con tarjetas y mensajes para copiar, y sus ajustes. */
 
 const BK = 'b0000000-0000-4000-8000-000000000001'
 const QID = 'd0000000-0000-4000-8000-000000000001'
@@ -109,11 +109,11 @@ beforeEach(() => {
     }
     if (path === 'telegram') return ok(tgAdmin)
     if (path === 'whatsapp/me') return ok(waMe)
-    if (path === 'whatsapp/code') return ok({ code: 'LAURA234', expires_at: inMinutes(10), phone_digits: '573001112233', display_phone: '+57 300 1112233', link: 'https://wa.me/573001112233?text=Copiloto%20LAURA234' })
+    if (path === 'whatsapp/code') return ok({ code: 'LAURA234', expires_at: inMinutes(10), phone_digits: '573001112233', display_phone: '+57 300 1112233', link: 'https://wa.me/573001112233?text=Cometa%20LAURA234' })
     if (path === 'whatsapp/unlink') return ok({ ok: true })
     if (path === 'whatsapp/connect') {
-      waAdmin = { ...waAdmin, settings: { ...(waAdmin.settings as object), phone_digits: '573001112233', display_phone: '+57 300 1112233', verified_name: 'Copiloto Parasail Cartagena' } }
-      return ok({ display_phone: '+57 300 1112233', verified_name: 'Copiloto Parasail Cartagena', quality: 'GREEN', subscribed: 'ok', webhook: 'manual', errors: [], session_ok: true })
+      waAdmin = { ...waAdmin, settings: { ...(waAdmin.settings as object), phone_digits: '573001112233', display_phone: '+57 300 1112233', verified_name: 'Cometa Parasail Cartagena' } }
+      return ok({ display_phone: '+57 300 1112233', verified_name: 'Cometa Parasail Cartagena', quality: 'GREEN', subscribed: 'ok', webhook: 'manual', errors: [], session_ok: true })
     }
     if (path === 'whatsapp') return ok(waAdmin)
     if (path === 'sc-card/remove-old-fields') {
@@ -131,11 +131,11 @@ afterEach(() => {
 })
 
 const openCraby = async (user: ReturnType<typeof userEvent.setup>) => {
-  await user.click(await screen.findByRole('button', { name: 'Abrir Copiloto, tu asistente' }))
-  return screen.findByRole('dialog', { name: 'Copiloto, tu asistente' })
+  await user.click(await screen.findByRole('button', { name: 'Abrir Cometa, tu asistente' }))
+  return screen.findByRole('dialog', { name: 'Cometa, tu asistente' })
 }
 
-describe('Copiloto en el panel', () => {
+describe('Cometa en el panel', () => {
   it('al abrir saluda con el resumen del día (sin IA) y sus alertas y accesos rápidos', async () => {
     window.location.hash = '#/admin/clientes'
     const user = userEvent.setup()
@@ -173,13 +173,13 @@ describe('Copiloto en el panel', () => {
     const user = userEvent.setup()
     const { unmount } = render(<AdminApp />)
     let panel = await openCraby(user)
-    await user.type(within(panel).getByLabelText('Escríbele a Copiloto'), '¿Hay cupo en el velero mañana?{Enter}')
+    await user.type(within(panel).getByLabelText('Escríbele a Cometa'), '¿Hay cupo en el velero mañana?{Enter}')
     await within(panel).findByText('Ana Ruiz (velero)')
     unmount()
     render(<AdminApp />)
     panel = await openCraby(user)
     expect(within(panel).getByText('¿Hay cupo en el velero mañana?')).toBeInTheDocument()
-    await user.type(within(panel).getByLabelText('Escríbele a Copiloto'), 'y pasado mañana{Enter}')
+    await user.type(within(panel).getByLabelText('Escríbele a Cometa'), 'y pasado mañana{Enter}')
     await waitFor(() => expect(posts.filter((p) => p.path === 'craby/ask')).toHaveLength(2))
     expect((posts[posts.length - 1]!.body.messages as unknown[]).length).toBe(3)
     await user.click(within(panel).getByRole('button', { name: 'Nueva conversación' }))
@@ -192,9 +192,9 @@ describe('Copiloto en el panel', () => {
     const user = userEvent.setup()
     render(<AdminApp />)
     const panel = await openCraby(user)
-    await user.type(within(panel).getByLabelText('Escríbele a Copiloto'), 'reservas de hoy{Enter}')
-    expect(await within(panel).findByRole('alert')).toHaveTextContent('Llegaste al tope de preguntas a Copiloto de hoy')
-    expect(within(panel).getByLabelText('Escríbele a Copiloto')).toHaveValue('reservas de hoy')
+    await user.type(within(panel).getByLabelText('Escríbele a Cometa'), 'reservas de hoy{Enter}')
+    expect(await within(panel).findByRole('alert')).toHaveTextContent('Llegaste al tope de preguntas a Cometa de hoy')
+    expect(within(panel).getByLabelText('Escríbele a Cometa')).toHaveValue('reservas de hoy')
   })
 
   it('el administrador tiene «¿Cómo vamos hoy?»', async () => {
@@ -211,16 +211,16 @@ describe('Copiloto en el panel', () => {
     window.location.hash = '#/admin/clientes'
     const { unmount } = render(<AdminApp />)
     await screen.findAllByText('Laura Asesora')
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Abrir Copiloto, tu asistente' })).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Abrir Cometa, tu asistente' })).not.toBeInTheDocument())
     unmount()
     status = { ...status, enabled: true, configured: false }
     render(<AdminApp />)
     await screen.findAllByText('Laura Asesora')
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Abrir Copiloto, tu asistente' })).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Abrir Cometa, tu asistente' })).not.toBeInTheDocument())
   })
 })
 
-describe('Una respuesta de Copiloto', () => {
+describe('Una respuesta de Cometa', () => {
   it('sin HTML: lo que venga se muestra como texto', () => {
     render(<AnswerView turn={{ role: 'assistant', text: '<img src=x onerror=alert(1)> **ok**' }} onOpen={() => undefined} />)
     expect(screen.getByText(/<img src=x onerror=alert\(1\)>/)).toBeInTheDocument()
@@ -228,12 +228,12 @@ describe('Una respuesta de Copiloto', () => {
   })
 })
 
-describe('Ajustes → Asistente IA: Copiloto y la ficha en Superchat', () => {
+describe('Ajustes → Asistente IA: Cometa y la ficha en Superchat', () => {
   beforeEach(() => {
     role = 'admin'
   })
 
-  it('Copiloto: encendido, tope propio, uso y lo que más consulta el equipo', async () => {
+  it('Cometa: encendido, tope propio, uso y lo que más consulta el equipo', async () => {
     window.location.hash = '#/admin/asistente-ia'
     const user = userEvent.setup()
     render(<AdminApp />)
@@ -244,7 +244,7 @@ describe('Ajustes → Asistente IA: Copiloto y la ficha en Superchat', () => {
     const limit = screen.getByLabelText('Preguntas por persona al día')
     await user.clear(limit)
     await user.type(limit, '25')
-    await user.click(screen.getByRole('checkbox', { name: /Copiloto encendido/ }))
+    await user.click(screen.getByRole('checkbox', { name: /Cometa encendido/ }))
     const form = limit.closest('form')!
     await user.click(within(form).getByRole('button', { name: 'Guardar' }))
     await waitFor(() => expect(posts.find((p) => p.path === 'rpc/save_copilot_settings')?.body).toEqual({ p_enabled: false, p_limit: 25 }))
@@ -267,17 +267,17 @@ describe('Ajustes → Asistente IA: Copiloto y la ficha en Superchat', () => {
   })
 })
 
-describe('Copiloto: acciones con confirmación', () => {
+describe('Cometa: acciones con confirmación', () => {
   const askFor = async (user: ReturnType<typeof userEvent.setup>) => {
     window.location.hash = '#/admin/clientes'
     render(<AdminApp />)
     const panel = await openCraby(user)
-    await user.type(within(panel).getByLabelText('Escríbele a Copiloto'), 'ya le escribí a Ana, y mándale la cotización a Luis{Enter}')
+    await user.type(within(panel).getByLabelText('Escríbele a Cometa'), 'ya le escribí a Ana, y mándale la cotización a Luis{Enter}')
     await within(panel).findByText('Te dejé listas dos cosas. Confírmalas si están bien:')
     return panel
   }
 
-  it('la acción preparada no se hace sola: aparece con «Confirmar»; al confirmar lo dice el panel, y Copiloto se entera', async () => {
+  it('la acción preparada no se hace sola: aparece con «Confirmar»; al confirmar lo dice el panel, y Cometa se entera', async () => {
     answer = ACTIONS_ANSWER()
     const user = userEvent.setup()
     const panel = await askFor(user)
@@ -290,8 +290,8 @@ describe('Copiloto: acciones con confirmación', () => {
     expect(await within(card).findByText('Seguimiento registrado. El próximo quedó para el vie 20 nov.')).toBeInTheDocument()
     expect(card).toHaveTextContent('Hecho')
     expect(posts.find((p) => p.path === `craby/actions/${AFOLLOW}/confirm`)).toBeTruthy()
-    // La próxima pregunta lleva cómo salió cada acción (Copiloto no se queda con lo que dijo).
-    await user.type(within(panel).getByLabelText('Escríbele a Copiloto'), '¿y ahora?{Enter}')
+    // La próxima pregunta lleva cómo salió cada acción (Cometa no se queda con lo que dijo).
+    await user.type(within(panel).getByLabelText('Escríbele a Cometa'), '¿y ahora?{Enter}')
     await waitFor(() => expect(posts.filter((p) => p.path === 'craby/ask')).toHaveLength(2))
     const sent = (posts.filter((p) => p.path === 'craby/ask')[1]!.body.messages as { role: string; text: string }[])[1]!.text
     expect(sent).toContain('«Registrar seguimiento de Ana Ruiz y agendar el próximo para el vie 20 nov»: confirmada y hecha (el panel respondió: Seguimiento registrado.')
@@ -331,25 +331,25 @@ describe('Copiloto: acciones con confirmación', () => {
     await waitFor(() => expect(posts.some((p) => p.path === `quotes/${QID}/send` && p.body.step === 1)).toBe(true))
   })
 
-  it('el administrador ve en Ajustes lo que hizo Copiloto', async () => {
+  it('el administrador ve en Ajustes lo que hizo Cometa', async () => {
     role = 'admin'
     window.location.hash = '#/admin/asistente-ia'
     render(<AdminApp />)
     expect(await screen.findByText(/7 hechas/)).toBeInTheDocument()
-    const log = screen.getByRole('list', { name: 'Últimas acciones de Copiloto' })
+    const log = screen.getByRole('list', { name: 'Últimas acciones de Cometa' })
     expect(log).toHaveTextContent('HechaRegistrar seguimiento de Ana Ruiz')
     expect(log).toHaveTextContent('FallóEnviar la plantilla «recordatorio» a Luis')
     expect(log).toHaveTextContent('Pedro Asesor')
   })
 })
 
-describe('Copiloto en Telegram', () => {
+describe('Cometa en Telegram', () => {
   it('«Mi Telegram»: pide un código de un solo uso con el enlace al bot y muestra cuando quedó vinculado', async () => {
     const user = userEvent.setup()
     render(<AdminApp />)
     const panel = await openCraby(user)
-    await user.click(within(panel).getByRole('button', { name: 'Copiloto en Telegram y WhatsApp' }))
-    expect(await within(panel).findByText(/El mismo Copiloto en tu celular/)).toBeInTheDocument()
+    await user.click(within(panel).getByRole('button', { name: 'Cometa en Telegram y WhatsApp' }))
+    expect(await within(panel).findByText(/El mismo Cometa en tu celular/)).toBeInTheDocument()
     await user.click(within(panel).getByRole('button', { name: 'Vincular mi Telegram' }))
     expect(await within(panel).findByText('LAURA234')).toBeInTheDocument()
     expect(within(panel).getByRole('link', { name: /Abrir Telegram y vincular/ })).toHaveAttribute('href', 'https://t.me/copilotoparasail_bot?start=LAURA234')
@@ -364,7 +364,7 @@ describe('Copiloto en Telegram', () => {
     await waitFor(() => expect(posts.some((p) => p.path === 'telegram/unlink')).toBe(true))
     // Volver al chat.
     await user.click(within(panel).getByRole('button', { name: 'Volver al chat' }))
-    expect(within(panel).getByLabelText('Escríbele a Copiloto')).toBeInTheDocument()
+    expect(within(panel).getByLabelText('Escríbele a Cometa')).toBeInTheDocument()
   }, 15_000)
 
   it('si no está encendido, el asesor lo sabe y no puede pedir códigos', async () => {
@@ -372,7 +372,7 @@ describe('Copiloto en Telegram', () => {
     const user = userEvent.setup()
     render(<AdminApp />)
     const panel = await openCraby(user)
-    await user.click(within(panel).getByRole('button', { name: 'Copiloto en Telegram y WhatsApp' }))
+    await user.click(within(panel).getByRole('button', { name: 'Cometa en Telegram y WhatsApp' }))
     expect(await within(panel).findByText(/el administrador lo conecta en el panel/)).toBeInTheDocument()
     expect(within(panel).queryByRole('button', { name: 'Vincular mi Telegram' })).not.toBeInTheDocument()
   })
@@ -384,7 +384,7 @@ describe('Copiloto en Telegram', () => {
     render(<AdminApp />)
     expect(await screen.findByText(/9 resúmenes enviados · 1 fallaron · 4 acciones preparadas desde Telegram · 1 persona vinculada/)).toBeInTheDocument()
     expect(screen.getByText(/Wrong response from the webhook: 500/)).toBeInTheDocument()
-    const people = screen.getByRole('list', { name: 'Personas vinculadas a Copiloto por Telegram' })
+    const people = screen.getByRole('list', { name: 'Personas vinculadas a Cometa por Telegram' })
     expect(people).toHaveTextContent('ActivoLaura Asesora · asesor')
     expect(people).toHaveTextContent('12 preguntas en 7 días')
     expect(people).toHaveTextContent('RevocadoPedro Asesor')
@@ -413,20 +413,20 @@ describe('Copiloto en Telegram', () => {
   })
 })
 
-describe('Copiloto en WhatsApp', () => {
-  it('«Mi WhatsApp»: el código abre el chat con Copiloto ya escrito; vinculado, muestra el número enmascarado, los resúmenes y desvincular', async () => {
+describe('Cometa en WhatsApp', () => {
+  it('«Mi WhatsApp»: el código abre el chat con Cometa ya escrito; vinculado, muestra el número enmascarado, los resúmenes y desvincular', async () => {
     const user = userEvent.setup()
     render(<AdminApp />)
     const panel = await openCraby(user)
-    await user.click(within(panel).getByRole('button', { name: 'Copiloto en Telegram y WhatsApp' }))
+    await user.click(within(panel).getByRole('button', { name: 'Cometa en Telegram y WhatsApp' }))
     expect(await within(panel).findByText(/por un número solo para el equipo/)).toBeInTheDocument()
     await user.click(within(panel).getByRole('button', { name: 'Vincular mi WhatsApp' }))
     expect(await within(panel).findByText('LAURA234')).toBeInTheDocument()
-    expect(within(panel).getByRole('link', { name: /Abrir WhatsApp y vincular/ })).toHaveAttribute('href', 'https://wa.me/573001112233?text=Copiloto%20LAURA234')
+    expect(within(panel).getByRole('link', { name: /Abrir WhatsApp y vincular/ })).toHaveAttribute('href', 'https://wa.me/573001112233?text=Cometa%20LAURA234')
     waMe = { ...waMe, linked: true, wa_id: '573005556677', linked_at: '2026-11-18T15:00:00Z' }
     expect(await within(panel).findByText(/Vinculado con \+57 300 •••• 677/, {}, { timeout: 6000 })).toBeInTheDocument()
     expect(panel).toHaveTextContent('el resumen te llega corto, con un botón «Ver detalle»')
-    const wa = within(panel).getByRole('region', { name: 'Copiloto en WhatsApp' })
+    const wa = within(panel).getByRole('region', { name: 'Cometa en WhatsApp' })
     await user.click(within(wa).getByRole('checkbox', { name: /Resumen de la mañana/ }))
     await waitFor(() => expect(posts.find((p) => p.path === 'rpc/craby_wa_set_my_notifications')?.body).toEqual({ p_morning: false, p_evening: true }))
     vi.stubGlobal('confirm', () => true)
@@ -450,7 +450,7 @@ describe('Copiloto en WhatsApp', () => {
     // Sin el id de la app, los datos para registrar el aviso a mano en Meta.
     expect(screen.getByText('https://parasail.test/api/admin/whatsapp/webhook')).toBeInTheDocument()
     expect(screen.getByText('clave-de-ejemplo')).toBeInTheDocument()
-    const people = screen.getByRole('list', { name: 'Personas vinculadas a Copiloto por WhatsApp' })
+    const people = screen.getByRole('list', { name: 'Personas vinculadas a Cometa por WhatsApp' })
     expect(people).toHaveTextContent('+57 300 •••• 677 (Lau)')
     expect(people).not.toHaveTextContent('5556677')
     const tgConnect = screen.getAllByRole('button', { name: 'Conectar' })
@@ -460,7 +460,7 @@ describe('Copiloto en WhatsApp', () => {
     expect(screen.getByText(/Aviso registrado: ✋ hazlo a mano en Meta/)).toBeInTheDocument()
     await user.type(screen.getByLabelText('Plantilla (fuera de las 24 horas)', { selector: '#wa-tpl-morning' }), 'craby_resumen_manana')
     const form = screen.getByLabelText('Hora del resumen de la mañana por WhatsApp').closest('form')!
-    await user.click(within(form).getByRole('checkbox', { name: /Copiloto en WhatsApp encendido/ }))
+    await user.click(within(form).getByRole('checkbox', { name: /Cometa en WhatsApp encendido/ }))
     await user.click(within(form).getByRole('button', { name: 'Guardar' }))
     await waitFor(() => expect(posts.find((p) => p.path === 'rpc/save_craby_wa_settings')?.body).toEqual({
       p_enabled: true, p_morning_on: true, p_morning_at: '07:30', p_evening_on: true, p_evening_at: '19:00',

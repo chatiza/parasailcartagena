@@ -8,12 +8,12 @@ import { sendTemplate, sendText, waConfig, WhatsappError } from './cloud.js'
 import { htmlToWa } from './format.js'
 
 /**
- * Los resúmenes programados de Copiloto por WhatsApp (mañana y cierre del día), SIN IA: los mismos de Telegram, consultados con la sesión de
+ * Los resúmenes programados de Cometa por WhatsApp (mañana y cierre del día), SIN IA: los mismos de Telegram, consultados con la sesión de
  * cada persona (cada asesor ve lo suyo).
  *
- * La regla de las 24 horas de WhatsApp: si la persona le escribió a Copiloto en las últimas 24 horas, el resumen sale completo como texto
+ * La regla de las 24 horas de WhatsApp: si la persona le escribió a Cometa en las últimas 24 horas, el resumen sale completo como texto
  * (gratis). Si no, sale con la plantilla aprobada que configure el administrador (la cobra Meta): su nombre, el resumen en una línea y un
- * botón «Ver detalle» que, al tocarlo, abre la ventana y Copiloto responde con el resumen completo. Sin plantilla, ese día no le llega.
+ * botón «Ver detalle» que, al tocarlo, abre la ventana y Cometa responde con el resumen completo. Sin plantilla, ese día no le llega.
  */
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
@@ -73,9 +73,9 @@ export async function runWhatsappSummaries(max = 6): Promise<{ sent: number; fai
         const code = e instanceof WhatsappError ? `meta_${e.code || e.status}` : e instanceof ApiError ? e.code : 'error'
         await rpc('craby_wa_notification_done', { p_user: u.user_id, p_kind: kind, p_status: 'failed', p_via: via, p_error: code }).catch(() => undefined)
         const why = code === 'outside_window'
-          ? 'no le ha escrito a Copiloto en 24 horas y no hay plantilla configurada'
+          ? 'no le ha escrito a Cometa en 24 horas y no hay plantilla configurada'
           : e instanceof WhatsappError ? e.description : code
-        await logIntegration('craby_whatsapp', code === 'outside_window' ? 'info' : 'warning', `Resumen ${kind === 'morning' ? 'de la mañana' : 'del cierre'} de Copiloto por WhatsApp NO salió para ${u.name} (${why})`, {
+        await logIntegration('craby_whatsapp', code === 'outside_window' ? 'info' : 'warning', `Resumen ${kind === 'morning' ? 'de la mañana' : 'del cierre'} de Cometa por WhatsApp NO salió para ${u.name} (${why})`, {
           detail: { user: u.user_id, kind, code },
         })
       }

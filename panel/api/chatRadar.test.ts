@@ -9,7 +9,7 @@ import type { Session } from './_lib/admin/session.js'
 
 /**
  * RADAR DE CHATS: quién habló de último en cada chat (sin responder / me dejó en visto), la IA que saca intención y fechas, la tarea que lee
- * Superchat (solo GET) y guarda en la base, los avisos de mensajes y la herramienta de Copiloto.
+ * Superchat (solo GET) y guarda en la base, los avisos de mensajes y la herramienta de Cometa.
  */
 
 const SB = 'https://sb.test'
@@ -174,7 +174,7 @@ describe('avisos de Superchat', () => {
   })
 })
 
-describe('Copiloto: get_chat_radar', () => {
+describe('Cometa: get_chat_radar', () => {
   const advisor = { token: 'jwt-asesor', me: { id: 'u2', role: 'advisor', full_name: 'Laura Asesora', provider_id: null, provider_name: null }, setCookies: [] } as unknown as Session
   const tool = () => {
     const ctx = new CrabyCtx(advisor, Date.now() + 30_000)

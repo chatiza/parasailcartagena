@@ -6,7 +6,7 @@ import { useAction, useQuery } from '../hooks'
 import { Button, Notice, TextInput } from '../ui'
 
 /**
- * Ajustes → Asistente IA → Copiloto en Telegram (solo el administrador): conectar el bot, encenderlo, las horas de los resúmenes, quién está
+ * Ajustes → Asistente IA → Cometa en Telegram (solo el administrador): conectar el bot, encenderlo, las horas de los resúmenes, quién está
  * vinculado (y revocarlo), la actividad de la semana y los errores del aviso de Telegram. La llave del bot nunca pasa por aquí: vive en
  * Vercel (TELEGRAM_BOT_TOKEN).
  */
@@ -43,7 +43,7 @@ function ScheduleForm({ s, onSaved }: { s: TgSettings; onSaved: () => void }) {
     <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void save.run() }}>
       <label className="flex items-start gap-2.5 text-sm font-bold text-navy">
         <input type="checkbox" className="mt-0.5 size-4" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
-        <span>Copiloto en Telegram encendido<span className="block text-xs font-medium text-slate-600">Apagado, el bot no responde a nadie (ni siquiera a quien ya está vinculado) y no se pueden pedir códigos.</span></span>
+        <span>Cometa en Telegram encendido<span className="block text-xs font-medium text-slate-600">Apagado, el bot no responde a nadie (ni siquiera a quien ya está vinculado) y no se pueden pedir códigos.</span></span>
       </label>
       <div className="grid gap-3 sm:grid-cols-2">
         <fieldset className="space-y-1.5 rounded-2xl bg-sea-50 p-3">
@@ -80,7 +80,7 @@ export function TelegramSettings() {
     res.reload()
   })
   const revoke = useAction(async (row: LinkRow) => {
-    if (!window.confirm(`¿Revocar el acceso de ${row.name} a Copiloto por Telegram? Deja de responderle y se borra su conversación. Puede volver a vincularse con un código nuevo.`)) return
+    if (!window.confirm(`¿Revocar el acceso de ${row.name} a Cometa por Telegram? Deja de responderle y se borra su conversación. Puede volver a vincularse con un código nuevo.`)) return
     await api.post('telegram/unlink', { user_id: row.user_id })
     res.reload()
   })
@@ -93,8 +93,8 @@ export function TelegramSettings() {
   return (
     <div className="space-y-4 text-sm">
       <p className="text-slate-700">
-        El mismo Copiloto desde Telegram: cada persona vincula su cuenta con un código desde el botón Copiloto (ícono del avión de papel) y el bot le
-        responde con sus mismos permisos del panel. Lo que Copiloto prepare llega con botones para confirmar o cancelar; nada se hace sin confirmar.
+        El mismo Cometa desde Telegram: cada persona vincula su cuenta con un código desde el botón Cometa (ícono del avión de papel) y el bot le
+        responde con sus mismos permisos del panel. Lo que Cometa prepare llega con botones para confirmar o cancelar; nada se hace sin confirmar.
       </p>
 
       {/* 1. El bot */}
@@ -127,7 +127,7 @@ export function TelegramSettings() {
             {result && (
               <Notice tone={result.session_ok ? 'success' : 'warning'}>
                 Bot <b>@{result.bot_username}</b> conectado: Telegram ya le avisa al panel con su secreto.{' '}
-                {result.session_ok ? 'La prueba de sesión funcionó (Copiloto puede responder con los permisos de cada persona).' : 'La prueba de sesión NO funcionó: revisa Auditoría → Errores.'}
+                {result.session_ok ? 'La prueba de sesión funcionó (Cometa puede responder con los permisos de cada persona).' : 'La prueba de sesión NO funcionó: revisa Auditoría → Errores.'}
               </Notice>
             )}
           </>
@@ -145,7 +145,7 @@ export function TelegramSettings() {
 
       {/* 4. Personas */}
       {links.length ? (
-        <ul className="divide-y divide-navy/10 rounded-2xl bg-white ring-1 ring-navy/10" aria-label="Personas vinculadas a Copiloto por Telegram">
+        <ul className="divide-y divide-navy/10 rounded-2xl bg-white ring-1 ring-navy/10" aria-label="Personas vinculadas a Cometa por Telegram">
           {links.map((l) => (
             <li key={l.user_id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5">
               <span className={l.active ? 'rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-extrabold text-emerald-900' : 'rounded-full bg-slate-100 px-2 py-0.5 text-xs font-extrabold text-slate-700'}>{l.active ? 'Activo' : 'Revocado'}</span>
@@ -167,7 +167,7 @@ export function TelegramSettings() {
       {revoke.error && <Notice tone="danger">{revoke.error}</Notice>}
       <p className="text-xs text-slate-600">
         Los errores del bot (mensajes que no salieron, resúmenes que fallaron) quedan en <b>Auditoría → Errores</b>. La conversación de cada persona se
-        guarda solo para que Copiloto la recuerde: las últimas 30 líneas, máximo 3 días, y se borra al desvincular.
+        guarda solo para que Cometa la recuerde: las últimas 30 líneas, máximo 3 días, y se borra al desvincular.
       </p>
     </div>
   )

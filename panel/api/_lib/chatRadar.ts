@@ -9,8 +9,8 @@ import { todayInColombia } from './validate.js'
 import { logIntegration } from './integration-log.js'
 
 /**
- * RADAR DE CHATS (Copiloto): lee las conversaciones de WhatsApp de la línea de la marca y deja en `chat_radar` quién habló de último (¿lo
- * dejamos en visto o nos dejó en visto?) y, con IA, si puede comprar y cuándo está en el destino. Así Copiloto (panel, Telegram, WhatsApp)
+ * RADAR DE CHATS (Cometa): lee las conversaciones de WhatsApp de la línea de la marca y deja en `chat_radar` quién habló de último (¿lo
+ * dejamos en visto o nos dejó en visto?) y, con IA, si puede comprar y cuándo está en el destino. Así Cometa (panel, Telegram, WhatsApp)
  * responde «¿a quién dejé en visto?» o «¿quién llega esta semana y no me contestó?» SIN leer Superchat en el momento (no le daría el tiempo).
  *
  * Tarea cada 15 minutos (`/api/chat-radar`, CRON_SECRET):

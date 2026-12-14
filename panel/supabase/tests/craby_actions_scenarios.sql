@@ -1,4 +1,4 @@
--- Pruebas de Copiloto · Etapa 2 (ACCIONES CON CONFIRMACIÓN): preparar, no duplicar, confirmar una sola vez, vencer, cancelar, el resultado
+-- Pruebas de Cometa · Etapa 2 (ACCIONES CON CONFIRMACIÓN): preparar, no duplicar, confirmar una sola vez, vencer, cancelar, el resultado
 -- solo del servidor, quién ve qué y el resumen del administrador. Contra Postgres real (supabase/tests/run.sh). Autónomo.
 \set ON_ERROR_STOP on
 \set QUIET on
@@ -47,7 +47,7 @@ language sql as $$ select pg_temp.q(uid, format('select craby_action_propose(%L,
 
 -- ---------- Apagado y validaciones ----------
 select pg_temp.ok(pg_temp.err(:'laura', format($$select craby_action_propose('prospect_take', %L, '{}'::jsonb, 'Tomar a Ana')$$, :'pid')) = 'copilot_off',
-  'P1. con Copiloto apagado no se prepara nada');
+  'P1. con Cometa apagado no se prepara nada');
 select pg_temp.q(:'adm', $$select save_ai_settings(true, 40, '')::text$$) as _ \gset
 select pg_temp.ok(pg_temp.err(:'laura', format($$select craby_action_propose('borrar_todo', %L, '{}'::jsonb, 'x')$$, :'pid')) = 'invalid_data', 'P2. solo acciones conocidas');
 select pg_temp.ok(pg_temp.err(:'laura', format($$select craby_action_propose('prospect_take', %L, '[]'::jsonb, 'x')$$, :'pid')) = 'invalid_data', 'P3. los datos son un objeto');

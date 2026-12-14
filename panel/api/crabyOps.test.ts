@@ -9,7 +9,7 @@ import { addDaysISO } from '../src/lib/dates.js'
 import type { Session } from './_lib/admin/session.js'
 
 /**
- * Copiloto · Etapa 3: cambios en TODO el panel. Copiloto prepara una operación de una lista cerrada (cada una es una función que el panel ya usa),
+ * Cometa · Etapa 3: cambios en TODO el panel. Cometa prepara una operación de una lista cerrada (cada una es una función que el panel ya usa),
  * se revisan sus datos y que el registro esté a la vista de quien pregunta, la tarjeta la arma el servidor y, al confirmar, se ejecuta por
  * la MISMA puerta del panel (callRpc) con la sesión de quien confirma. Más las tareas.
  */

@@ -41,7 +41,7 @@ export interface WaReply {
   drafts: string[]
 }
 
-/** El formato de Copiloto (el mismo del panel) al de WhatsApp. Los bloques ```mensaje salen como mensajes aparte. */
+/** El formato de Cometa (el mismo del panel) al de WhatsApp. Los bloques ```mensaje salen como mensajes aparte. */
 export function toWa(text: string): WaReply {
   const out: string[] = []
   const drafts: string[] = []

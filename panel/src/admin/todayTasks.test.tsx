@@ -6,7 +6,7 @@ import { addDays, todayIso } from './format'
 import type { Task } from './pages/TodayTasks'
 import { ActionCard, type CrabyAction } from './craby/CrabyPanel'
 
-/** Copiloto · Etapa 3 en el panel: las tareas en «Hoy» (las mías o las del equipo, marcar hechas, borrar, crear y asignar) y abrir lo que se creó. */
+/** Cometa · Etapa 3 en el panel: las tareas en «Hoy» (las mías o las del equipo, marcar hechas, borrar, crear y asignar) y abrir lo que se creó. */
 
 const today = todayIso()
 const ME = 'u1'
@@ -113,7 +113,7 @@ describe('Hoy → Tareas', () => {
   })
 })
 
-describe('Copiloto: lo que se creó se puede abrir', () => {
+describe('Cometa: lo que se creó se puede abrir', () => {
   const base: CrabyAction = { id: 'a1', kind: 'platform_op', summary: 'Registrar una venta nueva', details: ['Cliente: Ana Pérez · 3001234567'], confirm: 'Registrar venta', tone: 'normal', expires_at: new Date(Date.now() + 600_000).toISOString() }
 
   it('después de confirmar, el botón abre la reserva nueva', () => {

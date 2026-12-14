@@ -12,12 +12,12 @@ import { ToolInputError, day, need, type CrabyCtx } from './craby.js'
 import { buildChangeTool, buildTaskTool, executeOp, type OpenLink } from './crabyOps.js'
 
 /**
- * Copiloto · Etapa 2: acciones con confirmación.
+ * Cometa · Etapa 2: acciones con confirmación.
  *
- * Copiloto PREPARA la acción con una herramienta `prepare_*` (valida los datos con la sesión de quien pregunta y la deja pendiente en la base:
+ * Cometa PREPARA la acción con una herramienta `prepare_*` (valida los datos con la sesión de quien pregunta y la deja pendiente en la base:
  * craby_action_propose). El asesor la ve con un botón «Confirmar»; NADA se hace antes. Al confirmar, la base la toma una sola vez
  * (craby_action_claim) y aquí se ejecuta con las MISMAS funciones del panel y la misma sesión: los permisos, las reglas y la Auditoría de
- * siempre. El resultado lo anota el servidor (craby_action_finish) y es lo que ve el asesor: Copiloto nunca dice que algo se hizo.
+ * siempre. El resultado lo anota el servidor (craby_action_finish) y es lo que ve el asesor: Cometa nunca dice que algo se hizo.
  */
 
 export type ActionKind = 'prospect_followup' | 'prospect_reminder' | 'prospect_take' | 'prospect_lost' | 'prospect_assign' | 'quote_reminder' | 'quote_send' | 'prospect_template' | 'platform_op'
@@ -391,7 +391,7 @@ export async function crabyActionCancel(session: Session, id: string): Promise<R
   return json({ status: 'cancelled' })
 }
 
-/** GET /api/admin/craby/actions · las últimas acciones de Copiloto y las cuentas del mes (administrador). */
+/** GET /api/admin/craby/actions · las últimas acciones de Cometa y las cuentas del mes (administrador). */
 export async function crabyActionsRecent(session: Session): Promise<Response> {
   requireRole(session, 'admin')
   return json(await userRpc<unknown>(session.token, 'craby_actions_recent', { p_limit: 30 }))

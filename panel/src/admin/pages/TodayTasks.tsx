@@ -10,7 +10,7 @@ import { Badge, Button, Select, TextInput, cx } from '../ui'
 
 /**
  * Resumen → Hoy · Tareas: pendientes sueltos con fecha («llamar a Ana mañana para cobrar el saldo»), opcionalmente ligados a una reserva o a
- * un potencial. Cada quien ve las suyas; el administrador, las de todo el equipo (o de una persona) y puede asignar. Copiloto también las crea
+ * un potencial. Cada quien ve las suyas; el administrador, las de todo el equipo (o de una persona) y puede asignar. Cometa también las crea
  * (con «Confirmar»). La base decide quién ve, marca y borra cada una.
  */
 
@@ -118,7 +118,7 @@ export function TodayTasks({ who, team }: { who: string; team: TeamMember[] | nu
     <section id="hoy-tasks" aria-label="Tareas" className="scroll-mt-24">
       <Panel title={<span className="flex flex-wrap items-baseline gap-x-2">{teamView && !who ? 'Tareas del equipo' : 'Tus tareas'}<span className="font-sans text-sm font-bold text-navy/60">· {num(rows.length)}</span></span>} icon={ListTodo}>
         <p className="-mt-1 mb-3 text-sm text-slate-600">
-          {rows.length ? (late ? `${num(late)} ${late === 1 ? 'atrasada: va primero' : 'atrasadas: van primero'}. ` : '') + 'Márcalas hechas con el ✓. También puedes pedírselas a Copiloto («recuérdame mañana llamar a Ana»).' : 'Sin tareas pendientes. Pídele a Copiloto «recuérdame…» o agrégala aquí.'}
+          {rows.length ? (late ? `${num(late)} ${late === 1 ? 'atrasada: va primero' : 'atrasadas: van primero'}. ` : '') + 'Márcalas hechas con el ✓. También puedes pedírselas a Cometa («recuérdame mañana llamar a Ana»).' : 'Sin tareas pendientes. Pídele a Cometa «recuérdame…» o agrégala aquí.'}
         </p>
         {rows.length > 0 && <ul className="mb-3 grid gap-2 xl:grid-cols-2">{rows.map((t) => <TaskRow key={t.id} t={t} today={d.today} team={teamView && !who} onChanged={res.reload} />)}</ul>}
         {/* Sin tareas, solo el botón (el formulario no ocupa media pantalla en el celular). */}

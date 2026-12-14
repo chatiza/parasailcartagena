@@ -110,7 +110,7 @@ export async function whatsappConnect(session: Session): Promise<Response> {
     }
   }
   const okAll = sessionOk && subscribed !== 'failed' && webhook !== 'failed'
-  await logIntegration('craby_whatsapp', okAll ? 'info' : 'warning', `Copiloto en WhatsApp: número ${info.display_phone_number ?? digits} conectado por ${session.me.full_name}${okAll ? '' : ` (con problemas: ${[...errors, sessionOk ? '' : 'la prueba de sesión NO funcionó'].filter(Boolean).join('; ')})`}.`)
+  await logIntegration('craby_whatsapp', okAll ? 'info' : 'warning', `Cometa en WhatsApp: número ${info.display_phone_number ?? digits} conectado por ${session.me.full_name}${okAll ? '' : ` (con problemas: ${[...errors, sessionOk ? '' : 'la prueba de sesión NO funcionó'].filter(Boolean).join('; ')})`}.`)
   return json({
     display_phone: info.display_phone_number ?? null,
     verified_name: info.verified_name ?? null,
@@ -130,13 +130,13 @@ export async function whatsappMe(session: Session): Promise<Response> {
 
 /**
  * POST /api/admin/whatsapp/code · un código de un solo uso para vincular (vence en 10 minutos) y el enlace wa.me que abre el chat con
- * Copiloto con el código ya escrito.
+ * Cometa con el código ya escrito.
  */
 export async function whatsappCode(session: Session): Promise<Response> {
   requireRole(session, 'admin', 'advisor')
   if (!waConfig()) throw new ApiError(503, 'craby_wa_not_configured')
   const r = await userRpc<{ code: string; expires_at: string; phone_digits: string | null; display_phone: string | null }>(session.token, 'craby_wa_link_code')
-  return json({ ...r, link: r.phone_digits ? `https://wa.me/${r.phone_digits}?text=${encodeURIComponent(`Copiloto ${r.code}`)}` : null })
+  return json({ ...r, link: r.phone_digits ? `https://wa.me/${r.phone_digits}?text=${encodeURIComponent(`Cometa ${r.code}`)}` : null })
 }
 
 /** POST /api/admin/whatsapp/unlink { user_id? } · desvincular: la persona el suyo; el administrador, el de cualquiera. */

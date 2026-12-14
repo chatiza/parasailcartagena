@@ -22,6 +22,10 @@ const TEMPLATE_BY_NAME: Record<string, string> = {
   reserva_cancelada: 'SUPERCHAT_TPL_CANCEL_CUSTOMER',
   confirma_tu_reserva: 'SUPERCHAT_TPL_CONFIRM_CUSTOMER',
   cotizacion_pdf: 'SUPERCHAT_TPL_QUOTE_PDF',
+  cotizacion_por_vencer: 'SUPERCHAT_TPL_QUOTE_EXPIRY',
+  encuesta_experiencia: 'SUPERCHAT_TPL_REVIEW_REQUEST',
+  forma_de_pago: 'SUPERCHAT_TPL_PAY_CHOICE',
+  pago_pendiente_web: 'SUPERCHAT_TPL_PENDING_CUSTOMER_SITE',
 }
 const norm = (s: string | undefined) => (s ?? '').trim().toLowerCase().replace(/[\s-]+/g, '_')
 
@@ -42,8 +46,10 @@ export function GET(request: Request): Promise<Response> {
       const found = await listChannelsAndTemplates()
       if ('error' in found) return json({ error: found.error }, 502)
       const suggestedEnv: Record<string, string> = {}
-      for (const t of found.templates) {
-        const envName = TEMPLATE_BY_NAME[norm(t.name)]
+      // El Superchat es compartido con otras marcas: las de Parasail llevan el prefijo `parasail_` y mandan sobre las que no lo llevan.
+      const mine = (name: string) => name.startsWith('parasail_')
+      for (const t of [...found.templates].sort((a, b) => Number(mine(norm(a.name))) - Number(mine(norm(b.name))))) {
+        const envName = TEMPLATE_BY_NAME[norm(t.name).replace(/^parasail_/, '')]
         if (envName) suggestedEnv[envName] = t.id
       }
       const whatsapp = found.channels.filter((c) => (c.type ?? '').includes('whats'))

@@ -127,7 +127,7 @@ const TPL_STATUS: Record<string, { label: string; tone: 'success' | 'warning' | 
   rejected: { label: 'Rechazada por Meta', tone: 'danger' },
 }
 
-/** «Completa tu pago» por WhatsApp para clientes de Wompi: la plantilla `pago_pendiente_web` (botón a nuestra web), creada desde aquí. */
+/** «Completa tu pago» por WhatsApp para clientes de Wompi: la plantilla `parasail_pago_pendiente_web` (botón a nuestra web), creada desde aquí. */
 function PendingTemplate({ t, onChanged }: { t: TemplateState | undefined; onChanged: () => void }) {
   const create = useAction(async () => {
     await api.post('payment-gateway/template', {})
@@ -142,7 +142,7 @@ function PendingTemplate({ t, onChanged }: { t: TemplateState | undefined; onCha
       </div>
       <p className="text-xs font-medium text-slate-700">
         A los 10 minutos sin pagar, al cliente le llega por WhatsApp el botón «Completar pago». Con Wompi ese botón abre nuestra web (que lo lleva a su link vigente),
-        así que usa su propia plantilla, <b>pago_pendiente_web</b>, con el mismo texto que la de Bold.
+        así que usa su propia plantilla, <b>parasail_pago_pendiente_web</b>, con el mismo texto que la de Bold.
         {t?.id ? (t.source === 'env' ? ' Se usa la de SUPERCHAT_TPL_PENDING_CUSTOMER_SITE.' : ' Se usa sola apenas Meta la apruebe.') : ' Mientras no exista, solo se avisa al asesor.'}
       </p>
       {!t?.id && <Button small variant="primary" busy={create.busy} onClick={() => void create.run()}><MessageCircle className="size-4" aria-hidden /> Crear plantilla en Superchat</Button>}

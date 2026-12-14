@@ -1,4 +1,4 @@
--- Pruebas de Copiloto TE MANDA EL REPORTE DE CADA VENTA: una sola vez por venta, a quién (quien vendió y los administradores, con sus canales),
+-- Pruebas de Cometa TE MANDA EL REPORTE DE CADA VENTA: una sola vez por venta, a quién (quien vendió y los administradores, con sus canales),
 -- prender y apagar. Contra Postgres real (supabase/tests/run.sh). Autónomo.
 \set ON_ERROR_STOP on
 \set QUIET on
@@ -80,5 +80,5 @@ update telegram_links set active = false where user_id = :'adm';
 select pg_temp.ok(not exists (select 1 from craby_sale_report_recipients(:'laura') where name = 'Jaider Jefe'), 'P5. revocado: no le llega');
 update telegram_settings set enabled = false;
 update craby_wa_settings set enabled = false;
-select pg_temp.ok(not exists (select 1 from craby_sale_report_recipients(:'laura')), 'P6. con Copiloto apagado en los dos canales, a nadie');
+select pg_temp.ok(not exists (select 1 from craby_sale_report_recipients(:'laura')), 'P6. con Cometa apagado en los dos canales, a nadie');
 select pg_temp.ok(pg_temp.err(:'laura', 'select * from craby_sale_report_recipients(null)') like 'permission denied%', 'P7. saber a quién va es solo del servidor');

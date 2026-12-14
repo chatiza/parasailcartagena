@@ -10,7 +10,7 @@ import { withSession } from './telegram/session.js'
 import { sendText, waConfig, WhatsappError } from './whatsapp/cloud.js'
 
 /**
- * Copiloto te manda el reporte de cada venta: el MISMO texto del botón «Copiar reporte para el grupo» (src/admin/saleReport.ts), para pegarlo
+ * Cometa te manda el reporte de cada venta: el MISMO texto del botón «Copiar reporte para el grupo» (src/admin/saleReport.ts), para pegarlo
  * en el grupo del proveedor sin entrar al panel.
  *
  *  · Cuándo: al registrarse la venta (venta manual, cotización convertida o pagada por enlace, venta web pagada). Una sola vez por compra:
@@ -75,7 +75,7 @@ async function deliver(r: Recipient, text: string, client: string): Promise<{ tg
     out.tg = true
   }
   const wa = waConfig()
-  // WhatsApp solo deja escribir libremente si la persona le escribió a Copiloto en las últimas 24 horas.
+  // WhatsApp solo deja escribir libremente si la persona le escribió a Cometa en las últimas 24 horas.
   if (wa && r.wa_id && r.wa_window) {
     await sendText(wa, r.wa_id, `🧾 *Venta nueva${client ? ` · ${client}` : ''}*\nTe mando el reporte en el siguiente mensaje: reenvíalo o cópialo al grupo del proveedor 👇`)
     await sendText(wa, r.wa_id, text)
@@ -105,13 +105,13 @@ export async function sendSaleReport(bookingId: string): Promise<{ sent: number 
         if (d.tg || d.wa) sent++
       } catch (e) {
         const why = e instanceof TelegramError ? `Telegram ${e.code}: ${e.description}` : e instanceof WhatsappError ? `WhatsApp ${e.status}/${e.code}: ${e.description}` : e instanceof ApiError ? e.code : 'error'
-        await logIntegration('craby', 'warning', `Copiloto no pudo mandarle a ${r.name} el reporte de la venta (${why}).`, { bookingId, detail: { user: r.user_id } })
+        await logIntegration('craby', 'warning', `Cometa no pudo mandarle a ${r.name} el reporte de la venta (${why}).`, { bookingId, detail: { user: r.user_id } })
       }
     }
     return { sent }
   } catch (e) {
     console.error('[craby] reporte de la venta', e instanceof Error ? e.message : e)
-    await logIntegration('craby', 'warning', 'Copiloto no pudo preparar el reporte de una venta para el equipo.', { bookingId, detail: { why: e instanceof ApiError ? e.code : 'error' } })
+    await logIntegration('craby', 'warning', 'Cometa no pudo preparar el reporte de una venta para el equipo.', { bookingId, detail: { why: e instanceof ApiError ? e.code : 'error' } })
     return { sent: 0 }
   }
 }

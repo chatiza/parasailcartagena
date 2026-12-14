@@ -13,13 +13,13 @@ import { MAX_TEXT, readAndTyping, sendButtons, sendText, validSignature, validVe
 import { actionWa, cardsWa, htmlToWa, toWa } from './format.js'
 
 /**
- * Copiloto en WhatsApp: otro canal para el MISMO Copiloto (runCraby), por un número EXCLUSIVO del equipo con la API oficial de Meta. Mismas
+ * Cometa en WhatsApp: otro canal para el MISMO Cometa (runCraby), por un número EXCLUSIVO del equipo con la API oficial de Meta. Mismas
  * instrucciones, herramientas, permisos, topes y acciones con confirmación que en el panel y en Telegram. Aquí solo está lo propio de
  * WhatsApp: quién escribe (su id de WhatsApp, el celular que Meta verifica), los comandos y palabras clave, los botones de confirmar y la
  * memoria de la conversación por persona.
  *
  * Seguridad:
- *  · El aviso solo se acepta con la firma de Meta (X-Hub-Signature-256, con el secreto de la app) y solo para el número de Copiloto. Cada
+ *  · El aviso solo se acepta con la firma de Meta (X-Hub-Signature-256, con el secreto de la app) y solo para el número de Cometa. Cada
  *    mensaje se procesa UNA vez (craby_wa_seen, por su id): los reintentos de Meta no repiten nada.
  *  · Sin vínculo activo no muestra ni un dato: solo que el número es del equipo y cómo vincularse.
  *  · Cada mensaje se responde con la sesión de la persona vinculada (telegram/session.ts): ve y hace exactamente lo que en el panel.
@@ -51,7 +51,7 @@ type IdentityResult = ({ status: 'ok' } & Who) | { status: 'unlinked' | 'revoked
 
 /** Preguntas más largas no (igual que en el panel). */
 const MAX_QUESTION = 1_500
-/** Mensajes anteriores de la conversación que se le pasan a Copiloto. */
+/** Mensajes anteriores de la conversación que se le pasan a Cometa. */
 const HISTORY = 12
 /** Un mensaje que llega con más de 30 minutos de atraso (Meta reintenta hasta 7 días) no se responde: la respuesta ya no serviría. */
 const STALE_S = 30 * 60
@@ -74,7 +74,7 @@ const codeOf = (e: unknown): string => (e instanceof ApiError ? e.code : e insta
 /* ============================== Textos ============================== */
 
 const HELP = [
-  '🪂 *Soy Copiloto*, el copiloto de Parasail Cartagena. Escríbeme como a un compañero:',
+  '🪁 *Soy Cometa*, el copiloto de Parasail Cartagena. Escríbeme como a un compañero:',
   '«¿hay cupo para 5 en el parasail el sábado?», «¿qué reservas de mañana deben saldo?», «déjame un seguimiento con Ana para el viernes», «¿qué anuncio vendió más esta semana?».',
   'También hago cambios en el panel: «registra la venta de Ana, parasail el sábado, abonó 100 mil por Nequi», «Ana llegó», «pásale la reserva de Luis al domingo», «recuérdame mañana llamar a Eva».',
   '',
@@ -105,28 +105,28 @@ const MENU: ReplyButton[] = [
 function howToLink(): string {
   const sales = env.whatsappNumber()
   return [
-    '🪂 Hola, soy Copiloto. Este número es *solo para el equipo* de Parasail Cartagena.',
+    '🪁 Hola, soy Cometa. Este número es *solo para el equipo* de Parasail Cartagena.',
     '',
-    'Si eres del equipo: en el panel abre Copiloto → *Telegram y WhatsApp* → *Vincular mi WhatsApp* y mándame el código que te da (vence en 10 minutos).',
+    'Si eres del equipo: en el panel abre Cometa → *Telegram y WhatsApp* → *Vincular mi WhatsApp* y mándame el código que te da (vence en 10 minutos).',
     ...(sales ? ['', `Si eres cliente, escríbenos aquí y con gusto te atendemos: https://wa.me/${sales}`] : []),
   ].join('\n')
 }
 
 const DENIED: Record<string, string> = {
-  revoked: '🔒 Tu acceso a Copiloto por WhatsApp está desactivado. Para volver, pide un código nuevo en el panel; si crees que es un error, habla con el administrador.',
-  not_allowed: '🔒 Tu cuenta del panel no puede usar Copiloto (solo administradores y asesores activos).',
-  off: '😴 Copiloto en WhatsApp está apagado por ahora. El administrador lo enciende en el panel.',
+  revoked: '🔒 Tu acceso a Cometa por WhatsApp está desactivado. Para volver, pide un código nuevo en el panel; si crees que es un error, habla con el administrador.',
+  not_allowed: '🔒 Tu cuenta del panel no puede usar Cometa (solo administradores y asesores activos).',
+  off: '😴 Cometa en WhatsApp está apagado por ahora. El administrador lo enciende en el panel.',
 }
 
 const LINK_REPLY: Record<string, string> = {
-  invalid_code: '❌ Ese código no sirve o ya venció. Pide uno nuevo en el panel: Copiloto → Telegram y WhatsApp → Vincular mi WhatsApp.',
+  invalid_code: '❌ Ese código no sirve o ya venció. Pide uno nuevo en el panel: Cometa → Telegram y WhatsApp → Vincular mi WhatsApp.',
   too_many_attempts: '⏳ Demasiados intentos con códigos que no sirven. Espera una hora y pide un código nuevo.',
   not_allowed: DENIED.not_allowed!,
   wa_in_use: '⚠️ Este WhatsApp ya está vinculado a otra persona del equipo. Pídele al administrador que lo desvincule primero.',
 }
 
-/** El código para vincular, solo o con «Copiloto» delante (así lo deja escrito el enlace del panel). Sin I, O, 0 ni 1. */
-const LINK = /^(?:(?:copiloto|craby)\s+)?([A-HJ-NP-Z2-9]{8})$/i
+/** El código para vincular, solo o con «Cometa» delante (así lo deja escrito el enlace del panel). Sin I, O, 0 ni 1. */
+const LINK = /^(?:(?:cometa|copiloto|craby)\s+)?([A-HJ-NP-Z2-9]{8})$/i
 
 /** Palabras sueltas que funcionan como comando sin la barra (las que no se confunden con una pregunta). */
 const KEYWORDS: Record<string, string> = {
@@ -148,7 +148,7 @@ async function reply(c: WaConfig, to: string, text: string): Promise<void> {
   for (const part of chunks(text, MAX_TEXT)) await sendText(c, to, part)
 }
 
-/** Lo que queda en la memoria de lo que respondió Copiloto (con las acciones que dejó listas, para que sepa qué está pendiente). */
+/** Lo que queda en la memoria de lo que respondió Cometa (con las acciones que dejó listas, para que sepa qué está pendiente). */
 const memo = (a: CrabyAnswer): string =>
   a.reply + (a.actions.length ? `\n\n[Acciones que preparaste, cada una con sus botones para confirmar o cancelar: ${a.actions.map((x) => `«${x.summary}»`).join('; ')}]` : '')
 
@@ -165,7 +165,7 @@ async function ask(c: WaConfig, who: Who, messageId: string, question: string): 
       return runCraby(s, buildTurns(history, question), { channel: 'whatsapp' })
     })
   } catch (e) {
-    // Si Copiloto no respondió, la pregunta no queda en la memoria (la persona la puede repetir tal cual).
+    // Si Cometa no respondió, la pregunta no queda en la memoria (la persona la puede repetir tal cual).
     await sendText(c, who.wa_id, `⚠️ ${errorText(codeOf(e))}`)
     return
   }
@@ -191,13 +191,13 @@ async function link(c: WaConfig, wa: string, name: string, code: string): Promis
     await sendText(c, wa, LINK_REPLY[r.status] ?? LINK_REPLY.invalid_code!)
     return
   }
-  await logIntegration('craby_whatsapp', 'info', `Copiloto en WhatsApp: ${r.name ?? 'una persona'} vinculó su cuenta (+${wa.slice(0, -4)}••••).`)
+  await logIntegration('craby_whatsapp', 'info', `Cometa en WhatsApp: ${r.name ?? 'una persona'} vinculó su cuenta (+${wa.slice(0, -4)}••••).`)
   const first = (r.name ?? '').split(' ')[0] ?? ''
-  await sendText(c, wa, `✅ *Listo${first ? `, ${first}` : ''}.* Tu WhatsApp quedó vinculado a Copiloto como ${r.role === 'admin' ? 'administrador' : 'asesor'}: aquí ves y haces lo mismo que en el panel, ni más ni menos.\n\n${HELP}`)
+  await sendText(c, wa, `✅ *Listo${first ? `, ${first}` : ''}.* Tu WhatsApp quedó vinculado a Cometa como ${r.role === 'admin' ? 'administrador' : 'asesor'}: aquí ves y haces lo mismo que en el panel, ni más ni menos.\n\n${HELP}`)
   await sendButtons(c, wa, '¿Por dónde empezamos?', MENU)
 }
 
-/** El texto de un mensaje, o lo que devuelve el botón que tocaron (de Copiloto o de una plantilla). */
+/** El texto de un mensaje, o lo que devuelve el botón que tocaron (de Cometa o de una plantilla). */
 function contentOf(m: WaInbound): { text: string; button: string | null } {
   if (m.type === 'text') return { text: (m.text?.body ?? '').trim(), button: null }
   if (m.type === 'interactive') return { text: '', button: m.interactive?.button_reply?.id ?? m.interactive?.list_reply?.id ?? null }
@@ -268,7 +268,7 @@ async function command(c: WaConfig, who: Who, messageId: string, name: string, a
     }
     case 'desvincular':
       await withSession(who, (s) => userRpc(s.token, 'craby_wa_unlink', {}))
-      await logIntegration('craby_whatsapp', 'info', `Copiloto en WhatsApp: ${who.name} desvinculó su cuenta desde WhatsApp.`)
+      await logIntegration('craby_whatsapp', 'info', `Cometa en WhatsApp: ${who.name} desvinculó su cuenta desde WhatsApp.`)
       await sendText(c, who.wa_id, '👋 Listo: este WhatsApp ya no está vinculado a tu cuenta y borré nuestra conversación. Para volver, pide un código nuevo en el panel.')
       return
   }
@@ -326,19 +326,19 @@ export async function processMessage(c: WaConfig, m: WaInbound, profileName: str
     if (!(await rpc<boolean>('craby_wa_seen', { p_message_id: m.id.slice(0, 200) }))) return
     const sentAt = Number(m.timestamp)
     if (Number.isFinite(sentAt) && sentAt > 0 && now / 1000 - sentAt > STALE_S) {
-      await logIntegration('craby_whatsapp', 'warning', 'Copiloto en WhatsApp: llegó un mensaje con más de 30 minutos de atraso y no se respondió.', { detail: { sent_at: new Date(sentAt * 1000).toISOString() } })
+      await logIntegration('craby_whatsapp', 'warning', 'Cometa en WhatsApp: llegó un mensaje con más de 30 minutos de atraso y no se respondió.', { detail: { sent_at: new Date(sentAt * 1000).toISOString() } })
       return
     }
     await onMessage(c, m, profileName)
   } catch (e) {
     const code = codeOf(e)
     console.error('[whatsapp] no se pudo procesar', code, e instanceof WhatsappError ? e.description : e instanceof Error ? e.message : e)
-    await logIntegration('craby_whatsapp', 'error', `Copiloto en WhatsApp: no se pudo responder un mensaje (${e instanceof WhatsappError ? `Meta ${e.status}/${e.code}: ${e.description}` : code})`, { detail: { code } })
+    await logIntegration('craby_whatsapp', 'error', `Cometa en WhatsApp: no se pudo responder un mensaje (${e instanceof WhatsappError ? `Meta ${e.status}/${e.code}: ${e.description}` : code})`, { detail: { code } })
     if (!(e instanceof WhatsappError)) await sendText(c, m.from, `⚠️ ${errorText(code)}`).catch(() => undefined)
   }
 }
 
-/** Todos los mensajes de un aviso, en orden, solo los del número de Copiloto (una cuenta de Meta puede tener otros números). */
+/** Todos los mensajes de un aviso, en orden, solo los del número de Cometa (una cuenta de Meta puede tener otros números). */
 export async function processWebhook(c: WaConfig, body: WaWebhook): Promise<void> {
   if (body.object !== 'whatsapp_business_account') return
   for (const entry of body.entry ?? []) {

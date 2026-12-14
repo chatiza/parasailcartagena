@@ -102,7 +102,7 @@ export async function telegramConnect(session: Session): Promise<Response> {
       console.error('[telegram] prueba de sesión', e instanceof ApiError ? e.code : e instanceof Error ? e.message : e)
     }
   }
-  await logIntegration('telegram', sessionOk ? 'info' : 'warning', `Copiloto en Telegram: bot @${username} conectado por ${session.me.full_name}${sessionOk ? '' : ' (la prueba de sesión NO funcionó)'}.`)
+  await logIntegration('telegram', sessionOk ? 'info' : 'warning', `Cometa en Telegram: bot @${username} conectado por ${session.me.full_name}${sessionOk ? '' : ' (la prueba de sesión NO funcionó)'}.`)
   return json({ bot_username: username, webhook: true, probe: probe?.status ?? null, session_ok: sessionOk })
 }
 

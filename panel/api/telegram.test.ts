@@ -8,7 +8,7 @@ import { json } from './_lib/http.js'
 import type { Session } from './_lib/admin/session.js'
 
 /**
- * Copiloto en Telegram. Un «mundo» falso (Supabase con sus reglas, Telegram y Claude guionado) para comprobar las pruebas obligatorias:
+ * Cometa en Telegram. Un «mundo» falso (Supabase con sus reglas, Telegram y Claude guionado) para comprobar las pruebas obligatorias:
  * vinculación de gerente y asesor, usuario no autorizado, consultas, acciones, confirmar y rechazar, vencimiento, duplicados,
  * resúmenes programados, aislamiento entre personas y permisos. El ciclo de herramientas es el REAL de la librería de Claude.
  */
@@ -94,7 +94,7 @@ beforeEach(() => {
       const method = u.split('/').pop()!
       tg.push({ method, body: body ?? {} })
       if (method === 'sendMessage' && blockedChats.has(body?.chat_id as number)) return ok({ ok: false, error_code: 403, description: 'Forbidden: bot was blocked by the user' }, 403)
-      if (method === 'getMe') return ok({ ok: true, result: { id: 1, username: 'copilotoparasail_bot', first_name: 'Copiloto' } })
+      if (method === 'getMe') return ok({ ok: true, result: { id: 1, username: 'copilotoparasail_bot', first_name: 'Cometa' } })
       if (method === 'getWebhookInfo') return ok({ ok: true, result: { url: `${SITE}/api/admin/telegram/webhook`, pending_update_count: 0 } })
       if (method === 'sendMessage') return ok({ ok: true, result: { message_id: ++msgId } })
       return ok({ ok: true, result: true })
@@ -229,7 +229,7 @@ describe('vinculación segura', () => {
   it('el gerente (administrador) se vincula con el enlace del panel (/start CÓDIGO) y queda identificado por su id de Telegram', async () => {
     await send(msg(TG.jaider, '/start JAIDE234'))
     expect(rpcCalls('telegram_link_claim')[0]!.body).toMatchObject({ p_code: 'JAIDE234', p_tg_user: TG.jaider, p_chat: TG.jaider, p_name: 'Persona (@alguien)' })
-    expect(sent(TG.jaider)[0]).toContain('Tu Telegram quedó vinculado a Copiloto como administrador')
+    expect(sent(TG.jaider)[0]).toContain('Tu Telegram quedó vinculado a Cometa como administrador')
     expect(links[TG.jaider]).toEqual({ user: 'u1', active: true })
   })
 
@@ -272,7 +272,7 @@ describe('usuario no autorizado', () => {
     expect(claude).toHaveLength(0)
   })
 
-  it('Copiloto en Telegram apagado: lo dice y no responde', async () => {
+  it('Cometa en Telegram apagado: lo dice y no responde', async () => {
     await link('laura', 'LAURA234')
     telegramOn = false
     await send(msg(TG.laura, 'hola'))
@@ -288,7 +288,7 @@ describe('usuario no autorizado', () => {
   })
 })
 
-describe('consultas: el mismo Copiloto, con la sesión de la persona', () => {
+describe('consultas: el mismo Cometa, con la sesión de la persona', () => {
   it('pregunta en palabras normales: responde con las herramientas del panel, como esa persona, y cierra la sesión', async () => {
     await link('laura', 'LAURA234')
     script = [[toolUse('get_today_agenda', {})], [text('Tienes **1 seguimiento atrasado**.\n```mensaje\nHola Ana 👋 ¿seguimos?\n```')]]
@@ -303,7 +303,7 @@ describe('consultas: el mismo Copiloto, con la sesión de la persona', () => {
     expect(logout.auth).toBe('Bearer jwt-u2')
     // El mismo cerebro, con lo propio de Telegram.
     const sys = (claude[0]!.system as { text: string }[])[0]!.text
-    expect(sys).toContain('Eres Copiloto')
+    expect(sys).toContain('Eres Cometa')
     expect(sys).toContain('Canal: TELEGRAM')
     expect(JSON.stringify(claude[0]!.messages)).toContain('Laura Asesora, asesor comercial, por Telegram')
     const out = sent(TG.laura).join('\n')
@@ -327,7 +327,7 @@ describe('consultas: el mismo Copiloto, con la sesión de la persona', () => {
     expect(memory.u3).toHaveLength(2)
   })
 
-  it('atajos: /hoy sin IA; /pendientes es una pregunta a Copiloto; /cupos sin datos los pide; /nuevo borra la memoria', async () => {
+  it('atajos: /hoy sin IA; /pendientes es una pregunta a Cometa; /cupos sin datos los pide; /nuevo borra la memoria', async () => {
     await link('laura', 'LAURA234')
     await send(msg(TG.laura, '/hoy'))
     expect(claude).toHaveLength(0)
@@ -356,12 +356,12 @@ describe('consultas: el mismo Copiloto, con la sesión de la persona', () => {
     expect((claude[1]!.tools as { name: string }[]).map((t) => t.name)).not.toContain('get_ads_performance')
   })
 
-  it('si Copiloto no puede responder (tope del día), lo dice con el texto del panel y la pregunta no queda en la memoria', async () => {
+  it('si Cometa no puede responder (tope del día), lo dice con el texto del panel y la pregunta no queda en la memoria', async () => {
     await link('laura', 'LAURA234')
     const base = globalThis.fetch
     vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => (String(url).endsWith('/rpc/copilot_claim') ? new Response(JSON.stringify({ message: 'copilot_limit' }), { status: 400 }) : base(url, init)))
     await send(msg(TG.laura, '¿cupos?'))
-    expect(sent(TG.laura)[0]).toContain('Llegaste al tope de preguntas a Copiloto de hoy')
+    expect(sent(TG.laura)[0]).toContain('Llegaste al tope de preguntas a Cometa de hoy')
     expect(memory.u2).toEqual([])
   })
 })
@@ -374,7 +374,7 @@ describe('acciones con confirmación', () => {
     return actions[0]!
   }
 
-  it('Copiloto la PREPARA (no la hace): llega con botones de confirmar y cancelar, y queda anotada como de Telegram', async () => {
+  it('Cometa la PREPARA (no la hace): llega con botones de confirmar y cancelar, y queda anotada como de Telegram', async () => {
     const a = await prepare()
     expect(a).toMatchObject({ user: 'u2', kind: 'prospect_followup', channel: 'telegram', status: 'pending' })
     expect(rpcCalls('prospect_followup')).toHaveLength(0)
