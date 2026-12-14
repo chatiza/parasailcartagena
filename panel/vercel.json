@@ -1,0 +1,143 @@
+{
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/admin",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/c/:phone",
+      "destination": "/api/chat?phone=:phone"
+    },
+    {
+      "source": "/r/:token",
+      "destination": "/reporte.html"
+    },
+    {
+      "source": "/q/:token",
+      "destination": "/cotizacion.html"
+    },
+    {
+      "source": "/fotos/:file([A-Za-z0-9][A-Za-z0-9._-]{0,119}\\.jpe?g)",
+      "destination": "/api/quote?photo=:file"
+    },
+    {
+      "source": "/pagar/:code([A-Za-z0-9]{8,10})",
+      "destination": "/api/quote?t=:code&action=go"
+    },
+    {
+      "source": "/cot/:code([A-Za-z0-9]{8,10})\\.pdf",
+      "destination": "/api/quote?t=:code&format=pdf"
+    },
+    {
+      "source": "/cot/:code([A-Za-z0-9]{8,10})",
+      "destination": "/cotizacion.html"
+    },
+    {
+      "source": "/cotizacion/:code([A-Za-z0-9]{8,10})\\.pdf",
+      "destination": "/api/quote?t=:code&format=pdf"
+    },
+    {
+      "source": "/cotizacion/:code([A-Za-z0-9]{8,10})",
+      "destination": "/cotizacion.html"
+    },
+    {
+      "source": "/opina/:code([A-Za-z0-9]{8})",
+      "destination": "/opina.html"
+    },
+    {
+      "source": "/resena",
+      "destination": "/resena.html"
+    },
+    {
+      "source": "/rese%C3%B1a",
+      "destination": "/resena.html"
+    },
+    {
+      "source": "/reseña",
+      "destination": "/resena.html"
+    },
+    {
+      "source": "/api/admin/:path*",
+      "destination": "/api/admin?route=:path*"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
+    }
+  ],
+  "functions": {
+    "api/*.ts": {
+      "maxDuration": 60
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/expire-bookings",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/leads-sync",
+      "schedule": "5 * * * *"
+    },
+    {
+      "path": "/api/ads-report",
+      "schedule": "15 * * * *"
+    },
+    {
+      "path": "/api/campaigns?task=send",
+      "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/campaigns?task=sync",
+      "schedule": "3-59/10 * * * *"
+    },
+    {
+      "path": "/api/campaigns?task=auto",
+      "schedule": "7-59/15 * * * *"
+    },
+    {
+      "path": "/api/chat-radar",
+      "schedule": "11-59/15 * * * *"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com https://connect.facebook.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.google-analytics.com https://www.googletagmanager.com https://www.facebook.com; font-src 'self'; connect-src 'self' https://www.facebook.com https://connect.facebook.net https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(self), payment=()"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=31536000; includeSubDomains"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ]
+}

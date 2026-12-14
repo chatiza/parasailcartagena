@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>html,body{background:#015ca2}</style>
+    <title>Tu cotización · Parasail Cartagena</title>
+    <meta name="description" content="Cotización privada de Parasail Cartagena." />
+    <meta name="theme-color" content="#2E3257" />
+    <!-- Página privada: se abre con el enlace de cada cotización. No se indexa ni manda la dirección a otros sitios. -->
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Vista previa al compartir el enlace por WhatsApp: la misma imagen y textos para todas las cotizaciones, sin datos del cliente (og:image absoluta la inyecta vite.config.ts).
+         Sin og:url a propósito: esta página sirve cada enlace; una URL fija haría que WhatsApp/Facebook los trataran todos como ese. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Parasail Cartagena" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:title" content="Tu vuelo | Parasail Cartagena" />
+    <meta property="og:description" content="Cartagena se vive desde el cielo." />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="600" />
+    <meta property="og:image:height" content="600" />
+    <meta property="og:image:alt" content="Logo de Parasail Cartagena sobre el azul profundo de la marca" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Tu vuelo | Parasail Cartagena" />
+    <meta name="twitter:description" content="Cartagena se vive desde el cielo." />
+  </head>
+  <body>
+    <noscript>Para ver la cotización necesitas activar JavaScript.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/cotizacion-main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,373 @@
+@import 'tailwindcss';
+/* Marca Parasail Cartagena: Archivo expandido para títulos, Instrument Sans para el texto, IBM Plex Mono para etiquetas.
+   Autoalojadas (sin pedir nada a Google). */
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/instrument-sans';
+@import '@fontsource/ibm-plex-mono/500.css';
+
+@theme {
+  /* Colores del logo (manual de Parasail Cartagena; espejo de src/brand/tokens.ts de la web) */
+  --color-marino: #2e3257;
+  --color-azul: #015ca2;
+  --color-turquesa: #4db7cd;
+  --color-aguamarina: #6fc2a9;
+  --color-lima: #9dce3c;
+  --color-sol: #f7c304;
+  --color-espuma: #ffffff;
+  /* Extendidos */
+  --color-profundo: #00456f;
+  --color-noche: #00365a;
+  --color-abismo: #001f35;
+  --color-tinta: #1d1d1b;
+  --color-grafito: #8e909c;
+  --color-cabo: #b4b4b4;
+  --color-cielo: #cde8f4;
+  --color-bruma: #eef6f8;
+  --color-arena: #f5f0e6;
+
+  /* Nombres heredados del panel original, apuntando a la paleta Parasail (así cada pantalla toma la marca sin reescribirla). */
+  --color-navy: #2e3257; /* marino: menú, contornos, títulos */
+  --color-navy-soft: #454a75; /* marino un punto más suave */
+  --color-deep: #015ca2; /* azul: enlaces, botones secundarios, texto de acento */
+  --color-ocean: #015ca2; /* azul */
+  --color-sticker: #00456f; /* profundo */
+  --color-sea: #4db7cd; /* turquesa (adorno: no para texto sobre blanco) */
+  --color-lagoon: #4db7cd;
+  --color-sea-50: #eef6f8; /* bruma */
+  --color-sea-100: #cde8f4; /* cielo */
+  --color-sun: #f7c304; /* sol: CTA principal, siempre con texto marino */
+  --color-sand: #f7c304;
+  --color-palm: #9dce3c; /* lima: éxito, con texto marino */
+  --color-bubble: #6fc2a9; /* aguamarina */
+  --color-cream: #f5f0e6; /* arena: tarjetas cálidas y texto claro sobre marino */
+  --color-soft: #f4f8fa;
+  --color-sheet: #f7fafb; /* hoja clara donde vive el contenido del panel */
+  --color-ink: #1d1d1b; /* tinta: texto principal */
+  /* Rojo funcional (no es de la marca): errores, alertas, «no se presentó», contadores pendientes. */
+  --color-coral: #e5484d;
+  --color-coral-strong: #c8322f; /* texto blanco pequeño encima: 5.4:1 */
+  --color-coral-dark: #a32623;
+  --color-crab: #e5484d;
+  --color-crab-strong: #c8322f;
+
+  --font-display: 'Archivo Variable', 'Arial Black', system-ui, sans-serif;
+  --font-display--font-variation-settings: 'wdth' 125;
+  --font-brand: 'Archivo Variable', 'Arial Black', system-ui, sans-serif;
+  --font-brand--font-variation-settings: 'wdth' 125;
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
+  --animate-sheet-up: sheet-up 0.22s ease-out;
+  @keyframes sheet-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  --shadow-card: 0 1px 2px rgb(46 50 87 / 0.06), 0 12px 28px -14px rgb(0 31 53 / 0.28);
+}
+
+/* El panel ya no tiene un tema aparte: .admin-theme queda solo como gancho (admin.html y AdminApp la ponen en <body>). */
+.admin-theme {
+  --shadow-card: 0 1px 2px rgb(46 50 87 / 0.06), 0 10px 24px -12px rgb(0 31 53 / 0.22);
+}
+
+/* Fondo del panel: degradado «profundo» de la marca (cielo de Cartagena al anochecer), fijo: no se estira con la página. */
+@utility panel-bg {
+  position: relative;
+  isolation: isolate;
+  background: var(--color-noche);
+  &::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(60rem 30rem at 85% -10%, rgb(77 183 205 / 0.22), transparent 70%),
+      linear-gradient(180deg, #001f35 0%, #00365a 55%, #00456f 100%);
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+  /* Evita el zoom accidental de iOS por doble toque (p. ej. al pulsar "+" dos veces); el pellizco sigue funcionando. */
+  * {
+    touch-action: manipulation;
+  }
+  body {
+    @apply bg-soft font-sans font-medium text-ink antialiased;
+  }
+  ::selection {
+    background: var(--color-sol);
+    color: var(--color-marino);
+  }
+  /* Titulares: Archivo expandido (125 %), pesado y con el tracking apretado del manual. */
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .font-brand {
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-azul);
+    outline-offset: 2px;
+  }
+  /* Sobre fondos oscuros el anillo azul no se ve: sol. */
+  .on-ocean :focus-visible {
+    outline-color: var(--color-sun);
+  }
+  section[id] {
+    scroll-margin-top: 5rem;
+  }
+}
+
+/* ---------- Botones (limpios: píldora, sin contornos gruesos) ---------- */
+@utility btn {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-2.5 font-bold transition duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+}
+/* Acción principal de una pantalla: texto blanco sobre azul (par permitido por el manual). */
+@utility btn-primary {
+  @apply btn bg-azul text-white shadow-sm hover:bg-profundo hover:shadow-md;
+}
+/* CTA grande: marino sobre sol, el par insignia de la marca. */
+@utility btn-cta {
+  @apply btn min-h-14 bg-sol px-7 text-[1.1rem] font-extrabold text-marino shadow-md hover:-translate-y-px hover:brightness-105 hover:shadow-lg;
+}
+/* CTA del asistente de reserva: igual que btn-cta, pero en celular más bajo. */
+@utility btn-cta-fit {
+  @apply btn-cta;
+  @media (width < 40rem) {
+    @apply min-h-12 px-4 text-base;
+  }
+}
+@utility btn-deep {
+  @apply btn bg-marino text-white shadow-sm hover:bg-noche hover:shadow-md;
+}
+@utility btn-sun {
+  @apply btn bg-sol text-marino shadow-sm hover:brightness-105 hover:shadow-md;
+}
+@utility btn-outline {
+  @apply btn border-2 border-marino/20 bg-white text-azul hover:border-marino/45 hover:bg-bruma;
+}
+@utility btn-ghost {
+  @apply btn text-azul hover:bg-bruma;
+}
+
+/* ---------- Campos ---------- */
+@utility field {
+  @apply min-h-12 w-full rounded-xl border-2 border-marino/15 bg-white px-4 py-2.5 text-base text-ink placeholder:text-ink/45 focus:border-azul;
+}
+@utility field-error {
+  @apply border-coral-strong;
+}
+@utility label {
+  @apply mb-1.5 block text-sm font-semibold text-ink;
+}
+
+/* ---------- Lenguaje visual del manual ---------- */
+/* Tarjeta arena con sombra suave. */
+@utility sticker {
+  @apply rounded-[1.75rem] bg-arena text-ink shadow-card;
+}
+/* Etiqueta técnica (la «voz de instrumento de vuelo» del manual): IBM Plex Mono en mayúsculas, marino sobre sol. */
+@utility ribbon {
+  @apply inline-block rounded-full bg-sol px-5 py-1 text-center font-mono text-[0.8rem] font-medium uppercase leading-snug tracking-[0.12em] text-marino;
+}
+@utility ribbon-ocean {
+  @apply bg-azul text-white;
+}
+@utility ribbon-navy {
+  @apply bg-marino text-sol;
+}
+@utility ribbon-sun {
+  @apply bg-sol text-marino;
+}
+@utility ribbon-palm {
+  @apply bg-lima text-marino;
+}
+@utility ribbon-sea {
+  @apply bg-turquesa text-noche;
+}
+@utility ribbon-bubble {
+  @apply bg-aguamarina text-marino;
+}
+
+/* Fondo con el brillo suave de la marca (antes «ondas»): un halo turquesa que entra desde arriba a la derecha. */
+@utility waves {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(40rem 22rem at 100% 0%, var(--wave, rgb(255 255 255 / 0.12)), transparent 70%);
+  }
+}
+@utility waves-ocean {
+  --wave: rgb(77 183 205 / 0.35);
+}
+@utility waves-sea {
+  --wave: rgb(255 255 255 / 0.3);
+}
+@utility waves-sun {
+  --wave: rgb(255 255 255 / 0.35);
+}
+@utility waves-coral {
+  --wave: rgb(247 195 4 / 0.28);
+}
+@utility waves-palm {
+  --wave: rgb(255 255 255 / 0.3);
+}
+@utility waves-navy {
+  --wave: rgb(77 183 205 / 0.28);
+}
+@utility waves-cream {
+  --wave: rgb(205 232 244 / 0.7);
+}
+
+/* Símbolo de la marca (paracaídas) como adorno (fondo CSS: no es imagen de contenido). */
+@utility mascot {
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+@utility bob {
+  animation: bob 5.5s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+@utility sway {
+  animation: sway 7s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--r, 0deg));
+  }
+  50% {
+    transform: translateY(-7px) rotate(calc(var(--r, 0deg) + 2.5deg));
+  }
+}
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(calc(var(--r, 0deg) - 3deg));
+  }
+  50% {
+    transform: rotate(calc(var(--r, 0deg) + 3deg));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bob,
+  .sway {
+    animation: none;
+    transform: rotate(var(--r, 0deg));
+  }
+}
+
+/* ---------- Movimiento del panel (celebraciones, portada) ---------- */
+@keyframes confetti-fall {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--dx, 0px), 108vh, 0) rotate(var(--rot, 540deg));
+    opacity: 0;
+  }
+}
+@keyframes sticker-pop {
+  0% {
+    transform: translateY(28px) scale(0.8) rotate(-4deg);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(-6px) scale(1.04) rotate(1deg);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes rise-in {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes ping-sun {
+  0% {
+    box-shadow: 0 0 0 0 rgb(247 195 4 / 0.75);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgb(247 195 4 / 0);
+  }
+}
+@utility confetti-piece {
+  position: absolute;
+  top: 0;
+  left: var(--x, 50%);
+  width: var(--w, 10px);
+  height: var(--h, 14px);
+  border-radius: 2px;
+  background: var(--c, #f7c304);
+  animation: confetti-fall var(--t, 2.4s) cubic-bezier(0.25, 0.6, 0.4, 1) var(--d, 0s) both;
+}
+@utility pop-in {
+  animation: sticker-pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@utility rise-in {
+  animation: rise-in 0.5s ease-out both;
+  animation-delay: var(--d, 0s);
+}
+@utility ping-sun {
+  animation: ping-sun 1.8s ease-out infinite;
+}
+
+/*
+ * Paneles de disponibilidad y del conductor, en el COMPUTADOR: los textos pequeños suben un escalón para que se lean bien
+ * (10→13, 11→14, 12→14, 14→15 px). En el celular no cambia nada (allí se diseñó cada tamaño). Se usa con la clase
+ * `panel-legible` en el contenedor del panel. Nota: va fuera de @layer para ganar a las utilidades de Tailwind.
+ */
+@media (width >= 48rem) {
+  .panel-legible .text-\[10px\] { font-size: 0.8125rem; }
+  .panel-legible .text-\[11px\] { font-size: 0.875rem; }
+  .panel-legible .text-xs { font-size: 0.875rem; line-height: 1.25rem; }
+  .panel-legible .text-sm { font-size: 0.9375rem; line-height: 1.375rem; }
+}
