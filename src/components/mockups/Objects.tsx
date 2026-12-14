@@ -163,7 +163,7 @@ export function BoatSide({ className = "" }: { className?: string }) {
       <div className="absolute left-[34%] top-[44.6%] w-[11%]">
         <LogoFluid variant="positivo" />
       </div>
-      <p className="label absolute left-[9%] top-[50%] text-[1.2cqw] text-marino">{site.url.replace("https://", "")}</p>
+      <p className="label absolute left-[9%] top-[50%] text-[1.2cqw] text-marino">{site.domain}</p>
       <p className="label absolute left-[9%] top-[56%] text-[1cqw] text-grafito">[Matrícula Dimar]</p>
     </div>
   );

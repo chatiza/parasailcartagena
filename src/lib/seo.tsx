@@ -13,7 +13,7 @@ export function organizationLd() {
     url: site.url,
     telephone: site.contact.phoneE164,
     email: site.contact.email,
-    image: `${site.url}/opengraph-image`,
+    image: `${site.url}/og/whatsapp.jpg`,
     areaServed: { "@type": "City", name: "Cartagena de Indias" },
     address: {
       "@type": "PostalAddress",

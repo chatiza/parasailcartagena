@@ -24,7 +24,14 @@ export const site = {
   tagline: "Cartagena se vive desde el cielo.",
   description:
     "Parasail en Cartagena de Indias. Vuela sobre el Caribe colombiano y descubre la ciudad desde una perspectiva extraordinaria. Reserva directo por WhatsApp.",
+  /**
+   * URL canónica: debe ser el dominio PRINCIPAL configurado en Vercel
+   * (parasailcartagena.com; www.parasailcartagena.com redirige aquí).
+   * WhatsApp y Google leen la imagen y el canónico desde esta URL.
+   */
   url: "https://parasailcartagena.com",
+  /** Dominio para mostrar en piezas impresas y textos (sin www). */
+  domain: "parasailcartagena.com",
   locale: "es_CO",
   language: "es",
 

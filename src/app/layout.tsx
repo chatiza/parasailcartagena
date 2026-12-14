@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Archivo, IBM_Plex_Mono, Instrument_Sans } from "next/font/google";
 import { Analytics } from "@/components/analytics/Analytics";
 import { site } from "@/config/site";
+import { ogImage, shareText } from "@/lib/og";
 import "./globals.css";
 
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
@@ -11,10 +12,10 @@ const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], var
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: "Parasail Cartagena — Cartagena se vive desde el cielo",
+    default: shareText.title,
     template: "%s · Parasail Cartagena",
   },
-  description: site.description,
+  description: shareText.description,
   applicationName: site.name,
   keywords: [
     "parasail Cartagena",
@@ -32,13 +33,15 @@ export const metadata: Metadata = {
     locale: site.locale,
     url: site.url,
     siteName: site.name,
-    title: "Parasail Cartagena — Cartagena se vive desde el cielo",
-    description: site.description,
+    title: shareText.title,
+    description: shareText.description,
+    images: [ogImage],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Parasail Cartagena — Cartagena se vive desde el cielo",
-    description: site.description,
+    title: shareText.title,
+    description: shareText.description,
+    images: [ogImage],
   },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
   formatDetection: { telephone: true, email: true },

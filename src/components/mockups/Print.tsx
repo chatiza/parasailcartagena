@@ -9,7 +9,7 @@ import { IconMail, IconPhone, IconWhatsApp } from "@/components/ui/icons";
 import { cityCoordinates, site } from "@/config/site";
 import { momentos } from "@/config/content";
 
-const domain = site.url.replace("https://", "");
+const domain = site.domain;
 
 /* ---------------------------------------------------------------- Tarjetas */
 export function CardFront({ className = "" }: { className?: string }) {

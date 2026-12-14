@@ -7,7 +7,7 @@ import { Scene } from "@/components/media/Scene";
 import { IconWhatsApp } from "@/components/ui/icons";
 import { cityCoordinates, site } from "@/config/site";
 
-const domain = site.url.replace("https://", "");
+const domain = site.domain;
 
 export function FacebookCover({ className = "" }: { className?: string }) {
   return (

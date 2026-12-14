@@ -109,7 +109,7 @@ export default function RedesPage() {
               <div className="px-5 text-[13px] leading-snug">
                 <p>Cartagena se ve diferente desde el cielo ☀️</p>
                 <p>Parasail sobre el Caribe colombiano.</p>
-                <p className="text-azul">Reserva por WhatsApp ↓ {site.url.replace("https://", "")}</p>
+                <p className="text-azul">Reserva por WhatsApp ↓ {site.domain}</p>
               </div>
               <div className="no-scrollbar mt-4 flex gap-3 overflow-x-auto px-5 pb-3">
                 {highlights.slice(0, 5).map((h) => (

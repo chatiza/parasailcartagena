@@ -5,6 +5,7 @@ import { FotoStrip, LaunchCTA, LaunchVideo, Manifiesto, Pilares } from "@/compon
 import { Header } from "@/components/layout/Header";
 import { Marquee } from "@/components/home/Marquee";
 import { site } from "@/config/site";
+import { ogImage } from "@/lib/og";
 
 export const metadata: Metadata = {
   title: "Lanzamiento — Cartagena está a punto de verse diferente",
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
     title: "Cartagena está a punto de verse diferente · Parasail Cartagena",
     description: "Llega Parasail Cartagena: una nueva forma de vivir el Caribe colombiano, desde el cielo.",
     url: "/lanzamiento",
+    images: [ogImage],
   },
 };
 
