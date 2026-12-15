@@ -7,6 +7,7 @@ import { CelebrationHost } from './home/Celebrate'
 import { cx } from './ui'
 import { day, todayIso } from './format'
 import { RefreshButton } from './RefreshButton'
+import { CrabyLauncher } from './craby/CrabyLauncher'
 import { CreateMenu, PendingBell } from './HeaderActions'
 import { PeriodStrip } from './PeriodStrip'
 import { CustomerDrawerHost } from './customers/CustomerDrawer'
@@ -416,6 +417,8 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-2">
             {/* Instalada en la pantalla de inicio la app no tiene barra de dirección ni botón de recargar: este botón la recarga. */}
             <RefreshButton />
+            {/* Cometa va aquí arriba (no flotando sobre la pantalla): así no tapa botones ni datos. Solo sale si está encendido. */}
+            <CrabyLauncher />
             {canLeads && <CreateMenu />}
             <QuickSearch triggerClassName={canLeads ? 'lg:hidden' : undefined} />
             {canLeads && (
