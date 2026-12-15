@@ -30,7 +30,7 @@ const good = {
   adults: 2,
   children: 1,
   lang: 'es',
-  holder: { fullName: 'Ana Pérez', email: 'ana@correo.com', phoneCountry: 'CO', phone: '3001234567', lodging: 'Hotel Sol' },
+  holder: { fullName: 'Ana Pérez', email: 'ana@correo.com', phoneCountry: 'CO', phone: '3001234567' },
   consent: true,
 }
 const request = (body: unknown = good, headers: Record<string, string> = { origin: 'https://parasailcartagena.com' }) =>
@@ -87,13 +87,13 @@ describe('POST /api/lead', () => {
 describe('aviso de clientes que no pagaron', () => {
   const lead: LeadRow = {
     id: ID, created_at: '', updated_at: '', status: 'open', items: [], summary: 'Parasail · vie 30 oct · 2 adultos', activity_date: '2099-01-15', total_cop: 260000, lang: 'es',
-    holder_name: 'Ana María Pérez', holder_email: 'a@b.co', holder_phone: '+57 3001234567', lodging: 'Hotel Sol',
+    holder_name: 'Ana María Pérez', holder_email: 'a@b.co', holder_phone: '+57 3001234567', lodging: '',
   }
   it('escribe al cliente y avisa a cada asesor, con las variables que esperan las plantillas', () => {
     const msgs = buildLeadMessages(lead, ['+573101112233'])
     expect(msgs.map((m) => [m.kind, m.to])).toEqual([['leadCustomer', '+573001234567'], ['pendingAdvisor', '+573101112233']])
     expect(msgs[0]!.variables).toEqual(['Ana', 'Parasail · vie 30 oct · 2 adultos'])
-    expect(msgs[1]!.variables).toEqual(['Ana María Pérez · +57 3001234567', 'Dejó sus datos y no pagó · Parasail · vie 30 oct · 2 adultos · Total $260.000 · Hotel: Hotel Sol · Correo: a@b.co', '573001234567'])
+    expect(msgs[1]!.variables).toEqual(['Ana María Pérez · +57 3001234567', 'Dejó sus datos y no pagó · Parasail · vie 30 oct · 2 adultos · Total $260.000 · Correo: a@b.co', '573001234567'])
     for (const m of msgs) expect(m.variables).toHaveLength(EXPECTED_VARIABLES[m.kind].body + EXPECTED_VARIABLES[m.kind].buttons)
   })
   it('varias actividades: cada asesor solo con las que tiene encendidas, con su total', () => {
@@ -111,7 +111,7 @@ describe('aviso de clientes que no pagaron', () => {
     expect(msgs.map((m) => m.to)).toEqual(['+573001234567', '+573101112233', '+573104445566', '+573207778899'])
     expect(msgs[0]!.variables[1]).toBe(two.summary) // el cliente, todo
     expect(msgs[1]!.variables[1]).toContain('Parasail · vie 27 nov · 2 adultos + Tour Islas · sáb 28 nov · 2 adultos · Total $580.000')
-    expect(msgs[2]!.variables[1]).toBe('Dejó sus datos y no pagó · Parasail · vie 27 nov · 2 adultos · Total $200.000 · Hotel: Hotel Sol · Correo: a@b.co')
+    expect(msgs[2]!.variables[1]).toBe('Dejó sus datos y no pagó · Parasail · vie 27 nov · 2 adultos · Total $200.000 · Correo: a@b.co')
     expect(msgs[3]!.variables[1]).toContain('Total $380.000')
     expect(msgs[3]!.variables[1]).not.toContain('Parasail')
     // Quien no tiene encendida ninguna de las actividades de la solicitud no recibe el aviso.

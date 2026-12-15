@@ -11,7 +11,7 @@ import { customerFacts } from './customers/CustomerSearch'
 import type { CustomerRow } from './customers/model'
 import { openCustomer } from './customers/CustomerDrawer'
 
-interface Row { id: string; holder_name: string; holder_phone: string | null; experience_id: string; plan_name?: string | null; hotel_name?: string | null; date: string; pax: number; balance_due_cop: number | null }
+interface Row { id: string; holder_name: string; holder_phone: string | null; experience_id: string; plan_name?: string | null; date: string; pax: number; balance_due_cop: number | null }
 
 const EVENT = 'parasail:quick-search'
 /** Abre la búsqueda rápida desde cualquier botón del panel. */
@@ -198,7 +198,7 @@ export function QuickSearch({ triggerClassName }: { triggerClassName?: string } 
                         ) : b ? (
                           <>
                             <b className="block truncate">{b.holder_name}</b>
-                            <span className="block truncate text-xs font-bold text-deep/80">{expLabel(b.experience_id, b.plan_name, b.hotel_name)} · {day(b.date, false)} · {b.pax} pax</span>
+                            <span className="block truncate text-xs font-bold text-deep/80">{expLabel(b.experience_id, b.plan_name)} · {day(b.date, false)} · {b.pax} pax</span>
                           </>
                         ) : (
                           <b>{n!.full ?? n!.label}</b>

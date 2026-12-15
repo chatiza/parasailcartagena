@@ -13,7 +13,7 @@ export interface QuoteItemInput {
   adults: number
   children: number
   infants: number
-  /** true = precio por persona (adultos + niños); false = precio fijo del producto (p. ej. un hotel por noches o un traslado). */
+  /** true = precio por persona (adultos + niños); false = precio fijo del producto (p. ej. un servicio con valor único). */
   per_person: boolean
   unit_price_cop: number
   discount_cop: number
@@ -48,7 +48,6 @@ export interface PublicQuote {
   state: PublicState
   first_name: string
   last_name: string
-  hotel: string | null
   message: string | null
   total_cop: number
   deposit_cop: number
@@ -65,8 +64,13 @@ export interface PublicQuote {
 }
 
 export const MAX_ITEMS = 20
-/** Días de vigencia que propone el panel al cotizar. */
+/** Días que suma «Renovar link de pago» y el atajo «En 3 días» de la vigencia. */
 export const DEFAULT_VALID_DAYS = 3
+/**
+ * Vigencia de una cotización NUEVA: vence el mismo día en que se envía (0 días, pedido de Jaider, 15-dic-2026). El asesor la puede
+ * alargar con los atajos o el calendario.
+ */
+export const NEW_QUOTE_VALID_DAYS = 0
 
 export const quoteCode = (n: number): string => `COT-${String(n).padStart(4, '0')}`
 /** Código corto de una cotización: 8 caracteres (sin 0/O ni 1/I). Los de 10 de antes siguen sirviendo: ya se enviaron. */

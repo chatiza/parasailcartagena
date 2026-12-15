@@ -43,15 +43,6 @@ export const business: BusinessConfig = {
   currency: 'COP',
   minAdvanceDays: 0, // PENDIENTE: confirmar anticipación mínima
   meetingPointAddress: null, // PENDIENTE: dirección exacta verificada del punto de encuentro
-  /**
-   * Punto final de la ruta del conductor (si hay transporte): el punto de encuentro o embarque. `query` es SOLO interno (el destino que se
-   * le pasa a Google Maps). PENDIENTE: VITE_MEETING_POINT_QUERY con la dirección o las coordenadas («10.40,-75.55») del muelle.
-   */
-  driverMeetingPoint: {
-    name: 'el punto de encuentro',
-    query: url(env.VITE_MEETING_POINT_QUERY) ?? 'Cartagena de Indias, Bolívar, Colombia',
-  },
-  driverDestinations: {},
   policies: {
     // PENDIENTE: publicar las políticas en parasailcartagena.com y poner aquí sus enlaces.
     privacy: url(env.VITE_PRIVACY_URL),

@@ -483,7 +483,7 @@ export function ChangeModal({ bookingId, name, currentExperience, slotId, role, 
   const [newTime, setNewTime] = useState('') // horario nuevo (reserva de la web: id del horario; venta manual: «HH:MM»)
   const [newExp, setNewExp] = useState('')
   const [evidence, setEvidence] = useState('')
-  const [fix, setFix] = useState({ holder_name: '', holder_phone: '', lodging: '', notes: '' })
+  const [fix, setFix] = useState({ holder_name: '', holder_phone: '', notes: '' })
   const needsApproval = kind !== 'no_show' && kind !== 'other'
   // Con horario que se pueda cambiar, la fecha es opcional (puede cambiar solo la hora); si no, la fecha es obligatoria como siempre.
   const timeEditable = canChangeTime(currentExperience, slotId)
@@ -540,7 +540,6 @@ export function ChangeModal({ bookingId, name, currentExperience, slotId, role, 
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Nombre correcto">{(id) => <TextInput id={id} value={fix.holder_name} onChange={(e) => setFix({ ...fix, holder_name: e.target.value })} />}</Field>
             <Field label="WhatsApp correcto">{(id) => <TextInput id={id} value={fix.holder_phone} onChange={(e) => setFix({ ...fix, holder_phone: e.target.value })} />}</Field>
-            <Field label="Alojamiento / recogida">{(id) => <TextInput id={id} value={fix.lodging} onChange={(e) => setFix({ ...fix, lodging: e.target.value })} />}</Field>
             <Field label="Nota para la reserva">{(id) => <TextInput id={id} value={fix.notes} onChange={(e) => setFix({ ...fix, notes: e.target.value })} />}</Field>
           </div>
         )}

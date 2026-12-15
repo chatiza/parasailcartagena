@@ -17,10 +17,10 @@ const BOOKINGS = ['11111111-1111-4111-8111-111111111111', '22222222-2222-4222-82
 
 const quote = (over: Partial<QuoteForClient> = {}): QuoteForClient => ({
   id: QID, slug: TOKEN, code: 'COT-0007', created_at: '2026-11-13T15:00:00Z', valid_until: '2099-11-20', state: 'open',
-  first_name: 'Ana', last_name: 'Cotiza', hotel: 'Hotel Sol', message: 'Incluye recogida', total_cop: 970000, deposit_cop: 300000, paid_cop: 0, seller: 'Laura',
+  first_name: 'Ana', last_name: 'Cotiza', message: 'Incluye fotos y video', total_cop: 970000, deposit_cop: 300000, paid_cop: 0, seller: 'Laura',
   items: [
     { name: 'Parasail', description: 'Al atardecer', date: '2099-11-21', start_time: '17:00', adults: 2, children: 1, infants: 1, per_person: true, unit_price_cop: 130000, discount_cop: 20000, total_cop: 370000 },
-    { name: 'Hotel Sol 2 noches', description: null, date: null, start_time: null, adults: 2, children: 0, infants: 0, per_person: false, unit_price_cop: 600000, discount_cop: 0, total_cop: 600000 },
+    { name: 'Parasail privado (bote completo)', description: null, date: null, start_time: null, adults: 2, children: 0, infants: 0, per_person: false, unit_price_cop: 600000, discount_cop: 0, total_cop: 600000 },
   ],
   bold_link_id: null, bold_link_url: null, bold_link_amount: null, bold_link_at: null,
   ...over,
@@ -68,7 +68,8 @@ const pay = (origin = 'https://parasail.test') => POST(new Request(`https://para
 
 describe('enlace del cliente (/q/<enlace>)', () => {
   it('devuelve la cotización sin el id interno ni los datos del link de Bold, y cuenta la visita', async () => {
-    current = quote({ bold_link_id: 'LNK_OLD', bold_link_url: 'https://checkout.bold.co/payment/LNK_OLD' })
+    // Parasail no lleva hospedaje: aunque la base aún mande el hotel de una cotización vieja, el cliente no lo ve.
+    current = { ...quote({ bold_link_id: 'LNK_OLD', bold_link_url: 'https://checkout.bold.co/payment/LNK_OLD' }), hotel: 'Hotel Sol' } as QuoteForClient
     const res = await get(`t=${TOKEN}`)
     expect(res.status).toBe(200)
     expect(res.headers.get('cache-control')).toContain('no-store')
@@ -76,7 +77,7 @@ describe('enlace del cliente (/q/<enlace>)', () => {
     const data = (await res.json()) as Record<string, unknown>
     expect(data.code).toBe('COT-0007')
     expect(data.can_pay).toBe(true)
-    for (const k of ['id', 'bold_link_id', 'bold_link_url', 'bold_link_amount', 'bold_link_at']) expect(data).not.toHaveProperty(k)
+    for (const k of ['id', 'bold_link_id', 'bold_link_url', 'bold_link_amount', 'bold_link_at', 'hotel']) expect(data).not.toHaveProperty(k)
     expect(calls.find((c) => c.url.endsWith('quote_by_token'))?.body).toEqual({ p_token: TOKEN, p_track: true })
   })
 
@@ -192,7 +193,7 @@ describe('enlace del cliente (/q/<enlace>)', () => {
   })
 
   it('el PDF de una cotización con muchos productos se reparte en varias páginas', async () => {
-    current = quote({ items: Array.from({ length: 14 }, (_, i) => ({ ...quote().items[0]!, name: `Producto ${i + 1}`, description: 'Incluye guía bilingüe, transporte ida y regreso, fotos profesionales y bebida de bienvenida para todo el grupo.' })) })
+    current = quote({ items: Array.from({ length: 14 }, (_, i) => ({ ...quote().items[0]!, name: `Producto ${i + 1}`, description: 'Incluye guía bilingüe, chaleco y equipo de vuelo, fotos profesionales y bebida de bienvenida para todo el grupo.' })) })
     const res = await get(`t=${TOKEN}&format=pdf`)
     const doc = await PDFDocument.load(new Uint8Array(await res.arrayBuffer()))
     expect(doc.getPageCount()).toBeGreaterThan(1)

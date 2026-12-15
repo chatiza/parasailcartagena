@@ -74,11 +74,9 @@ export function buildClosingReport({ booking: b, payments, settlement, today = t
     ? settlement.status === 'paid' ? 'paid' : settlement.status === 'draft' ? 'draft' : 'open'
     : b.commission_status === 'paid' ? 'paid' : b.commission_status === 'in_settlement' ? 'draft' : 'open'
   const title = state === 'paid' ? '🪂 *RESERVA LIQUIDADA* ✅' : state === 'draft' ? '🪂 *RESERVA EN LIQUIDACIÓN*' : '🪂 *CIERRE DE RESERVA*'
-  const hotel = b.lodging?.trim() || b.hotel_name?.trim() || ''
   const out: string[] = [title, '', `👤 *${b.holder_name}*`]
   if (b.holder_phone) out.push(`📱 ${phoneText(b.holder_phone)}`)
   if (b.holder_document) out.push(`🪪 ${documentText(b.holder_document)}`)
-  if (hotel) out.push(`🏨 ${hotel}`)
 
   const when = timeOf(b)
   out.push('', `🎯 *${productName(b)}${when ? ` · ${when}` : ''}*`, `📅 ${upper(dateText(b.date))}`, `👥 ${peopleText(b.adults, b.children, b.infants)}`)

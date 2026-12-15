@@ -87,7 +87,6 @@ function Body({ q, waiting, onPay, paying, payError, onConfirm, confirming, rene
             : <>Esta es tu propuesta de Parasail Cartagena{q.seller ? <>, preparada por <b>{q.seller}</b></> : null}.</>}
           {q.state === 'open' && <> Vigente hasta el <b>{longDate(q.valid_until).toLowerCase()}</b>.</>}
         </p>
-        {q.hotel && <p className="mt-1 text-sm font-semibold text-navy/70">Hospedaje: {q.hotel}</p>}
       </Box>
 
       <section aria-label="Productos" className="space-y-3">

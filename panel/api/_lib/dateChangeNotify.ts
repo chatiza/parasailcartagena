@@ -26,7 +26,7 @@ export const whenOf = (b: Pick<BookingRow, 'date' | 'slot_id' | 'start_time'>): 
 function hourOf(experienceId: string, w: BookingWhen): string {
   if (w.start_time) return formatTime(w.start_time, 'es')
   const slot = experienceById(experienceId as never)?.slots.find((s) => s.id === w.slot_id)
-  const t = slot?.pickupTime ?? slot?.startTime
+  const t = slot?.startTime
   return t ? formatTime(t, 'es') : ''
 }
 

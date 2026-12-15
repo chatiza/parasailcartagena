@@ -55,7 +55,7 @@ beforeEach(() => {
     if (u.includes('/rest/v1/ops_bookings?id=eq.')) return ok(u.includes(BK) && booking ? [booking] : [])
     if (u.includes('/rest/v1/bookings?id=eq.')) return ok([])
     if (u.includes('/rest/v1/sale_products?')) return ok([{ id: PAR, name: 'Parasail al atardecer', price_cop: 130000, experience_id: 'parasail' }, { id: 'b0000000-0000-4000-8000-0000000000f2', name: 'Tour Islas del Rosario', price_cop: 160000, experience_id: null }])
-    if (u.includes('/rest/v1/quotes?id=eq.')) return ok(u.includes(QID) ? [{ number: 12, first_name: 'Luis', last_name: 'Paz', status: 'open', total_cop: 300000, channel: 'whatsapp', phone: '3005000002', valid_until: addDaysISO(today, 3), hotel: 'Decameron', deposit_cop: null, notes: null, message: null, document: null, email: null, wa_username: null, wa_handle_id: null }] : [])
+    if (u.includes('/rest/v1/quotes?id=eq.')) return ok(u.includes(QID) ? [{ number: 12, first_name: 'Luis', last_name: 'Paz', status: 'open', total_cop: 300000, channel: 'whatsapp', phone: '3005000002', valid_until: addDaysISO(today, 3), deposit_cop: null, notes: null, message: null, document: null, email: null, wa_username: null, wa_handle_id: null }] : [])
     if (u.includes('/rest/v1/quote_items?')) return ok([{ product_id: PAR, name: 'Parasail al atardecer', date: addDaysISO(today, 2), adults: 2, children: 0, infants: 0, per_person: true, unit_price_cop: 130000, discount_cop: 0, start_time: null, description: null, photo_url: null }])
     if (u.includes('/rest/v1/craby_tasks?id=eq.')) return ok(u.includes(TK) ? [{ text: 'Llamar a Ana', due_date: today }] : [])
     if (u.includes('/rest/v1/ops_bookings?date=eq.')) return ok([])
@@ -145,12 +145,12 @@ describe('prepare_change: queda PREPARADA, con la tarjeta que arma el servidor',
 
   it('venta nueva: el producto por su nombre, total = precio × personas y la tarjeta con todo', async () => {
     const date = addDaysISO(today, 3)
-    const { ctx } = await change(advisor, 'new_sale', { p_first_name: 'Ana', p_last_name: 'Pérez', p_phone: '3001234567', p_product: 'parasail', p_date: date, p_start_time: '17:00', p_adults: 2, p_children: 1, p_deposit: 100000, p_method: 'nequi', p_hotel: 'Decameron' })
+    const { ctx } = await change(advisor, 'new_sale', { p_first_name: 'Ana', p_last_name: 'Pérez', p_phone: '3001234567', p_product: 'parasail', p_date: date, p_start_time: '17:00', p_adults: 2, p_children: 1, p_deposit: 100000, p_method: 'nequi' })
     const p = proposed()[0]!
     expect(p.p_target).toBeNull()
     expect(p.p_params).toEqual({ op: 'new_sale', args: {
       p_first_name: 'Ana', p_last_name: 'Pérez', p_phone: '3001234567', p_product: PAR, p_plan: 'Parasail al atardecer', p_date: date, p_start_time: '17:00', p_adults: 2, p_children: 1, p_infants: 0,
-      p_pax: 3, p_total: 390000, p_discount: 0, p_deposit: 100000, p_method: 'nequi', p_hotel: 'Decameron', p_channel: 'whatsapp',
+      p_pax: 3, p_total: 390000, p_discount: 0, p_deposit: 100000, p_method: 'nequi', p_hotel: null, p_channel: 'whatsapp',
     } })
     expect(p.p_summary).toBe('Registrar una venta nueva')
     const d = ctx.actions[0]!.details
@@ -159,9 +159,14 @@ describe('prepare_change: queda PREPARADA, con la tarjeta que arma el servidor',
     expect(d[2]).toBe('Personas: 2 adultos, 1 niño')
     expect(d[3]).toMatch(/^Total: \$\s?390\.000$/)
     expect(d[4]).toMatch(/^Abono: \$\s?100\.000 · nequi · saldo \$\s?290\.000$/)
-    expect(d).toContain('Hotel: Decameron')
+    // Parasail no lleva hospedaje ni recogida: la tarjeta no habla de hotel.
+    expect(d.some((line) => /hotel/i.test(line))).toBe(false)
     expect(d[d.length - 1]).toBe('Por WhatsApp · al confirmar le sale al cliente la confirmación por WhatsApp')
     expect(ctx.actions[0]!.confirm).toBe('Registrar venta')
+    // Si aún llega un hotel, no es un dato de la venta.
+    const { out } = await change(advisor, 'new_sale', { p_first_name: 'Ana', p_phone: '3001234567', p_product: 'parasail', p_date: date, p_adults: 2, p_hotel: 'Decameron' })
+    expect(out).toContain('p_hotel no es un dato de new_sale')
+    expect(proposed()).toHaveLength(1)
   })
 
   it('un producto que no existe: dice cuáles hay', async () => {
@@ -174,8 +179,9 @@ describe('prepare_change: queda PREPARADA, con la tarjeta que arma el servidor',
     await change(advisor, 'save_quote', { p_id: QID, p_data: { valid_until: until } })
     const args = (proposed()[0]!.p_params as { args: Record<string, unknown> }).args
     expect(args.p_id).toBe(QID)
-    expect(args.p_data).toEqual(expect.objectContaining({ first_name: 'Luis', last_name: 'Paz', phone: '3005000002', hotel: 'Decameron', valid_until: until, items: [expect.objectContaining({ product_id: PAR, adults: 2, unit_price_cop: 130000 })] }))
+    expect(args.p_data).toEqual(expect.objectContaining({ first_name: 'Luis', last_name: 'Paz', phone: '3005000002', valid_until: until, items: [expect.objectContaining({ product_id: PAR, adults: 2, unit_price_cop: 130000 })] }))
     expect(args.p_data).not.toHaveProperty('status')
+    expect(args.p_data).not.toHaveProperty('hotel')
     expect(proposed()[0]!.p_summary).toMatch(/^Crear o cambiar una cotización: COT-0012 · Luis Paz/)
   })
 
@@ -187,9 +193,9 @@ describe('prepare_change: queda PREPARADA, con la tarjeta que arma el servidor',
   })
 
   it('el administrador le asigna una tarea a Pedro por su nombre', async () => {
-    const { ctx } = await change(admin, 'add_task', { p_text: 'Confirmar transporte de Ana', p_due: today, p_user: 'pedro', p_booking: BK })
-    expect(proposed()[0]!.p_params).toEqual({ op: 'add_task', args: { p_text: 'Confirmar transporte de Ana', p_due: today, p_user: PEDRO, p_booking: BK, p_prospect: null } })
-    expect(ctx.actions[0]!.details[0]).toBe('Tarea: Confirmar transporte de Ana')
+    const { ctx } = await change(admin, 'add_task', { p_text: 'Confirmar la hora de Ana', p_due: today, p_user: 'pedro', p_booking: BK })
+    expect(proposed()[0]!.p_params).toEqual({ op: 'add_task', args: { p_text: 'Confirmar la hora de Ana', p_due: today, p_user: PEDRO, p_booking: BK, p_prospect: null } })
+    expect(ctx.actions[0]!.details[0]).toBe('Tarea: Confirmar la hora de Ana')
   })
 
   it('la guía de ventas conserva el encendido y el tope del día', async () => {

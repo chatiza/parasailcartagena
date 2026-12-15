@@ -1,5 +1,5 @@
 import { payPlanOf, type PayPlan } from '../../lib/payPlans'
-import { DEFAULT_VALID_DAYS, type QuoteItemInput } from '../../lib/quotes'
+import { NEW_QUOTE_VALID_DAYS, type QuoteItemInput } from '../../lib/quotes'
 import { addDays, todayIso } from '../format'
 import type { ProspectRef } from '../prospectSale'
 
@@ -42,7 +42,6 @@ export interface QuoteDraft {
   waHandleId?: string
   document: string
   email: string
-  hotel: string
   validUntil: string
   /**
    * Forma de pago (src/lib/payPlans.ts): 'deposit' abono en % · 'commission' solo la comisión · 'onsite' todo en la actividad. El resto
@@ -81,7 +80,6 @@ export interface QuoteRow {
   phone: string
   document?: string | null
   email?: string | null
-  hotel?: string | null
   message?: string | null
   notes?: string | null
   valid_until: string
@@ -181,8 +179,9 @@ let seq = 0
 export const newItem = (): ItemDraft => ({ key: `i${++seq}`, productId: '', name: '', description: '', date: '', dateTbd: false, time: '', adults: 1, children: 0, infants: 0, perPerson: true, price: '', discount: '', priceTouched: false, photo: '' })
 
 export const emptyQuote = (today = todayIso()): QuoteDraft => ({
-  channel: 'whatsapp', first: '', last: '', phone: '', document: '', email: '', hotel: '', validUntil: addDays(today, DEFAULT_VALID_DAYS),
-  payMode: 'total', deposit: '', depositPct: DEFAULT_DEPOSIT_PCT, message: '', notes: '', items: [newItem()],
+  channel: 'whatsapp', first: '', last: '', phone: '', document: '', email: '', validUntil: addDays(today, NEW_QUOTE_VALID_DAYS),
+  // Arranca en «Solo comisión» (pedido de Jaider, 15-dic-2026): el abono es la comisión de Parasail Cartagena y se calcula sola.
+  payPlan: 'commission', depositAuto: true, payMode: 'deposit', deposit: '', depositPct: null, message: '', notes: '', items: [newItem()],
 })
 
 export const toInput = (i: ItemDraft): QuoteItemInput => ({
@@ -207,11 +206,11 @@ export const firstActivity = (items: Pick<ItemDraft, 'date'>[], today: string): 
   items.map((i) => i.date).filter((x) => !!x && x >= today).sort()[0] ?? null
 
 /**
- * Vigencia automática (mientras el asesor no la cambie): 3 días, o hasta el día de la primera actividad si es antes. Una cotización
- * que se puede pagar después del tour no tiene sentido.
+ * Vigencia automática (mientras el asesor no la cambie): vence hoy, el mismo día en que se envía (NEW_QUOTE_VALID_DAYS). Nunca después
+ * del día de la primera actividad: una cotización que se puede pagar después del vuelo no tiene sentido.
  */
 export function autoValidUntil(items: Pick<ItemDraft, 'date'>[], today: string): string {
-  const def = addDays(today, DEFAULT_VALID_DAYS)
+  const def = addDays(today, NEW_QUOTE_VALID_DAYS)
   const first = firstActivity(items, today)
   return first && first < def ? first : def
 }
@@ -227,7 +226,6 @@ export function toPayload(d: QuoteDraft, total: number): Record<string, unknown>
     wa_handle_id: d.waHandleId || null,
     document: d.document.trim(),
     email: d.email.trim(),
-    hotel: d.hotel.trim(),
     message: d.message.trim(),
     notes: d.notes.trim(),
     valid_until: d.validUntil,
@@ -250,7 +248,7 @@ export function fromDetail(q: QuoteRow, items: QuoteItemRow[]): QuoteDraft {
   const pct = partial ? DEPOSIT_PCTS.find((p) => pctOf(q.total_cop, p) === q.deposit_cop) ?? null : DEFAULT_DEPOSIT_PCT
   return {
     channel: q.channel, first: q.first_name, last: q.last_name, phone: q.phone, waUsername: q.wa_username ?? '', waHandleId: q.wa_handle_id ?? '',
-    document: q.document ?? '', email: q.email ?? '', hotel: q.hotel ?? '',
+    document: q.document ?? '', email: q.email ?? '',
     validUntil: q.valid_until, payPlan, depositAuto: payPlan === 'commission' ? true : undefined, payMode: partial ? 'deposit' : 'total', deposit: partial ? String(q.deposit_cop) : '', depositPct: pct, message: q.message ?? '', notes: q.notes ?? '',
     referral: q.referral_code ?? '',
     items: items.map((i) => ({

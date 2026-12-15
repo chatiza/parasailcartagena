@@ -4,12 +4,12 @@ import type { Lang, SlotOption } from '../config/types.js'
 const COLOMBIA_UTC_OFFSET_HOURS = 5
 
 /**
- * Instante (ms desde la época) en que se cierra la reserva de un horario: hora de recogida (o de salida) del día
+ * Instante (ms desde la época) en que se cierra la reserva de un horario: hora de salida del día
  * elegido menos `closesHoursBefore`. `null` si el horario no tiene hora o no tiene regla de cierre.
  */
 export function slotCutoffMs(date: string, slot: SlotOption): number | null {
   if (slot.closesHoursBefore === undefined) return null
-  const time = slot.pickupTime ?? slot.startTime
+  const time = slot.startTime
   const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date)
   const t = time ? /^(\d{1,2}):(\d{2})$/.exec(time) : null
   if (!d || !t) return null

@@ -30,7 +30,7 @@ const SELLER = 'dddddddd-dddd-dddd-dddd-dddddddddddd'
 const booking = (over: Partial<RawBooking>): RawBooking => ({
   id: B1, created_at: '2026-11-01T10:00:00Z', updated_at: '2026-11-01T10:00:00Z', status: 'paid', source: 'manual', sale_channel: 'whatsapp',
   date: '2026-11-20', original_date: null, slot_id: 'morning_0530', start_time: null, adults: 2, children: 1, infants: 0,
-  total_cop: 480_000, discount_cop: 0, holder_name: 'Ana Pérez', holder_phone: '+57 300 111 2233', lodging: 'Hotel Sol', hotel_name: null,
+  total_cop: 480_000, discount_cop: 0, holder_name: 'Ana Pérez', holder_phone: '+57 300 111 2233',
   booking_status: 'confirmed', attendance_status: 'pending', ...over,
 })
 
@@ -56,13 +56,12 @@ beforeEach(() => {
       { booking_id: B1, received_cop: 100_000, refunded_cop: 0 },
       { booking_id: B2, received_cop: 32_000, refunded_cop: 0 },
     ],
-    booking_pickups: [{ booking_id: B1, pickup_time: '05:00' }],
     inventory_movements: [
       { id: M1, created_at: '2026-11-02T10:00:00Z', created_by: SELLER, activity_date: '2026-11-20', turn: '05:30', units: 4, kind: 'sale', corrects_id: null, customer_name: 'Luis', note: null },
       { id: M2, created_at: '2026-11-03T10:00:00Z', created_by: SELLER, activity_date: '2026-11-21', turn: '05:30', units: 2, kind: 'sale', corrects_id: null, customer_name: 'Mía', note: 'grupo' },
       { id: ADJ, created_at: '2026-11-03T11:00:00Z', created_by: SELLER, activity_date: '2026-11-21', turn: '05:30', units: -2, kind: 'adjustment', corrects_id: M2, customer_name: null, note: 'error' },
     ],
-    inventory_sale_contacts: [{ movement_id: M1, lodging: 'Decameron', contact: '3001234567' }],
+    inventory_sale_contacts: [{ movement_id: M1, contact: '3001234567' }],
     staff: [{ user_id: SELLER, full_name: 'Sara (Marine Parasail)' }],
   }
   vi.stubGlobal('fetch', vi.fn(async (input: string, init?: RequestInit) => {
@@ -113,19 +112,26 @@ describe('GET /api/provider-sheet', () => {
     // Más reciente (por fecha de actividad) primero; la web vencida no sale.
     expect(body.bookings.map((b) => b.id)).toEqual([B2, B1, B4])
     const b1 = body.bookings.find((b) => b.id === B1)!
-    expect(b1).toMatchObject({ state: 'confirmed', time: '5:30 a. m.', pax: 3, payable_cop: 480_000, paid_cop: 100_000, balance_cop: 380_000, pickup_time: '5:00 a. m.', channel: 'WhatsApp', lodging: 'Hotel Sol' })
+    expect(b1).toMatchObject({ state: 'confirmed', time: '5:30 a. m.', pax: 3, payable_cop: 480_000, paid_cop: 100_000, balance_cop: 380_000, channel: 'WhatsApp' })
+    // Parasail no lleva hospedaje ni recogida: la hoja no tiene alojamiento ni hora de recogida.
+    expect(b1).not.toHaveProperty('lodging')
+    expect(b1).not.toHaveProperty('pickup_time')
     expect(body.bookings.find((b) => b.id === B2)).toMatchObject({ channel: 'Web (pago en línea)', balance_cop: 128_000 })
     expect(body.bookings.find((b) => b.id === B4)).toMatchObject({ state: 'cancelled', balance_cop: 0 })
     // Sin datos que el proveedor no necesita.
-    expect(JSON.stringify(body)).not.toMatch(/holder_email|bold_|commission|document/)
+    expect(JSON.stringify(body)).not.toMatch(/holder_email|bold_|commission|document|lodging|hotel|pickup/)
     expect(body.partner_sales).toEqual([
       expect.objectContaining({ id: M2, state: 'voided', units: 0, seller: 'Sara (Marine Parasail)', note: 'grupo' }),
-      expect.objectContaining({ id: M1, state: 'active', units: 4, lodging: 'Decameron', contact: '3001234567', customer: 'Luis' }),
+      expect.objectContaining({ id: M1, state: 'active', units: 4, contact: '3001234567', customer: 'Luis' }),
     ])
     // Solo lectura: todas las llamadas a la base son GET y filtran por el producto.
     expect(calls.every((c) => c.method === 'GET')).toBe(true)
     expect(calls.find((c) => c.url.includes('/bookings?'))!.url).toContain('experience_id=eq.parasail')
+    expect(calls.find((c) => c.url.includes('/bookings?'))!.url).not.toMatch(/lodging|hotel_name/)
     expect(calls.find((c) => c.url.includes('/inventory_movements?'))!.url).toContain('experience_id=eq.parasail')
+    // Ni recogidas ni hotel: no lee booking_pickups y de los contactos de los aliados solo pide el contacto.
+    expect(calls.some((c) => c.url.includes('/booking_pickups'))).toBe(false)
+    expect(calls.find((c) => c.url.includes('/inventory_sale_contacts?'))!.url).toContain('select=movement_id,contact&')
   })
 
   it('una reserva con operador alternativo no le sale al proveedor (no la opera); sin la migración, la hoja sale igual', async () => {

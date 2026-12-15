@@ -32,7 +32,7 @@ const body = {
   adults: 1,
   children: 0,
   lang: 'es',
-  holder: { fullName: 'María del Mar Gómez', email: 'maria@correo.com', phoneCountry: 'CO', phone: '3001234567', lodging: 'Hotel Sol' },
+  holder: { fullName: 'María del Mar Gómez', email: 'maria@correo.com', phoneCountry: 'CO', phone: '3001234567' },
   consent: true,
 }
 
@@ -54,7 +54,7 @@ const pending = (over: Partial<BookingRow> = {}): BookingRow =>
     holder_name: 'María del Mar Gómez',
     holder_email: 'maria@correo.com',
     holder_phone: '+57 3001234567',
-    lodging: 'Hotel Sol',
+    lodging: '',
     bold_link_id: 'LNK_OLD',
     bold_payment_url: 'https://checkout.bold.co/LNK_OLD',
     bold_payment_id: null,

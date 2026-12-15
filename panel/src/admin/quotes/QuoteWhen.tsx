@@ -71,7 +71,7 @@ export function ActivityWhen({ anchor, date, tbd, today, onDate, onTbd, children
 }
 
 /**
- * «Vigente hasta» con atajos. Mientras el asesor no la toca es automática: 3 días, o hasta el día de la primera actividad si es antes.
+ * «Vigente hasta» con atajos. Mientras el asesor no la toca es automática: vence hoy, el mismo día en que se envía la cotización.
  * Avisa si vence después de la actividad y no deja guardar una que ya venció (al editar una cotización vieja).
  */
 export function ValidityPicker({ value, auto, today, firstActivity, onPick }: {
@@ -114,7 +114,7 @@ export function ValidityPicker({ value, auto, today, firstActivity, onPick }: {
         </div>
       )}
       <p className="mt-1 text-xs font-medium text-slate-500">
-        {auto ? `Automática: ${DEFAULT_VALID_DAYS} días, o hasta el día de la actividad si es antes. ` : ''}Después de esta fecha el cliente ve la cotización vencida y no puede pagarla en línea.
+        {auto ? 'Automática: vence hoy, el mismo día en que se envía. ' : ''}Después de esta fecha el cliente ve la cotización vencida y no puede pagarla en línea.
       </p>
     </div>
   )

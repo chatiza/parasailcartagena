@@ -33,7 +33,6 @@ const COPY = {
     adults: (n: number) => `${n} ${n === 1 ? 'adulto' : 'adultos'}`,
     children: (n: number) => `${n} ${n === 1 ? 'niño' : 'niños'}`,
     infants: (n: number) => `${n} ${n === 1 ? 'infante' : 'infantes'}`,
-    pickup: (where: string) => `Te escribiremos por WhatsApp para coordinar el punto de encuentro y la recogida en: ${where}.`,
     meeting: 'El punto de encuentro exacto se confirma por WhatsApp antes de tu vuelo (Cartagena de Indias, Colombia).',
     cta: 'Escríbenos por WhatsApp',
     policies: 'Política de cancelación',
@@ -41,7 +40,6 @@ const COPY = {
     policyNote: (h: number, n: number) =>
       `Si cancelas con ${h} horas o más de anticipación te reembolsamos; con menos tiempo no hay reembolso, y si no asistes se aplica una penalidad del ${n} %.`,
     footer: 'Parasail Cartagena · Cartagena de Indias, Colombia',
-    pickupTime: (t: string) => `recogida ${t}`,
     startTime: (t: string) => `salida ${t}`,
   },
   en: {
@@ -52,7 +50,6 @@ const COPY = {
     adults: (n: number) => `${n} ${n === 1 ? 'adult' : 'adults'}`,
     children: (n: number) => `${n} ${n === 1 ? 'child' : 'children'}`,
     infants: (n: number) => `${n} ${n === 1 ? 'infant' : 'infants'}`,
-    pickup: (where: string) => `We will message you on WhatsApp to coordinate the meeting point and pick-up at: ${where}.`,
     meeting: 'The exact meeting point is confirmed on WhatsApp before your flight (Cartagena de Indias, Colombia).',
     cta: 'Message us on WhatsApp',
     policies: 'Cancellation policy',
@@ -60,12 +57,11 @@ const COPY = {
     policyNote: (h: number, n: number) =>
       `If you cancel ${h} hours or more in advance we refund you; with less notice there is no refund, and if you do not show up a ${n}% penalty applies.`,
     footer: 'Parasail Cartagena · Cartagena de Indias, Colombia',
-    pickupTime: (t: string) => `pick-up ${t}`,
     startTime: (t: string) => `departure ${t}`,
   },
 } as const
 
-/** Escapa texto del cliente antes de ponerlo en HTML (nombre, alojamiento, etc.). */
+/** Escapa texto del cliente antes de ponerlo en HTML (nombre, notas, etc.). */
 export const esc = (s: string): string =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 
@@ -76,8 +72,7 @@ function timeLabel(b: BookingRow, lang: Lang): string {
   const c = COPY[lang]
   const name = SLOTS[lang][b.slot_id] ?? b.slot_id
   if (!slot?.startTime) return name
-  const parts = slot.pickupTime ? `${c.pickupTime(formatTime(slot.pickupTime, lang))} · ${c.startTime(formatTime(slot.startTime, lang))}` : c.startTime(formatTime(slot.startTime, lang))
-  return `${name} (${parts})`
+  return `${name} (${c.startTime(formatTime(slot.startTime, lang))})`
 }
 
 function peopleLabel(b: BookingRow, lang: Lang): string {
@@ -136,7 +131,7 @@ export function buildPaidEmails(b: BookingRow): { customer: Email; team: Email }
     `<h1 style="font-size:22px;margin:0 0 12px;color:#015ca2">${esc(c.subject(expName, dateLong).split(' · ')[0] ?? '')}</h1>
 <p style="margin:0 0 8px">${esc(c.hello(first))}</p><p style="margin:0">${esc(c.intro(paid))}</p>
 ${table([[c.rows.exp, expName], [c.rows.date, dateLong], [c.rows.time, time], [c.rows.people, people], [c.rows.total, total], [c.rows.paid, paid], [c.rows.balance, balance, true]])}
-<p style="margin:0 0 8px">${esc(c.pickup(b.lodging))}</p><p style="margin:0;color:#64748b;font-size:14px">${esc(c.meeting)}</p>
+<p style="margin:0;color:#64748b;font-size:14px">${esc(c.meeting)}</p>
 ${policyHtml}
 ${waHref ? button(waHref, c.cta) : ''}`,
     c.footer,
@@ -154,7 +149,6 @@ ${waHref ? button(waHref, c.cta) : ''}`,
     `${c.rows.paid}: ${paid}`,
     `${c.rows.balance}: ${balance}`,
     '',
-    c.pickup(b.lodging),
     c.meeting,
     '',
     policyNote,
@@ -174,7 +168,6 @@ ${waHref ? button(waHref, c.cta) : ''}`,
     ['Cliente', b.holder_name],
     ['WhatsApp', b.holder_phone],
     ['Correo', b.holder_email],
-    ['Alojamiento / recogida', b.lodging],
     [es.rows.exp, esExp],
     [es.rows.date, esDate],
     [es.rows.time, timeLabel(b, 'es')],

@@ -36,6 +36,20 @@ export function balanceSentence(plan: PayPlan, balance: number): string | null {
   return `El resto (${formatCOP(balance)}) lo pagas ${GUIDE}.`
 }
 
+/**
+ * Cuándo es la actividad respecto al día en que sale el mensaje (fecha de Colombia): hoy, mañana o más adelante. Con una sola fecha en la
+ * cotización se detecta sola; sin fecha, con varias fechas distintas o con una ya pasada, la frase general («el día de la actividad»).
+ */
+export type ActivityWhen = 'today' | 'tomorrow' | 'later'
+const ISO = /^\d{4}-\d{2}-\d{2}$/
+const nextDay = (iso: string): string => new Date(Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)) + 1)).toISOString().slice(0, 10)
+export function activityWhen(dates: readonly (string | null | undefined)[], today: string): ActivityWhen {
+  const days = [...new Set(dates.filter((d): d is string => !!d && ISO.test(d)))]
+  if (days.length !== 1 || !ISO.test(today)) return 'later'
+  if (days[0] === today) return 'today'
+  return days[0] === nextDay(today) ? 'tomorrow' : 'later'
+}
+
 /** Monto para WhatsApp: en negrita (*$117.000*). */
 const bold = (n: number): string => `*${formatCOP(n)}*`
 
@@ -45,11 +59,16 @@ const bold = (n: number): string => `*${formatCOP(n)}*`
  *   Todo           «Para confirmar tu reserva pagas *$390.000* 🌴»
  *   Solo comisión  «Para confirmar tu reserva solo pagas *$90.000* 🌴 ⏎⏎ El resto, *$300.000*, lo pagas al guía el día de la actividad.»
  *   En la actividad «No tienes que pagar nada por adelantado 🙌 ⏎⏎ Solo confirma tu asistencia con el botón de tu propuesta y …»
+ * Cuándo se le paga al guía sale de la fecha de la actividad (`when`, ver activityWhen): si es hoy, «hoy, en la actividad»; si es
+ * mañana, «mañana, en la actividad»; más adelante, «el día de la actividad» (pedido de Jaider, 15-dic-2026).
  */
-export function quoteWaValueMessage(plan: PayPlan, deposit: number, total: number): string {
-  if (plan === 'onsite') return `No tienes que pagar nada por adelantado 🙌\n\nSolo confirma tu asistencia con el botón de tu propuesta y el día de la actividad le pagas ${bold(total)} al guía.`
+export function quoteWaValueMessage(plan: PayPlan, deposit: number, total: number, when: ActivityWhen = 'later'): string {
+  const day = when === 'today' ? 'hoy, en la actividad,' : when === 'tomorrow' ? 'mañana, en la actividad,' : 'el día de la actividad'
+  if (plan === 'onsite') return `No tienes que pagar nada por adelantado 🙌\n\nSolo confirma tu asistencia con el botón de tu propuesta y ${day} le pagas ${bold(total)} al guía.`
   if (deposit >= total) return `Para confirmar tu reserva pagas ${bold(total)} 🌴`
-  const rest = `\n\nEl resto, ${bold(total - deposit)}, lo pagas al guía el día de la actividad.`
+  const rest = when === 'later'
+    ? `\n\nEl resto, ${bold(total - deposit)}, lo pagas al guía el día de la actividad.`
+    : `\n\nEl resto, ${bold(total - deposit)}, lo pagas ${when === 'today' ? 'hoy' : 'mañana'} al guía, en la actividad.`
   if (plan === 'commission') return `Para confirmar tu reserva solo pagas ${bold(deposit)} 🌴${rest}`
   return `Para separar tus cupos solo necesitas un abono de ${bold(deposit)} 🌴${rest}`
 }

@@ -47,7 +47,6 @@ interface PreviewRes { candidates: number; eligible: number; excluded: Record<st
 /** Las columnas que llena el directorio de clientes (no un Excel): con su nombre. */
 const DIRECTORY_LABEL: Record<string, string> = {
   'extra:Última experiencia': 'Su última experiencia comprada (Parasail…)',
-  'extra:Hotel': 'Su hotel o alojamiento',
   'extra:Experiencia del viaje': 'Lo que hizo en ese viaje (Parasail…)',
   'extra:Mes del viaje': 'El mes de ese viaje (diciembre)',
   'extra:Código de referido': 'Su código de referido (ANA7KX)',
@@ -303,7 +302,7 @@ function AutoCampaign({ kind }: { kind: AutoKind }) {
   if (res.error && !res.data) return <ErrorState message={res.error.message} onRetry={res.reload} />
   if (!res.data?.settings) return <Notice tone="warning">Falta aplicar en Supabase <b>{SQL_FILE[kind]}</b>.</Notice>
   const all = templatesQ.data?.templates ?? []
-  const extras = [...new Set([...(kind === 'rebuy' ? REBUY_EXTRAS : []), ...(facetsQ.data?.facets?.extra ?? []), 'Última experiencia', 'Hotel'])]
+  const extras = [...new Set([...(kind === 'rebuy' ? REBUY_EXTRAS : []), ...(facetsQ.data?.facets?.extra ?? []), 'Última experiencia'])]
   return (
     <>
       {templatesQ.data?.error && <div className="mb-3"><Notice tone="warning">No se pudieron leer las plantillas de Superchat ({templatesQ.data.error}).</Notice></div>}

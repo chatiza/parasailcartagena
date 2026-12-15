@@ -179,7 +179,6 @@ function bookingLine(c: CrabyCtx, b: Row): string {
     b.booking_status && b.booking_status !== 'confirmed' ? ` · estado: ${str(b.booking_status, 30)}` : '',
     num(b.pending_changes) ? ` · ${num(b.pending_changes)} novedad(es) por aprobar` : '',
     b.advisor_name ? ` · asesor: ${str(b.advisor_name, 40)}` : '',
-    b.hotel_name || b.lodging ? ` · hotel: ${str(b.hotel_name || b.lodging, 50)}` : '',
   ].join('')
 }
 
@@ -258,13 +257,13 @@ export function buildTools(c: CrabyCtx, products: string[]) {
       const cu = d.customer ?? {}
       const key = str(cu.phone_key, 10)
       const [ops, ref] = await Promise.all([
-        key ? userRest<Row[]>(t, `ops_bookings?holder_phone=ilike.${encodeURIComponent(`*${key}*`)}&select=id,date,start_time,experience_id,plan_name,adults,children,infants,holder_name,payable_cop,paid_cop,payment_status,attendance_status,booking_status,advisor_name,hotel_name,lodging,pending_changes&order=date.desc&limit=12`).then((r) => r.data).catch(() => []) : Promise.resolve([]),
+        key ? userRest<Row[]>(t, `ops_bookings?holder_phone=ilike.${encodeURIComponent(`*${key}*`)}&select=id,date,start_time,experience_id,plan_name,adults,children,infants,holder_name,payable_cop,paid_cop,payment_status,attendance_status,booking_status,advisor_name,pending_changes&order=date.desc&limit=12`).then((r) => r.data).catch(() => []) : Promise.resolve([]),
         cu.phone ? userRpc<{ code: Row | null; referred_by: Row | null } | null>(t, 'customer_referral', { p_phone: cu.phone }).catch(() => null) : Promise.resolve(null),
       ])
       const id = String(cu.id ?? input.client_id)
       c.card({ kind: 'cliente', id, title: str(cu.name, 60) || 'Sin nombre', subtitle: `${str(cu.phone, 20)} · ${num(cu.purchases)} ${num(cu.purchases) === 1 ? 'compra' : 'compras'}`, href: `#/admin/clientes/${id}` })
       const out = [
-        `Cliente id ${id}: ${str(cu.name, 80) || 'sin nombre'} · cel ${str(cu.phone, 20)}${cu.email ? ` · ${str(cu.email, 80)}` : ''}${cu.hotel ? ` · hotel ${str(cu.hotel, 60)}` : ''}`,
+        `Cliente id ${id}: ${str(cu.name, 80) || 'sin nombre'} · cel ${str(cu.phone, 20)}${cu.email ? ` · ${str(cu.email, 80)}` : ''}`,
         `- ${num(cu.purchases)} compras por ${money(num(cu.spent_cop))}; visto por primera vez ${day(cu.first_seen_at)}, última vez ${day(cu.last_seen_at)}`,
         cu.stay_from ? `- En Cartagena: ${day(cu.stay_from)}${cu.stay_until ? ` a ${day(cu.stay_until)}` : ' (sin fecha de salida)'}` : '- No se sabe cuándo está en Cartagena',
         Array.isArray(cu.segments) && cu.segments.length ? `- Grupos: ${(cu.segments as string[]).join(', ')}` : '',
@@ -348,7 +347,7 @@ export function buildTools(c: CrabyCtx, products: string[]) {
     run: (input) => c.run('get_reservation_details', input, async () => {
       need(isUuid(input.reservation_id), 'reservation_id no es un id válido.')
       requireRole(s, 'admin', 'advisor')
-      const cols = 'id,date,slot_id,experience_id,pax,adults,children,infants,holder_name,holder_phone,lodging,provider_name,payable_cop,paid_cop,balance_due_cop,payment_status,advisor_name,created_at,booking_status,attendance_status,notes,original_date,reschedule_count,pending_changes,sale_channel,plan_name,hotel_name,check_out,start_time'
+      const cols = 'id,date,slot_id,experience_id,pax,adults,children,infants,holder_name,holder_phone,provider_name,payable_cop,paid_cop,balance_due_cop,payment_status,advisor_name,created_at,booking_status,attendance_status,notes,original_date,reschedule_count,pending_changes,sale_channel,plan_name,check_out,start_time'
       const [b, pays, changes] = await Promise.all([
         userRest<Row[]>(t, `ops_bookings?id=eq.${input.reservation_id}&select=${cols}`),
         userRest<Row[]>(t, `ops_payments?booking_id=eq.${input.reservation_id}&select=kind,status,amount_cop,method,occurred_at&order=occurred_at.asc`).catch(() => ({ data: [] as Row[] })),

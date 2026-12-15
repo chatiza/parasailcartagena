@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, BellRing, CalendarCheck, CalendarRange, ClipboardCheck, MessageCircle, Wallet, Hourglass } from 'lucide-react'
 import { AttendanceBar, ChangeModal, ManualPaymentModal } from '../Actions'
-import { LodgingLine, LodgingModal } from '../LodgingChange'
 import { useAdmin } from '../context'
 import { type Page } from '../api'
 import { useQuery } from '../hooks'
@@ -39,7 +38,7 @@ function AttendanceChip({ status }: { status?: string }) {
 /** Agenda: solo qué se hace y cuándo; el dinero y la asistencia son etiquetas, no renglones. */
 function AgendaRow({ it, money: showMoney, onOpen }: { it: Item; money: boolean; onOpen: (id: string) => void }) {
   // Las ventas manuales no siempre tienen un horario de la lista: sin él no queda un «· ·» vacío.
-  const meta = [expLabel(it.experience_id, it.plan_name, it.hotel_name), SLOTS[it.slot_id], `${it.pax} pax`].filter(Boolean).join(' · ')
+  const meta = [expLabel(it.experience_id, it.plan_name), SLOTS[it.slot_id], `${it.pax} pax`].filter(Boolean).join(' · ')
   return (
     <li>
       <button type="button" onClick={() => onOpen(it.id)} className="flex w-full items-start justify-between gap-3 px-4 py-3 text-left hover:bg-sea-50">
@@ -68,7 +67,7 @@ function DueRow({ it, onOpen }: { it: Item; onOpen: (id: string) => void }) {
         <span className="flex items-start justify-between gap-3">
           <span className="min-w-0">
             <b className="block break-words text-ink">{it.holder_name}</b>
-            <span className="block text-sm text-slate-600">{expLabel(it.experience_id, it.plan_name, it.hotel_name)} · {day(it.date, false)}</span>
+            <span className="block text-sm text-slate-600">{expLabel(it.experience_id, it.plan_name)} · {day(it.date, false)}</span>
           </span>
           <span className="flex shrink-0 flex-col items-end gap-1">
             <b className="font-display text-lg tabular-nums text-amber-700">{money(dueOf(it))}</b>
@@ -88,11 +87,8 @@ function DueRow({ it, onOpen }: { it: Item; onOpen: (id: string) => void }) {
  * Hoja de acciones de una reserva: lo que el asesor hace en el momento, sin salir del Resumen y sin formularios largos.
  * Botones grandes, en este orden: asistencia (desde el día de la actividad), cobrar el saldo, novedad y WhatsApp.
  */
-function ActionSheet({ it, showMoney, isAdmin, today, onClose, onPay, onChange, onHotel, onAttendance }: { it: Item; showMoney: boolean; isAdmin: boolean; today: string; onClose: () => void; onPay: () => void; onChange: () => void; onHotel: (current: string | null) => void; onAttendance: (status: string) => void }) {
-  // El resumen del inicio no trae el hotel: se consulta la reserva al abrir la hoja (para verlo y cambiarlo aquí mismo).
-  const det = useQuery<{ booking: { lodging: string | null } }>(`ops-bookings/${it.id}`)
-  const lodging = det.data?.booking?.lodging ?? null
-  const meta = [expLabel(it.experience_id, it.plan_name, it.hotel_name), SLOTS[it.slot_id], `${it.pax} pax`].filter(Boolean).join(' · ')
+function ActionSheet({ it, showMoney, isAdmin, today, onClose, onPay, onChange, onAttendance }: { it: Item; showMoney: boolean; isAdmin: boolean; today: string; onClose: () => void; onPay: () => void; onChange: () => void; onAttendance: (status: string) => void }) {
+  const meta = [expLabel(it.experience_id, it.plan_name), SLOTS[it.slot_id], `${it.pax} pax`].filter(Boolean).join(' · ')
   const due = dueOf(it)
   const verifying = it.payment_status === 'in_verification'
   return (
@@ -101,7 +97,6 @@ function ActionSheet({ it, showMoney, isAdmin, today, onClose, onPay, onChange, 
         <div>
           <p className="text-sm text-slate-600">{meta}</p>
           <p className="text-sm text-slate-600">{day(it.date)}{it.provider_name ? ` · ${it.provider_name}` : ''}</p>
-          {det.data?.booking && <LodgingLine lodging={lodging} onEdit={it.date >= today ? () => onHotel(lodging) : undefined} className="mt-1" />}
         </div>
         {/* El contacto va primero: lo que más se hace con una reserva es escribirle al cliente. El proveedor no ve el celular. */}
         <ChatLink phone={it.holder_phone} name={it.holder_name} className="flex min-h-12 items-center gap-3 rounded-2xl bg-emerald-50 px-4 py-2 text-emerald-900 ring-1 ring-emerald-200 hover:bg-emerald-100">
@@ -177,7 +172,6 @@ export default function OpsHome() {
   // La reserva abierta se busca en los datos más recientes (así la hoja se actualiza sola después de marcar asistencia o cobrar).
   const [openId, setOpenId] = useState<string | null>(null)
   const [sub, setSub] = useState<'pay' | 'change' | null>(null)
-  const [hotel, setHotel] = useState<{ id: string; current: string | null } | null>(null)
   // Reservas después de la ventana de 7 días del resumen: el asesor ve TODAS las registradas, no solo la semana (las más cercanas primero).
   const later = useQuery<Page<Item>>('ops-bookings', { from: addDays(today, 8), sort: 'date.asc', size: 8 }, { refreshMs: 30_000 })
   const laterRows = later.data?.rows ?? []
@@ -291,9 +285,8 @@ export default function OpsHome() {
             {side && <div className="min-w-0 xl:sticky xl:top-4">{side}</div>}
           </div>
 
-          {selected && !sub && hotel?.id !== selected.id && <ActionSheet it={selected} showMoney={showMoney} isAdmin={me.role === 'admin'} today={today} onClose={() => setOpenId(null)} onPay={() => setSub('pay')} onChange={() => setSub('change')} onHotel={(current) => setHotel({ id: selected.id, current })} onAttendance={(status) => { changed(); if (status !== 'pending' && !pendingOf(selected, showMoney, today).money) setOpenId(null) }} />}
+          {selected && !sub && <ActionSheet it={selected} showMoney={showMoney} isAdmin={me.role === 'admin'} today={today} onClose={() => setOpenId(null)} onPay={() => setSub('pay')} onChange={() => setSub('change')} onAttendance={(status) => { changed(); if (status !== 'pending' && !pendingOf(selected, showMoney, today).money) setOpenId(null) }} />}
           {selected && sub === 'pay' && <ManualPaymentModal bookingId={selected.id} name={selected.holder_name} balance={dueOf(selected)} isAdmin={me.role === 'admin'} providerName={selected.provider_name} experienceId={selected.experience_id} simple onClose={() => setSub(null)} onDone={() => { celebrate('paid'); q.reload(); if (!pendingOf(selected, showMoney, today).attendance) setOpenId(null) }} />}
-          {selected && hotel?.id === selected.id && <LodgingModal bookingId={selected.id} name={selected.holder_name} current={hotel.current} onClose={() => setHotel(null)} onDone={() => q.reload()} />}
           {selected && sub === 'change' && <ChangeModal bookingId={selected.id} name={selected.holder_name} currentExperience={selected.experience_id} slotId={selected.slot_id} role={me.role} onClose={() => setSub(null)} onDone={() => { q.reload(); setOpenId(null) }} />}
         </div>
       )}

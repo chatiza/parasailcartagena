@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { QUOTE_WA_PAY_CHOICE_TEXT, quoteWaValueMessage } from './payPlans'
+import { QUOTE_WA_PAY_CHOICE_TEXT, activityWhen, quoteWaValueMessage } from './payPlans'
 import { adminState, moneyStatus, clock, itemGross, itemProblem, itemTotal, peopleLine, priceLine, quoteCode, quotePath, quotePdfPath, quoteTotal, quotePdfName, quoteWaIntro, tokenOf, whenLine, copMoney, type QuoteItemInput } from './quotes'
 
 const item = (over: Partial<QuoteItemInput> = {}): QuoteItemInput => ({
@@ -58,6 +58,32 @@ describe('textos', () => {
     expect(quoteWaValueMessage('onsite', 0, 390_000)).toBe('No tienes que pagar nada por adelantado 🙌\n\nSolo confirma tu asistencia con el botón de tu propuesta y el día de la actividad le pagas *$390.000* al guía.')
     // Al cliente nunca se le dice «comisión».
     for (const p of ['deposit', 'commission', 'onsite'] as const) expect(quoteWaValueMessage(p, 90_000, 390_000)).not.toMatch(/comisi/i)
+  })
+
+  it('el 3.er mensaje dice cuándo se le paga al guía según la fecha de la actividad: hoy, mañana o el día de la actividad', () => {
+    // Actividad el mismo día del envío: no dice «el día de la actividad», dice «hoy».
+    expect(quoteWaValueMessage('commission', 80_000, 500_000, 'today')).toBe('Para confirmar tu reserva solo pagas *$80.000* 🌴\n\nEl resto, *$420.000*, lo pagas hoy al guía, en la actividad.')
+    expect(quoteWaValueMessage('commission', 80_000, 500_000, 'tomorrow')).toBe('Para confirmar tu reserva solo pagas *$80.000* 🌴\n\nEl resto, *$420.000*, lo pagas mañana al guía, en la actividad.')
+    expect(quoteWaValueMessage('commission', 80_000, 500_000, 'later')).toBe('Para confirmar tu reserva solo pagas *$80.000* 🌴\n\nEl resto, *$420.000*, lo pagas al guía el día de la actividad.')
+    expect(quoteWaValueMessage('deposit', 100_000, 500_000, 'tomorrow')).toBe('Para separar tus cupos solo necesitas un abono de *$100.000* 🌴\n\nEl resto, *$400.000*, lo pagas mañana al guía, en la actividad.')
+    expect(quoteWaValueMessage('onsite', 0, 500_000, 'today')).toBe('No tienes que pagar nada por adelantado 🙌\n\nSolo confirma tu asistencia con el botón de tu propuesta y hoy, en la actividad, le pagas *$500.000* al guía.')
+    expect(quoteWaValueMessage('onsite', 0, 500_000, 'tomorrow')).toContain('y mañana, en la actividad, le pagas *$500.000* al guía.')
+    // Si paga todo, no hay resto que mencionar.
+    expect(quoteWaValueMessage('deposit', 500_000, 500_000, 'today')).toBe('Para confirmar tu reserva pagas *$500.000* 🌴')
+  })
+
+  it('detecta el día de la actividad frente al día del envío (fecha de Colombia)', () => {
+    expect(activityWhen(['2026-12-15'], '2026-12-15')).toBe('today')
+    expect(activityWhen(['2026-12-16'], '2026-12-15')).toBe('tomorrow')
+    expect(activityWhen(['2026-12-17'], '2026-12-15')).toBe('later')
+    // Cambio de mes y de año.
+    expect(activityWhen(['2027-01-01'], '2026-12-31')).toBe('tomorrow')
+    // Dos productos el mismo día cuentan como uno; sin fecha («Por definir») se ignora.
+    expect(activityWhen(['2026-12-16', '2026-12-16', '', null], '2026-12-15')).toBe('tomorrow')
+    // Fechas distintas, sin fecha o una ya pasada: la frase general.
+    expect(activityWhen(['2026-12-15', '2026-12-20'], '2026-12-15')).toBe('later')
+    expect(activityWhen([null, ''], '2026-12-15')).toBe('later')
+    expect(activityWhen(['2026-12-10'], '2026-12-15')).toBe('later')
   })
 
   it('sin la plantilla de botones, el 4.º es una pregunta natural (no «responde 1 o 2»)', () => {

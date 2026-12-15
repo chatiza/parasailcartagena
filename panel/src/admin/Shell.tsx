@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
-import { BarChart3, CalendarCheck, ClipboardList, CreditCard, FileBarChart, LayoutDashboard, LogOut, Menu, MessageCircle, ScrollText, Truck, Users, Wallet, X, BellRing, PhoneCall, Package, Plus, PlusCircle, Settings, Sun, CalendarClock, Megaphone, Gauge, UserCog, Bus, BedDouble, Handshake, Send, FileText, Contact, Filter, Flame, Star, Target, Gift, Bot, Radar, Globe, Landmark, Columns3, Search, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { BarChart3, CalendarCheck, ClipboardList, CreditCard, FileBarChart, LayoutDashboard, LogOut, Menu, MessageCircle, ScrollText, Truck, Users, Wallet, X, BellRing, PhoneCall, Package, Plus, PlusCircle, Settings, Sun, CalendarClock, Megaphone, Gauge, UserCog, Handshake, Send, FileText, Contact, Filter, Flame, Star, Target, Gift, Bot, Radar, Globe, Landmark, Columns3, Search, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { useAdmin } from './context'
 import { ROLES } from './labels'
 import { QuickSearch, openQuickSearch } from './QuickSearch'
@@ -134,12 +134,8 @@ export const NAV: NavItem[] = [
   // ---- Configuración (engranaje abajo): lo que se arma una vez y se toca poco.
   { page: 'usuarios', label: 'Equipo', full: 'Usuarios del equipo', icon: Users, roles: ['admin'], group: 'ajustes' },
   { page: 'usuarios-disponibilidad', label: 'Aliados', full: 'Usuarios aliados (panel de disponibilidad)', icon: UserCog, roles: ['admin'], group: 'ajustes' },
-  { page: 'conductores', label: 'Transporte', full: 'Conductores y transporte', icon: Bus, roles: ['admin'], group: 'ajustes' },
   { page: 'productos', label: 'Productos', full: 'Productos y precios', icon: Package, roles: ['admin'], group: 'ajustes' },
-  // Catálogo de hoteles de Cartagena: lo usan por dentro los buscadores de hotel (Nueva venta, Disponibilidad). Aquí solo el administrador
-  // corrige nombres, une repetidos o desactiva; el equipo agrega al escribir un hotel nuevo en el buscador.
-  { page: 'hoteles', label: 'Hoteles', full: 'Hoteles (catálogo)', icon: BedDouble, roles: ['admin'], group: 'ajustes' },
-  // Todo lo que el panel manda solo por WhatsApp (avisos, reportes programados, conductores, plantillas): se arma una vez.
+  // Todo lo que el panel manda solo por WhatsApp (avisos, reportes programados, plantillas): se arma una vez.
   { page: 'avisos', label: 'WhatsApp', full: 'Mensajes y avisos de WhatsApp', icon: MessageCircle, roles: ['admin'], group: 'ajustes' },
   // Asistente de ventas con IA (Claude): encendido, tope diario por persona, guía de ventas y gasto del mes (ai_usage_summary).
   { page: 'asistente-ia', label: 'Asistente IA', full: 'Asistente de ventas con IA', icon: Bot, roles: ['admin'], group: 'ajustes' },
@@ -198,7 +194,7 @@ function GroupTabs({ pages: all, active, go, badgeOf }: { pages: NavItem[]; acti
 }
 
 /** Título bajo el logo según quién entra. */
-const PANEL_TITLE: Record<Me['role'], string> = { admin: 'Panel de administración', advisor: 'Panel de reservas', provider: 'Panel de reservas', availability: 'Control de disponibilidad', driver: 'Ruta del conductor' }
+const PANEL_TITLE: Record<Me['role'], string> = { admin: 'Panel de administración', advisor: 'Panel de reservas', provider: 'Panel de reservas', availability: 'Control de disponibilidad' }
 
 /** Nombre de una opción al pasar el mouse sobre su icono (menú contraído). */
 function Tip({ children }: { children: ReactNode }) {

@@ -1,6 +1,6 @@
 import { normalizePhone } from '../../../src/lib/campaigns.js'
 import { randomUUID } from 'node:crypto'
-import { payPlanOf, quoteWaValueMessage } from '../../../src/lib/payPlans.js'
+import { activityWhen, payPlanOf, quoteWaValueMessage } from '../../../src/lib/payPlans.js'
 import { QUOTE_WA_STEPS, quotePdfName, quotePdfPath, quoteWaIntro, type QuoteWaStep } from '../../../src/lib/quotes.js'
 import { env } from '../env.js'
 import { ApiError, json } from '../http.js'
@@ -12,6 +12,7 @@ import { sendPayChoice } from '../quotePayChoice.js'
 import { sendMessages, shortDate, tourLabels } from '../whatsapp-notify.js'
 import { isUuid } from './lists.js'
 import { deleteFromSheet, type SheetDeleteResult } from '../sheets.js'
+import { todayInColombia } from '../validate.js'
 import { requireRole, type Session } from './session.js'
 import { serviceFetch, userRest, userRpc } from './supabase.js'
 
@@ -21,7 +22,7 @@ import { serviceFetch, userRest, userRpc } from './supabase.js'
  * demás roles, nada).
  */
 
-const QUOTE_COLS = 'id,number,slug,status,channel,first_name,last_name,phone,document,email,hotel,message,notes,valid_until,total_cop,deposit_cop,created_by,created_at,updated_at,sent_at,first_viewed_at,last_viewed_at,views,sold_at,cancelled_at,cancel_reason,group_id,online_paid_cop,online_paid_at,convert_error,wa_sent_at,wa_sends,remind_expiry,expiry_reminded_at,renew_requested_at,wa_username,wa_handle_id,prospect_id,referral_code,confirm_reminded_at'
+const QUOTE_COLS = 'id,number,slug,status,channel,first_name,last_name,phone,document,email,message,notes,valid_until,total_cop,deposit_cop,created_by,created_at,updated_at,sent_at,first_viewed_at,last_viewed_at,views,sold_at,cancelled_at,cancel_reason,group_id,online_paid_cop,online_paid_at,convert_error,wa_sent_at,wa_sends,remind_expiry,expiry_reminded_at,renew_requested_at,wa_username,wa_handle_id,prospect_id,referral_code,confirm_reminded_at'
 const ITEM_COLS = 'id,position,product_id,experience_id,name,description,date,start_time,adults,children,infants,per_person,unit_price_cop,discount_cop,total_cop,booking_id,photo_url'
 
 export async function quoteOf(session: Session, id: string): Promise<Record<string, unknown> & { slug: string; created_by: string | null }> {
@@ -310,8 +311,12 @@ export type StepResult = { ok: true; step: QuoteWaStep; confirmed: boolean; done
 /** Manda el mensaje de un paso. El 2 sube antes el PDF a Superchat y lo manda como archivo adjunto (sin texto). */
 async function sendStepMessage(c: SendCtx, step: QuoteWaStep): Promise<SendResult | { ok: false; upload: QuoteSendFail; detail: unknown }> {
   if (step === 1) return withRetry(() => sendText(c.to, quoteWaIntro(c.url)))
-  // El valor: lo que dice ESTA cotización (abono, solo comisión o todo en la actividad).
-  if (step === 3) return withRetry(() => sendText(c.to, quoteWaValueMessage(payPlanOf(c.q.pay_plan), c.q.deposit_cop, c.q.total_cop)))
+  // El valor: lo que dice ESTA cotización (abono, solo comisión o todo en la actividad), con «hoy», «mañana» o «el día de la actividad»
+  // según la fecha de la actividad frente al día del envío (hora de Colombia).
+  if (step === 3) {
+    const when = activityWhen(c.q.items.map((i) => i.date), todayInColombia())
+    return withRetry(() => sendText(c.to, quoteWaValueMessage(payPlanOf(c.q.pay_plan), c.q.deposit_cop, c.q.total_cop, when)))
+  }
   // Cómo quiere pagar: la plantilla con los botones «En línea» / «Transferencia» (sin plantilla, la pregunta en texto).
   if (step === 4) return withRetry(() => sendPayChoice(c.to, c.q.slug, c.q.first_name.trim().split(/\s+/)[0] || c.q.first_name, c.q.deposit_cop))
   const file = await uploadFile({ bytes: await renderPdf(c.q, c.url), filename: quotePdfName(c.q.code), mimeType: 'application/pdf' })

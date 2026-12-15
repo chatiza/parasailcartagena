@@ -71,7 +71,7 @@ export const SALES_UI: AlertsUi = {
   singleBadge: '',
   legacyVar: 'ADVISOR_WHATSAPP',
   legacyReceives: 'Recibe los dos avisos',
-  nameHint: 'De quién es el número. Ej.: «Jaider», «Gerencia hotel».',
+  nameHint: 'De quién es el número. Ej.: «Jaider», «Gerencia».',
   activeLabel: 'Recibe avisos (desmárcalo para pausarlo sin borrarlo)',
   removeConsequence: 'Dejará de recibir los avisos de ventas.',
   empty: { title: 'No hay números en la lista', hint: 'Agrega el WhatsApp de quien debe enterarse de cada venta.' },

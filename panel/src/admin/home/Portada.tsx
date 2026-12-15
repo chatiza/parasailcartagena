@@ -136,7 +136,7 @@ function StopCard({ it, next, late, showMoney, onOpen }: { it: Item; next: boole
     >
       <span className="block min-w-0">
         <b className="block truncate text-sm text-ink">{it.holder_name}</b>
-        <span className="block truncate text-xs font-bold text-deep/80">{expLabel(it.experience_id, it.plan_name, it.hotel_name)} · {it.pax} pax</span>
+        <span className="block truncate text-xs font-bold text-deep/80">{expLabel(it.experience_id, it.plan_name)} · {it.pax} pax</span>
       </span>
       {(chip || owes) && (
         <span className="mt-1.5 flex flex-wrap gap-1 sm:mt-0 sm:shrink-0 sm:justify-end">
@@ -172,7 +172,7 @@ export function DayTimeline({ d, showMoney, now, onOpen, className }: { d: Summa
   )
 
   const message = next
-    ? `Sigue ${next.it.holder_name.trim().split(/\s+/)[0]} · ${expLabel(next.it.experience_id, next.it.plan_name, next.it.hotel_name)} · ${untilText(next.at! - nowMin)}`
+    ? `Sigue ${next.it.holder_name.trim().split(/\s+/)[0]} · ${expLabel(next.it.experience_id, next.it.plan_name)} · ${untilText(next.at! - nowMin)}`
     : stops.length === 0
       ? 'Sin actividades hoy.'
       : lateN > 0

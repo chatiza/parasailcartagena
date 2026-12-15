@@ -45,7 +45,7 @@ function ConvertModal({ data, onClose, onDone }: { data: QuoteDetailData; onClos
   const [method, setMethod] = useState('transferencia')
   const [receivedBy, setReceivedBy] = useState<Receiver>('us')
   const [saleDate, setSaleDate] = useState(todayIso())
-  // Los productos del catálogo (parasail…) pueden ir con otro operador; un hotel u otro plan escrito a mano, no.
+  // Los productos del catálogo (parasail…) pueden ir con otro operador; un producto escrito a mano, no.
   const operable = data.items.filter((i) => !!i.experience_id)
   const [alt, setAlt] = useState(false)
   const [altF, setAltF] = useState<AltForm>(emptyAlt)
@@ -711,7 +711,7 @@ export function QuoteDetail({ id }: { id: string }) {
   const canDeleteTest = me.role === 'admin' && (q.status === 'sold' || !!q.online_paid_cop)
   const sharing = open && !q.online_paid_cop
   const again = () => {
-    setQuotePrefill({ channel: q.channel, first: q.first_name, last: q.last_name, phone: q.phone, waUsername: q.wa_username ?? '', waHandleId: q.wa_handle_id ?? '', document: q.document ?? '', email: q.email ?? '', hotel: q.hotel ?? '' })
+    setQuotePrefill({ channel: q.channel, first: q.first_name, last: q.last_name, phone: q.phone, waUsername: q.wa_username ?? '', waHandleId: q.wa_handle_id ?? '', document: q.document ?? '', email: q.email ?? '' })
     go('nueva-venta', 'cotizar')
   }
 
@@ -862,9 +862,8 @@ export function QuoteDetail({ id }: { id: string }) {
                 )}
               </dl>
 
-              {(q.hotel || q.message || q.notes) && (
+              {(q.message || q.notes) && (
                 <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 rounded-2xl bg-cream/50 px-3.5 py-2.5 text-sm">
-                  {q.hotel && <><dt className="font-bold text-navy">Hotel</dt><dd className="text-slate-700">{q.hotel}</dd></>}
                   {q.message && <><dt className="font-bold text-navy">Para el cliente</dt><dd className="text-slate-700">{q.message}</dd></>}
                   {q.notes && <><dt className="font-bold text-navy">Nota interna</dt><dd className="text-slate-700">{q.notes}</dd></>}
                 </dl>

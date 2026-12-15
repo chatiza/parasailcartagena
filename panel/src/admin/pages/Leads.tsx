@@ -11,7 +11,7 @@ import { Badge, Button, Card, DataTable, Empty, ErrorState, FilterBar, Loading, 
 interface Lead {
   id: string; created_at: string; updated_at: string; status: 'open' | 'contacted' | 'discarded' | 'checkout' | 'paid'
   summary: string; activity_date: string | null; total_cop: number
-  holder_name: string; holder_email: string; holder_phone: string; lodging: string
+  holder_name: string; holder_email: string; holder_phone: string
   note: string | null; contacted_at: string | null; reminded_at: string | null
 }
 

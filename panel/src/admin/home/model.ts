@@ -3,7 +3,7 @@ import { timeLabel } from '../format'
 
 /** Una reserva tal como la entrega el resumen del asesor (ops-summary). */
 export interface Item {
-  id: string; holder_name: string; holder_phone?: string | null; experience_id: string; plan_name?: string | null; hotel_name?: string | null; slot_id: string; start_time?: string | null; date: string; pax: number; attendance_status?: string; provider_name?: string | null
+  id: string; holder_name: string; holder_phone?: string | null; experience_id: string; plan_name?: string | null; slot_id: string; start_time?: string | null; date: string; pax: number; attendance_status?: string; provider_name?: string | null
   payment_status?: string | null; payable_cop?: number | null; paid_cop?: number | null; balance_due_cop?: number | null
 }
 export interface Summary {

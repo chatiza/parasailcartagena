@@ -8,14 +8,13 @@ import { ATTENDANCE, BOOKING_STATUS, EXPERIENCES, SLOTS, SLOT_TIME, expLabel } f
 import { day, longDay, money, relativeDay, timeLabel, todayIso, waDigits } from '../format'
 import { ChatLink } from '../ChatLink'
 import { AttendanceBar, ChangeModal, ManualPaymentModal } from '../Actions'
-import { LodgingLine, LodgingModal } from '../LodgingChange'
 import { Badge, Button, Card, Empty, ErrorState, FilterBar, LINK_BTN, Loading, PageTitle, Pagination, RefreshButton, SearchInput, Segmented, Select, StatusBadge, cx } from '../ui'
 
 interface OpsRow {
   id: string; date: string; slot_id: string; experience_id: string; pax: number; adults: number; children: number; infants?: number
   // Venta manual (WhatsApp / llamada): su producto y su hora vienen escritos, no de la lista de la web.
-  sale_channel?: string; plan_name?: string | null; hotel_name?: string | null; start_time?: string | null
-  holder_name: string; holder_phone: string | null; lodging: string | null; provider_name: string | null; payable_cop: number | null; paid_cop: number | null; balance_due_cop: number | null
+  sale_channel?: string; plan_name?: string | null; start_time?: string | null
+  holder_name: string; holder_phone: string | null; provider_name: string | null; payable_cop: number | null; paid_cop: number | null; balance_due_cop: number | null
   booking_status: string; attendance_status: string; notes: string | null; original_date: string | null; reschedule_count: number; pending_changes: number
 }
 
@@ -114,7 +113,6 @@ export default function Operation() {
     { refreshMs: 30_000 },
   )
   const [change, setChange] = useState<OpsRow | null>(null)
-  const [hotel, setHotel] = useState<OpsRow | null>(null)
   const [pay, setPay] = useState<OpsRow | null>(null)
   // Todos los que entran a Operación ven el dinero: el asesor en sus ventas y el proveedor (la operación) en todas.
   const canCollect = true
@@ -182,7 +180,7 @@ export default function Operation() {
                         <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
                           <div className="min-w-0">
                             <p className="break-words text-base font-extrabold leading-tight text-slate-900"><CustomerName name={r.holder_name} phone={r.holder_phone} /></p>
-                            <p className="text-sm font-semibold text-deep">{expLabel(r.experience_id, r.plan_name, r.hotel_name)}{slot && <span className="font-medium text-slate-600"> · {slot}</span>}{pickup && <span className="font-medium text-slate-600"> · <span className="whitespace-nowrap">recogida {pickup}</span></span>}</p>
+                            <p className="text-sm font-semibold text-deep">{expLabel(r.experience_id, r.plan_name)}{slot && <span className="font-medium text-slate-600"> · {slot}</span>}{pickup && <span className="font-medium text-slate-600"> · <span className="whitespace-nowrap">recogida {pickup}</span></span>}</p>
                           </div>
                           <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">
                             {/* «Pendiente» a secas no dice de qué: el día de la actividad es «Falta marcar asistencia»; antes de ese día no hay nada que marcar. */}
@@ -196,8 +194,6 @@ export default function Operation() {
                           {r.provider_name && <li className="inline-flex items-center gap-1.5"><Truck className="size-4 shrink-0 text-deep/70" aria-hidden /><span>Proveedor: {r.provider_name}</span></li>}
                           {canCollect && r.payable_cop !== null && <li className="inline-flex items-center"><MoneyLine r={r} /></li>}
                         </ul>
-                        {/* El hotel se cambia aquí mismo (directo, sin aprobación); si no tiene, se ve que falta. */}
-                        {(r.lodging || (!cancelled && r.date >= today)) && <LodgingLine lodging={r.lodging} onEdit={!cancelled && r.date >= today ? () => setHotel(r) : undefined} />}
                         {r.original_date && <p className="text-xs font-semibold text-sky-700">Reprogramada desde el {day(r.original_date)}</p>}
                         {r.notes && <p className="whitespace-pre-line rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200">{r.notes}</p>}
                       </div>
@@ -223,7 +219,6 @@ export default function Operation() {
       </div>
       {res.data && res.data.total > res.data.size && <Card pad={false} className="mt-3"><Pagination page={res.data.page} size={res.data.size} total={res.data.total} onPage={setPage} /></Card>}
       {change && <ChangeModal bookingId={change.id} name={change.holder_name} currentExperience={change.experience_id} slotId={change.slot_id} role={me.role} onClose={() => setChange(null)} onDone={res.reload} />}
-      {hotel && <LodgingModal bookingId={hotel.id} name={hotel.holder_name} current={hotel.lodging} onClose={() => setHotel(null)} onDone={res.reload} />}
       {pay && <ManualPaymentModal bookingId={pay.id} name={pay.holder_name} balance={pay.balance_due_cop ?? 0} isAdmin={me.role === 'admin'} providerName={(pay as { provider_name?: string | null }).provider_name} experienceId={pay.experience_id} onClose={() => setPay(null)} onDone={res.reload} />}
     </>
   )

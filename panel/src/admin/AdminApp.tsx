@@ -38,8 +38,6 @@ const AiSettings = lazyPage(() => import('./pages/AiSettings'))
 const Availability = lazyPage(() => import('./pages/Availability'))
 const AvailabilityUsers = lazyPage(() => import('./pages/AvailabilityUsers'))
 const AvailabilityApp = lazyPage(() => import('./availability/AvailabilityApp'))
-const DriverApp = lazyPage(() => import('./driver/DriverApp'))
-const LodgingsPage = lazyPage(() => import('./lodgings/LodgingsPage'))
 const PartnerSales = lazyPage(() => import('./pages/PartnerSales'))
 const AnnouncementsKpis = lazyPage(() => import('./pages/AnnouncementsKpis'))
 const Campaigns = lazyPage(() => import('./pages/Campaigns'))
@@ -112,7 +110,7 @@ function Login({ onIn }: { onIn: (me: Me) => void }) {
   )
 }
 
-/** Cada opción del menú y su página. «Conductores» usa la misma de usuarios de disponibilidad, para choferes. */
+/** Cada opción del menú y su página. */
 const PAGES: Record<string, LazyPage> = {
   inicio: OpsHome,
   consulta: AdvisorBookings,
@@ -147,9 +145,7 @@ const PAGES: Record<string, LazyPage> = {
   auditoria: Audit,
   usuarios: Users,
   'usuarios-disponibilidad': AvailabilityUsers,
-  hoteles: LodgingsPage,
   'ventas-aliados': PartnerSales,
-  conductores: AvailabilityUsers,
 }
 
 function Pages() {
@@ -175,7 +171,7 @@ function Pages() {
   return (
     <PageBoundary key={page.page}>
       <Suspense fallback={<Loading rows={6} />}>
-        {page.page === 'conductores' ? <AvailabilityUsers kind="driver" /> : <Page />}
+        <Page />
       </Suspense>
     </PageBoundary>
   )
@@ -227,9 +223,9 @@ export default function AdminApp() {
   return (
     <AdminProvider me={state.me} signOut={signOut}>
       {/* Control de disponibilidad: un panel aparte (no el de asesores), con su propio menú y pensado para el celular. */}
-      {state.me.role === 'availability' || state.me.role === 'driver' ? (
+      {state.me.role === 'availability' ? (
         <PageBoundary>
-          <Suspense fallback={<Spinner />}>{state.me.role === 'availability' ? <AvailabilityApp /> : <DriverApp />}</Suspense>
+          <Suspense fallback={<Spinner />}><AvailabilityApp /></Suspense>
         </PageBoundary>
       ) : NAV.some((n) => n.roles.includes(state.me.role)) ? (
         <Shell>

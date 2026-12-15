@@ -24,13 +24,13 @@ const PRODUCTS = [
 
 const detail = (over: Record<string, unknown> = {}, items?: Record<string, unknown>[]) => ({
   quote: {
-    id: QID, number: 7, slug: TOKEN, status: 'open', channel: 'whatsapp', first_name: 'Ana', last_name: 'Cotiza', phone: '+573001112233', document: null, email: null, hotel: 'Hotel Sol',
+    id: QID, number: 7, slug: TOKEN, status: 'open', channel: 'whatsapp', first_name: 'Ana', last_name: 'Cotiza', phone: '+573001112233', document: null, email: null,
     message: null, notes: null, valid_until: '2099-01-10', total_cop: 990000, deposit_cop: 300000, created_by: 'b1', created_by_name: 'Asesora', created_at: '2026-11-13T15:00:00Z',
     sent_at: null, first_viewed_at: null, last_viewed_at: null, views: 0, sold_at: null, cancel_reason: null, group_id: null, online_paid_cop: null, convert_error: null, ...over,
   },
   items: items ?? [
     { id: 'i1', position: 1, product_id: 'p-par', experience_id: 'parasail', name: 'Parasail', description: null, date: '2099-01-05', start_time: '17:00', adults: 3, children: 0, infants: 0, per_person: true, unit_price_cop: 130000, discount_cop: 0, total_cop: 390000, booking_id: null },
-    { id: 'i2', position: 2, product_id: null, experience_id: null, name: 'Hotel Sol 2 noches', description: 'Con desayuno', date: '2099-01-05', start_time: null, adults: 2, children: 0, infants: 0, per_person: false, unit_price_cop: 600000, discount_cop: 0, total_cop: 600000, booking_id: null },
+    { id: 'i2', position: 2, product_id: null, experience_id: null, name: 'Fotos y video del vuelo', description: 'Con GoPro', date: '2099-01-05', start_time: null, adults: 2, children: 0, infants: 0, per_person: false, unit_price_cop: 600000, discount_cop: 0, total_cop: 600000, booking_id: null },
   ],
   bookings: [],
   url: `https://parasail.test/cot/${TOKEN}`,
@@ -132,7 +132,7 @@ beforeEach(() => {
     if (u.includes('sale-duplicates')) return new Response(JSON.stringify({ rows: twins }), { status: 200 })
     if (u.includes('sale-products')) return new Response(JSON.stringify({ rows: PRODUCTS, total: 2, page: 1, size: 100 }), { status: 200 })
     if (u.includes('quote-photos')) return new Response(JSON.stringify({ ok: true, photo_url: '/fotos/q-0a1b2c3d4e5f.jpg' }), { status: 200 })
-    if (u.includes('rpc/sale_plan_names')) return new Response(JSON.stringify({ ok: true, result: { plans: [], hotels: [] } }), { status: 200 })
+    if (u.includes('rpc/sale_plan_names')) return new Response(JSON.stringify({ ok: true, result: { plans: [] } }), { status: 200 })
     if (u.includes('/rpc/')) {
       const name = u.split('/rpc/')[1]!.split('?')[0]!
       rpcs.push({ name, body: JSON.parse(init.body ?? '{}') as Record<string, unknown> })
@@ -175,18 +175,20 @@ describe('Nueva venta → Cotizar', () => {
     pickDate(within(p1).getByLabelText('Fecha de la actividad'), SOON)
     await user.selectOptions(within(p1).getByLabelText('Horario'), '17:00')
 
-    // Producto 2: libre (hotel), precio fijo.
+    // Producto 2: libre (fotos y video), precio fijo.
     await user.click(screen.getByRole('button', { name: /Agregar otro producto/ }))
     const p2 = screen.getByRole('region', { name: 'Producto 2' })
     await user.selectOptions(within(p2).getByLabelText(/^Producto$/), '__other')
-    await user.type(within(p2).getByLabelText('Nombre en la cotización'), 'Hotel Sol 2 noches')
+    await user.type(within(p2).getByLabelText('Nombre en la cotización'), 'Fotos y video del vuelo')
     await user.click(within(p2).getByRole('button', { name: 'Por definir' }))
     await user.click(within(p2).getByRole('button', { name: /Personalizar/ }))
-    await user.type(within(p2).getByLabelText(/Qué incluye/), 'Con desayuno')
+    await user.type(within(p2).getByLabelText(/Qué incluye/), 'Con GoPro')
     await user.click(within(p2).getByRole('radio', { name: 'Precio fijo' }))
     await user.type(within(p2).getByLabelText(/Precio del plan/), '600000')
 
     expect(screen.getByRole('status', { name: 'Total de la cotización' })).toHaveTextContent('990.000') // 3 × 130.000 + 600.000
+    // Arranca en «Solo comisión»: aquí se elige «Abono» y el porcentaje.
+    await user.click(screen.getByRole('radio', { name: 'Abono' }))
     await user.click(screen.getByRole('button', { name: '20%' }))
     await user.click(screen.getByRole('button', { name: '30%' }))
     expect(screen.getByRole('status', { name: 'Total de la cotización' })).toHaveTextContent('297.000')
@@ -201,9 +203,11 @@ describe('Nueva venta → Cotizar', () => {
       channel: 'whatsapp', first_name: 'Ana', phone: '3001112233', deposit_cop: 297000,
       items: [
         { product_id: 'p-par', name: 'Parasail', date: SOON, start_time: '17:00', adults: 3, children: 0, per_person: true, unit_price_cop: 130000 },
-        { product_id: null, name: 'Hotel Sol 2 noches', description: 'Con desayuno', date: null, per_person: false, unit_price_cop: 600000 },
+        { product_id: null, name: 'Fotos y video del vuelo', description: 'Con GoPro', date: null, per_person: false, unit_price_cop: 600000 },
       ],
     })
+    // Sin alojamiento: la cotización no lleva hotel.
+    expect(data.p_data).not.toHaveProperty('hotel')
     // Abre la ficha y ahí se ve el envío: los 4 mensajes, en orden, de un mismo envío.
     await waitFor(() => expect(window.location.hash).toBe(`#/admin/cotizaciones/${QID}`))
     expect(await screen.findByText('Envío completado')).toBeInTheDocument()
@@ -258,6 +262,7 @@ describe('Nueva venta → Cotizar', () => {
     netEstimate = { commission_cop: 90000, net_cop: 300000, priced_cop: 390000, missing: [] }
     const user = userEvent.setup()
     await parasailQuote(user)
+    await user.click(screen.getByRole('radio', { name: 'Abono' }))
     await user.click(screen.getByRole('button', { name: '10%' }))
     expect(await screen.findByText(/Este abono no cubre la comisión de Parasail Cartagena/)).toHaveTextContent(/el guía del operador cobraría \$\s?51\.000/)
     await user.click(screen.getByRole('button', { name: '30%' }))
@@ -291,8 +296,9 @@ describe('Nueva venta → Cotizar', () => {
     expect(rpcs.find((r) => r.name === 'onsite_check')!.body).toEqual({ p_phone: '3001112233', p_items: [{ product_id: 'p-par', name: 'Parasail', adults: 3, children: 0 }] })
     await user.click(screen.getByRole('button', { name: 'Guardar' }))
     expect(rpcs.some((r) => r.name === 'save_quote')).toBe(false)
-    // Con «Abono» sí se guarda.
+    // Con «Abono» sí se guarda: aunque venga de «En la actividad», arranca en el 20% (no queda en $0).
     await user.click(screen.getByRole('radio', { name: 'Abono' }))
+    expect(screen.getByRole('button', { name: '20%' })).toHaveAttribute('aria-pressed', 'true')
     await user.click(screen.getByRole('button', { name: 'Guardar' }))
     await waitFor(() => expect(rpcs.find((r) => r.name === 'set_quote_pay_plan')?.body).toEqual({ p_quote: QID, p_plan: 'deposit' }))
   })
@@ -328,6 +334,8 @@ describe('Nueva venta → Cotizar', () => {
     await within(p1).findByRole('option', { name: /Islas del Rosario/ })
     await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-isl')
     await user.click(within(p1).getByRole('button', { name: 'Por definir' }))
+    // Arranca en «Solo comisión» y aquí no hay neto cargado: con «Abono» (20 %) se puede guardar.
+    await user.click(screen.getByRole('radio', { name: 'Abono' }))
     await user.click(screen.getByRole('button', { name: 'Guardar' }))
     await waitFor(() => expect(window.location.hash).toBe(`#/admin/cotizaciones/${QID}`))
     expect(rpcs.some((r) => r.name === 'save_quote')).toBe(true)
@@ -344,6 +352,8 @@ describe('Nueva venta → Cotizar', () => {
     await within(p1).findByRole('option', { name: /Islas del Rosario/ })
     await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-isl')
     await user.click(within(p1).getByRole('button', { name: 'Por definir' }))
+    // Arranca en «Solo comisión» y aquí no hay neto cargado: con «Abono» (20 %) se puede guardar.
+    await user.click(screen.getByRole('radio', { name: 'Abono' }))
     await user.click(screen.getByRole('button', { name: 'Guardar y enviar solo el PDF' }))
     await user.click(await screen.findByRole('button', { name: 'Sí, enviar' }))
     await waitFor(() => expect(window.location.hash).toBe(`#/admin/cotizaciones/${QID}`))
@@ -364,6 +374,8 @@ describe('Nueva venta → Cotizar', () => {
     await within(p1).findByRole('option', { name: /Islas del Rosario/ })
     await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-isl')
     await user.click(within(p1).getByRole('button', { name: 'Por definir' }))
+    // Arranca en «Solo comisión» y aquí no hay neto cargado: con «Abono» (20 %) se puede guardar.
+    await user.click(screen.getByRole('radio', { name: 'Abono' }))
     await user.click(screen.getByRole('button', { name: 'Guardar' }))
     await waitFor(() => expect(rpcs.some((r) => r.name === 'save_quote')).toBe(true))
     const data = rpcs.find((r) => r.name === 'save_quote')!.body.p_data as Record<string, unknown>
@@ -381,6 +393,8 @@ describe('Nueva venta → Cotizar', () => {
     await within(p1).findByRole('option', { name: /Islas del Rosario/ })
     await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-isl')
     await user.click(within(p1).getByRole('button', { name: 'Por definir' }))
+    // Arranca en «Solo comisión» y aquí no hay neto cargado: con «Abono» (20 %) se puede guardar.
+    await user.click(screen.getByRole('radio', { name: 'Abono' }))
     await user.click(screen.getByRole('button', { name: 'Guardar' }))
     await waitFor(() => expect(rpcs.some((r) => r.name === 'save_quote')).toBe(true))
     expect(rpcs.find((r) => r.name === 'save_quote')!.body.p_data).toMatchObject({ phone: '', wa_username: 'ana.sai', wa_handle_id: 'ch_AnaSai01' })
@@ -397,6 +411,8 @@ describe('Nueva venta → Cotizar', () => {
     await within(p1).findByRole('option', { name: /Islas del Rosario/ })
     await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-isl')
     await user.click(within(p1).getByRole('button', { name: 'Por definir' }))
+    // Arranca en «Solo comisión» y aquí no hay neto cargado: con «Abono» (20 %) se puede guardar.
+    await user.click(screen.getByRole('radio', { name: 'Abono' }))
     await user.click(screen.getByRole('button', { name: 'Guardar y enviar' }))
     await user.click(await screen.findByRole('button', { name: 'Sí, enviar' }))
     await waitFor(() => expect(window.location.hash).toBe(`#/admin/cotizaciones/${QID}`))
@@ -456,12 +472,13 @@ describe('Nueva venta → Cotizar', () => {
     await user.click(screen.getByRole('button', { name: /Agregar otro producto/ }))
     const p2 = screen.getByRole('region', { name: 'Producto 2' })
     await user.selectOptions(within(p2).getByLabelText(/^Producto$/), '__other')
-    await user.type(within(p2).getByLabelText('Nombre en la cotización'), 'Hotel Decameron')
+    await user.type(within(p2).getByLabelText('Nombre en la cotización'), 'Video del vuelo')
     await user.click(within(p2).getByRole('button', { name: 'Por definir' }))
     await user.type(within(p2).getByLabelText(/Precio por persona/), '300000')
     await user.click(within(p2).getByRole('button', { name: /Personalizar/ }))
-    await user.upload(within(p2).getByLabelText('Foto del producto 2'), new File(['x'], 'hotel.png', { type: 'image/png' }))
+    await user.upload(within(p2).getByLabelText('Foto del producto 2'), new File(['x'], 'video.png', { type: 'image/png' }))
     expect(await within(p2).findByRole('img', { name: 'Foto del producto 2' })).toHaveAttribute('src', '/fotos/q-0a1b2c3d4e5f.jpg')
+    await user.click(screen.getByRole('radio', { name: 'Abono' }))
     await user.click(screen.getByRole('button', { name: 'Guardar' }))
     await waitFor(() => expect(rpcs.find((r) => r.name === 'save_quote')).toBeDefined())
     const items = (rpcs.find((r) => r.name === 'save_quote')!.body.p_data as { items: { photo_url: string | null }[] }).items
@@ -478,9 +495,9 @@ describe('Nueva venta → Cotizar', () => {
     await within(p1).findByRole('option', { name: /^Parasail ·/ })
     await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-par')
     await user.click(within(p1).getByRole('button', { name: 'Por definir' }))
-    // Forma de pago «Abono» (la de siempre): el 20 % es el de la web.
-    expect(screen.getByRole('radio', { name: 'Abono' })).toHaveAttribute('aria-checked', 'true')
-    await user.click(screen.getByRole('button', { name: '20%' }))
+    // Una cotización nueva arranca en «Solo comisión»; al pasar a «Abono» sale el 20 %, el de la web.
+    expect(screen.getByRole('radio', { name: 'Solo comisión' })).toHaveAttribute('aria-checked', 'true')
+    await user.click(screen.getByRole('radio', { name: 'Abono' }))
     const dep = () => screen.getByLabelText(/Abono para reservar/)
     expect(screen.getByRole('button', { name: '20%' })).toHaveAttribute('aria-pressed', 'true')
     expect(dep()).toHaveValue('26.000') // 20 % de 130.000
@@ -517,25 +534,32 @@ describe('Nueva venta → Cotizar', () => {
     const p1 = screen.getByRole('region', { name: 'Producto 1' })
     await within(p1).findByRole('option', { name: /^Parasail ·/ })
     await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-par')
+    await user.click(screen.getByRole('radio', { name: 'Abono' })) // 20 % (sin neto cargado, «Solo comisión» también faltaría)
     // Sin fecha: no deja guardar y lo dice (en la lista y en la barra del total).
     expect(screen.getByRole('button', { name: 'Guardar' })).toBeDisabled()
     const list = screen.getByRole('region', { name: 'Antes de enviar' })
     expect(within(list).getByText('Falta la fecha')).toBeInTheDocument()
     expect(within(screen.getByRole('status', { name: 'Total de la cotización' })).getByRole('button', { name: 'Falta la fecha' })).toBeInTheDocument()
-    // Mañana, con un toque en la tira de 7 días; y el horario.
-    await user.click(within(within(p1).getByRole('group', { name: 'Próximos 7 días' })).getAllByRole('button')[1]!)
+    // Hoy, con un toque en la tira de 7 días: el mensaje del pago dice que el resto se le paga hoy al guía.
+    const strip = () => within(within(p1).getByRole('group', { name: 'Próximos 7 días' })).getAllByRole('button')
+    const preview = () => screen.getByText(/El cliente recibe/).parentElement
+    await user.click(strip()[0]!)
+    expect(preview()).toHaveTextContent('Para separar tus cupos solo necesitas un abono de $26.000 🌴 El resto, $104.000, lo pagas hoy al guía, en la actividad.')
+    // Mañana (también a un toque): «mañana»; y el horario.
+    await user.click(strip()[1]!)
+    expect(preview()).toHaveTextContent('Para separar tus cupos solo necesitas un abono de $26.000 🌴 El resto, $104.000, lo pagas mañana al guía, en la actividad.')
     await user.selectOptions(within(p1).getByLabelText('Horario'), '17:00')
     expect(within(list).queryByText('Falta la fecha')).not.toBeInTheDocument()
     expect(within(list).getByText(/5:00 p\. m\. · 1 adulto/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Guardar' })).toBeEnabled()
-    // La vigencia automática se ajusta: no vence después de la actividad (mañana).
-    expect(within(list).getByText(/Vence .* · mañana/)).toBeInTheDocument()
+    // La vigencia automática vence hoy (el día en que se envía): antes de la actividad.
+    expect(within(list).getByText(/Vence .* · hoy/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Guardar' }))
     await waitFor(() => expect(rpcs.find((r) => r.name === 'save_quote')).toBeDefined())
-    expect(rpcs.find((r) => r.name === 'save_quote')!.body.p_data).toMatchObject({ valid_until: addDays(TODAY, 1), items: [{ date: addDays(TODAY, 1), start_time: '17:00' }] })
+    expect(rpcs.find((r) => r.name === 'save_quote')!.body.p_data).toMatchObject({ valid_until: TODAY, items: [{ date: addDays(TODAY, 1), start_time: '17:00' }] })
   })
 
-  it('vigencia: automática a 3 días; si se elige una después de la actividad avisa y la deja igualar con un toque', async () => {
+  it('vigencia: automática, vence hoy (el día en que se envía); si se elige una después de la actividad avisa y la deja igualar con un toque', async () => {
     window.location.hash = '#/admin/nueva-venta/cotizar'
     const user = userEvent.setup()
     render(<AdminApp />)
@@ -545,8 +569,11 @@ describe('Nueva venta → Cotizar', () => {
     await within(p1).findByRole('option', { name: /Islas del Rosario/ })
     await user.selectOptions(within(p1).getByLabelText(/^Producto$/), 'p-isl')
     await user.click(within(p1).getByRole('button', { name: 'Por definir' }))
-    expect(screen.getByRole('button', { name: 'En 3 días' })).toHaveAttribute('aria-pressed', 'true')
+    await user.click(screen.getByRole('radio', { name: 'Abono' }))
+    expect(screen.getByRole('button', { name: 'Hoy' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'En 3 días' })).toHaveAttribute('aria-pressed', 'false')
     expect(screen.getByText('automática')).toBeInTheDocument()
+    expect(screen.getByText(/Automática: vence hoy, el mismo día en que se envía\./)).toBeInTheDocument()
     // La actividad en 2 días y la vigencia a 1 semana: avisa; «Que venza ese día» la iguala.
     await user.click(within(within(p1).getByRole('group', { name: 'Próximos 7 días' })).getAllByRole('button')[2]!)
     await user.click(screen.getByRole('button', { name: 'En 1 semana' }))
@@ -611,6 +638,7 @@ describe('Nueva venta → Cotizar', () => {
     const main = () => screen.getByRole('button', { name: 'Guardar y enviar' })
     expect(main()).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Guardar' })).toBeDisabled()
+    await user.click(screen.getByRole('radio', { name: 'Abono' })) // 20 % (sin neto cargado, «Solo comisión» pide la cifra a mano)
     await user.selectOptions(within(screen.getByRole('region', { name: 'Producto 1' })).getByLabelText(/^Producto$/), 'p-isl')
     expect(main()).toBeDisabled() // falta decidir la fecha
     await user.click(within(screen.getByRole('region', { name: 'Producto 1' })).getByRole('button', { name: 'Por definir' }))
@@ -650,7 +678,7 @@ describe('Reservas → Cotizaciones', () => {
     await user.click(await screen.findByRole('button', { name: 'Sí, enviar' }))
     expect(await screen.findByText('Envío completado')).toBeInTheDocument()
     expect(sends.map((x) => x.step)).toEqual([1, 2, 3, 4])
-    expect(screen.getByText('Hotel Sol 2 noches')).toBeInTheDocument()
+    expect(screen.getByText('Fotos y video del vuelo')).toBeInTheDocument()
   })
 
   it('mientras sale muestra qué mensaje se está enviando, y los demás en espera', async () => {
@@ -932,7 +960,7 @@ describe('Reservas → Cotizaciones', () => {
     })
   })
 
-  it('«Operador alternativo» con varios productos: se elige cuál (el primer parasail de una vez); el hotel no se ofrece', async () => {
+  it('«Operador alternativo» con varios productos: se elige cuál (el primer parasail de una vez); el producto libre no se ofrece', async () => {
     current = detail({}, [...detail().items, { ...ALT_ITEM, position: 3 }])
     window.location.hash = `#/admin/cotizaciones/${QID}`
     const user = userEvent.setup()

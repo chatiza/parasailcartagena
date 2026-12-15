@@ -25,7 +25,7 @@ const sample = (): BookingRow =>
     holder_name: 'Prueba Parasail',
     holder_email: 'prueba@example.com',
     holder_phone: '+57 300 000 0000',
-    lodging: 'Hotel de prueba, Cartagena',
+    lodging: '',
     bold_link_id: 'LNK_PRUEBA',
     bold_payment_url: null,
     bold_payment_id: null,

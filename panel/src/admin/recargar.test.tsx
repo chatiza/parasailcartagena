@@ -37,25 +37,22 @@ describe('botón de recargar la app (celular)', () => {
     expect(screen.queryByRole('button', { name: 'Recargar la app' })).not.toBeInTheDocument()
   })
 
-  it('también lo tienen el conductor (Jhon) y el panel de disponibilidad (Sara), solo con el ícono (dice «Actualizar» al pasar el mouse)', async () => {
-    for (const role of ['driver', 'availability']) {
-      vi.mocked(reloadApp).mockClear()
-      vi.stubGlobal('fetch', async (url: string) => {
-        const u = String(url)
-        if (u.endsWith('auth/me')) return new Response(JSON.stringify({ me: { id: 'x', role, full_name: 'Jhon Sara', provider_id: null, provider_name: null } }), { status: 200 })
-        if (u.includes('-profile')) return new Response(JSON.stringify({ full_name: 'Jhon Sara', email: 'x@x.co', created_at: '', phone: null, vehicle: null, plate: null, products: [], last_update: null }), { status: 200 })
-        if (u.includes('availability-board')) return new Response(JSON.stringify({ from: '', to: '', role, products: [], slots: [], unassigned: [] }), { status: 200 })
-        return new Response(JSON.stringify({ rows: [], total: 0, page: 1, size: 25 }), { status: 200 })
-      })
-      window.location.hash = '#/admin'
-      const user = userEvent.setup()
-      const { unmount } = render(<AdminApp />)
-      const button = await screen.findByRole('button', { name: 'Recargar la app' })
-      expect(button).toHaveAttribute('title', 'Actualizar')
-      expect(button).toHaveTextContent('')
-      await user.click(button)
-      expect(reloadApp).toHaveBeenCalledTimes(1)
-      unmount()
-    }
+  it('también lo tiene el panel de disponibilidad (Sara), solo con el ícono (dice «Actualizar» al pasar el mouse)', async () => {
+    const role = 'availability'
+    vi.stubGlobal('fetch', async (url: string) => {
+      const u = String(url)
+      if (u.endsWith('auth/me')) return new Response(JSON.stringify({ me: { id: 'x', role, full_name: 'Sara', provider_id: null, provider_name: null } }), { status: 200 })
+      if (u.includes('-profile')) return new Response(JSON.stringify({ full_name: 'Sara', email: 'x@x.co', created_at: '', products: [], last_update: null }), { status: 200 })
+      if (u.includes('availability-board')) return new Response(JSON.stringify({ from: '', to: '', role, products: [], slots: [], unassigned: [] }), { status: 200 })
+      return new Response(JSON.stringify({ rows: [], total: 0, page: 1, size: 25 }), { status: 200 })
+    })
+    window.location.hash = '#/admin'
+    const user = userEvent.setup()
+    render(<AdminApp />)
+    const button = await screen.findByRole('button', { name: 'Recargar la app' })
+    expect(button).toHaveAttribute('title', 'Actualizar')
+    expect(button).toHaveTextContent('')
+    await user.click(button)
+    expect(reloadApp).toHaveBeenCalledTimes(1)
   })
 })

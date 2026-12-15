@@ -72,8 +72,6 @@ var TABS = {
       { key: 'celular', title: 'Celular (WhatsApp)', width: 160, format: '@', link: true },
       { key: 'personas', title: 'Personas', width: 85, format: '0', center: true, bold: true },
       { key: 'detalle', title: 'Adultos · niños · infantes', width: 190 },
-      { key: 'alojamiento', title: 'Alojamiento / recogida', width: 210 },
-      { key: 'recogida', title: 'Hora de recogida', width: 115 },
       { key: 'canal', title: 'Canal de venta', width: 150 },
       { key: 'total', title: 'Total', width: 110, format: MONEY, right: true },
       { key: 'pagado', title: 'Pagado', width: 110, format: MONEY, right: true },
@@ -94,7 +92,6 @@ var TABS = {
       { key: 'hora', title: 'Salida', width: 90 },
       { key: 'cupos', title: 'Cupos', width: 80, format: '0', center: true, bold: true },
       { key: 'cliente', title: 'Cliente', width: 190 },
-      { key: 'alojamiento', title: 'Alojamiento', width: 200 },
       { key: 'contacto', title: 'Contacto', width: 160, format: '@' },
       { key: 'vendedor', title: 'Registró', width: 170 },
       { key: 'nota', title: 'Nota', width: 220 },
@@ -209,7 +206,7 @@ function bookingRow(b) {
   if (b.infants > 0) detail.push(plural(b.infants, 'infante', 'infantes'));
   return {
     _state: b.state, estado: label(b.state), fecha: toDay(b.date), hora: b.time, cliente: b.customer, celular: b.phone,
-    personas: b.pax, detalle: detail.join(' · '), alojamiento: b.lodging, recogida: b.pickup_time, canal: b.channel,
+    personas: b.pax, detalle: detail.join(' · '), canal: b.channel,
     total: b.payable_cop, pagado: b.paid_cop, saldo: b.balance_cop, asistencia: b.attendance,
     original: b.original_date ? toDay(b.original_date) : '', creada: toStamp(b.created_at), modificada: toStamp(b.updated_at), id: b.id
   };
@@ -218,7 +215,7 @@ function bookingRow(b) {
 function partnerRow(s) {
   return {
     _state: s.state, estado: label(s.state), fecha: toDay(s.date), hora: s.time, cupos: s.units, cliente: s.customer,
-    alojamiento: s.lodging, contacto: s.contact, vendedor: s.seller, nota: s.note, creada: toStamp(s.created_at), id: s.id
+    contacto: s.contact, vendedor: s.seller, nota: s.note, creada: toStamp(s.created_at), id: s.id
   };
 }
 

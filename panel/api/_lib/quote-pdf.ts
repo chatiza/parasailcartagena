@@ -49,7 +49,6 @@ function clientBlock(q: PublicQuote): Block {
       c.ribbon('PARA', M + 12, top + 17, { fill: C.sun, size: 6 })
       const name = `${q.first_name} ${q.last_name}`.trim()
       c.text(name, M + 12, top + 38, { f: c.fonts.brand, size: c.fit(name, c.fonts.brand, 16, IN / 2, 10), color: C.navy, max: IN / 2 })
-      if (q.hotel) c.text(`Hospedaje: ${q.hotel}`, M + 12, top + 54, { f: c.fonts.b, size: 7.5, color: C.muted, max: IN / 2 - 6 })
       const rx = W - M - 12
       // Vendida, la vigencia ya no aplica: se muestra el estado.
       c.text(q.state === 'sold' ? 'ESTADO' : 'VIGENTE HASTA', rx, top + 18, { f: c.fonts.k, size: 6, color: C.muted, align: 'right', track: 0.6 })

@@ -114,6 +114,8 @@ async function fillSale(c: CrabyCtx, a: Args): Promise<void> {
   a.p_discount ??= 0
   a.p_deposit ??= 0
   a.p_last_name ??= ''
+  // Parasail no lleva hospedaje ni recogida: la base aún pide el parámetro, va vacío.
+  a.p_hotel = null
 }
 
 /** La tarjeta de una venta nueva, compacta: cliente, actividad, personas, plata y lo demás. */
@@ -127,7 +129,6 @@ function saleCard(a: Args): string[] {
     `Personas: ${people}`,
     `Total: ${money(payable)}${n('p_discount') ? ` (con ${money(n('p_discount'))} de descuento)` : ''}`,
     n('p_deposit') ? `Abono: ${money(n('p_deposit'))}${a.p_method ? ` · ${clip(a.p_method, 20)}` : ''}${a.p_received_by === 'provider' ? ' · lo recibió el proveedor' : a.p_received_by === 'owner' ? ' · lo recibió el dueño' : ''} · saldo ${money(Math.max(payable - n('p_deposit'), 0))}` : 'Sin abono',
-    a.p_hotel ? `Hotel: ${clip(a.p_hotel, 80)}` : '',
     a.p_document ? `Documento: ${clip(a.p_document, 20)}` : '',
     a.p_notes ? `Notas: ${clip(a.p_notes, 160)}` : '',
     `${a.p_channel === 'call' ? 'Por llamada' : 'Por WhatsApp'}${a.p_sale_date ? ` · vendida el ${short(a.p_sale_date)}` : ''} · al confirmar le sale al cliente la confirmación por WhatsApp`,
@@ -143,7 +144,7 @@ async function fillQuote(c: CrabyCtx, a: Args): Promise<void> {
     need(isUuid(a.p_id as string), 'p_id no es un id de cotización válido.')
     const t = c.session.token
     const [q, items] = await Promise.all([
-      userRest<Args[]>(t, `quotes?id=eq.${a.p_id as string}&select=channel,first_name,last_name,phone,document,email,hotel,message,notes,valid_until,deposit_cop,wa_username,wa_handle_id,status`),
+      userRest<Args[]>(t, `quotes?id=eq.${a.p_id as string}&select=channel,first_name,last_name,phone,document,email,message,notes,valid_until,deposit_cop,wa_username,wa_handle_id,status`),
       userRest<Args[]>(t, `quote_items?quote_id=eq.${a.p_id as string}&select=product_id,name,description,date,start_time,adults,children,infants,per_person,unit_price_cop,discount_cop,photo_url&order=position.asc`),
     ])
     const row = q.data[0]
@@ -195,8 +196,8 @@ const KIND_CHANGE: Record<string, string> = {
   provider_cancel: 'Cancelación del proveedor', no_show: 'No llegó', experience_change: 'Cambio de producto', data_correction: 'Corrección de datos', other: 'Otra novedad', admin_reschedule: 'Cambio del administrador',
 }
 
-const PATCH_FIELDS = 'date (AAAA-MM-DD), start_time (HH:MM), slot_id, experience_id (parasail), adults, children, infants, holder_name, holder_phone, holder_email, holder_document, lodging, notes, total_cop, discount_cop, advisor_id, provider_id'
-const CHANGE_KINDS = 'client_reschedule | weather_reschedule | provider_reschedule (cambio de fecha y/o hora: p_new_date, p_new_start_time) · experience_change (p_new_experience) · data_correction (p_correction {holder_name, holder_phone, holder_email, lodging, notes}) · client_cancel | provider_cancel (cancelación, la aprueba el administrador) · no_show · other'
+const PATCH_FIELDS = 'date (AAAA-MM-DD), start_time (HH:MM), slot_id, experience_id (parasail), adults, children, infants, holder_name, holder_phone, holder_email, holder_document, notes, total_cop, discount_cop, advisor_id, provider_id'
+const CHANGE_KINDS = 'client_reschedule | weather_reschedule | provider_reschedule (cambio de fecha y/o hora: p_new_date, p_new_start_time) · experience_change (p_new_experience) · data_correction (p_correction {holder_name, holder_phone, holder_email, notes}) · client_cancel | provider_cancel (cancelación, la aprueba el administrador) · no_show · other'
 
 export const OPS: Record<string, OpDef> = {
   /* ---------- Reservas ---------- */
@@ -210,7 +211,7 @@ export const OPS: Record<string, OpDef> = {
       p_adults: A('Adultos', 'número de adultos'), p_children: A('Niños', 'número de niños (0 por defecto)'), p_infants: A('Infantes', '0 a 4 años, gratis (0 por defecto)'), p_pax: A('Personas', 'adultos + niños (se calcula solo)', 'hide'),
       p_total: A('Total', 'valor total en pesos (por defecto precio × personas)', 'money'), p_discount: A('Descuento', 'descuento en pesos (0 por defecto)', 'money'),
       p_deposit: A('Abono', 'lo que ya pagó en pesos (0 si nada)', 'money'), p_method: A('Medio del abono', `obligatorio si hay abono: ${METHODS}`), p_received_by: A('Lo recibió', 'us (Parasail Cartagena, por defecto) | provider (Marine Parasail)', 'text', RECEIVED),
-      p_hotel: A('Hotel', 'hotel o lugar de recogida'), p_document: A('Documento', 'documento del cliente (opcional)'), p_notes: A('Notas', 'notas (opcional)'),
+      p_document: A('Documento', 'documento del cliente (opcional)'), p_notes: A('Notas', 'notas (opcional)'),
       p_channel: A('Canal', 'whatsapp (por defecto) | call', 'text', CHANNEL), p_sale_date: A('Fecha de venta', 'AAAA-MM-DD si se vendió otro día (por defecto hoy)', 'date'),
     },
     card: saleCard, tone: 'normal', confirm: 'Registrar venta', fill: fillSale, auto: ['p_channel', 'p_last_name', 'p_pax', 'p_total', 'p_discount', 'p_deposit'],
@@ -294,7 +295,7 @@ export const OPS: Record<string, OpDef> = {
   save_quote: {
     rpc: 'save_quote', area: 'Cotizaciones', title: 'Crear o cambiar una cotización',
     help: 'p_id vacío = nueva; con p_id se parte de la cotización actual y se cambia SOLO lo que mandes en p_data (items, si lo mandas, reemplaza la lista completa). ' +
-      'p_data: first_name, last_name, phone (o wa_username), hotel, notes, message, valid_until (AAAA-MM-DD, obligatoria en una nueva), deposit_cop, ' +
+      'p_data: first_name, last_name, phone (o wa_username), notes, message, valid_until (AAAA-MM-DD, obligatoria en una nueva), deposit_cop, ' +
       'items: [{product (nombre del catálogo) o name + unit_price_cop, date, start_time, adults, children, infants, per_person (true por defecto), discount_cop, description}].',
     args: { p_id: A('Cotización', 'id (vacío si es nueva)', 'hide'), p_data: A('Datos', 'objeto con los datos') },
     target: { arg: 'p_id', entity: 'quote' }, fill: fillQuote, auto: ['p_id'], confirm: 'Guardar cotización',
@@ -503,11 +504,6 @@ export const OPS: Record<string, OpDef> = {
     args: { p_user: A('Persona', 'nombre (el asesor solo el suyo)', 'hide'), p_phone: A('WhatsApp', 'celular') },
     fill: async (c, a) => { a.p_user = a.p_user ? (await memberOf(c, a.p_user)).id : c.session.me.id }, auto: ['p_user'], done: 'WhatsApp guardado.',
   },
-  add_lodging: {
-    rpc: 'add_lodging', area: 'Ajustes', title: 'Agregar un hotel al catálogo de alojamientos',
-    args: { p_name: A('Nombre', 'nombre del hotel'), p_kind: A('Tipo', 'hotel | posada | apartamento | otro'), p_sector: A('Sector', 'opcional'), p_address: A('Dirección', 'opcional'), p_phone: A('Teléfono', 'opcional') },
-    done: 'Hotel agregado al catálogo.',
-  },
 }
 
 /** Las operaciones que esta persona puede preparar (las mismas que puede hacer en el panel). */
@@ -572,8 +568,8 @@ async function labelOf(c: CrabyCtx, entity: Entity, id: string): Promise<string 
 
 const FIELD: Record<string, string> = {
   date: 'Fecha', start_time: 'Hora', slot_id: 'Horario', experience_id: 'Producto', adults: 'Adultos', children: 'Niños', infants: 'Infantes', holder_name: 'Nombre',
-  holder_phone: 'Celular', holder_email: 'Correo', holder_document: 'Documento', lodging: 'Hotel', notes: 'Notas', note: 'Nota', total_cop: 'Total', discount_cop: 'Descuento',
-  advisor_id: 'Asesor', provider_id: 'Proveedor', first_name: 'Nombre', last_name: 'Apellido', phone: 'Celular', wa_username: 'Usuario de WhatsApp', hotel: 'Hotel',
+  holder_phone: 'Celular', holder_email: 'Correo', holder_document: 'Documento', notes: 'Notas', note: 'Nota', total_cop: 'Total', discount_cop: 'Descuento',
+  advisor_id: 'Asesor', provider_id: 'Proveedor', first_name: 'Nombre', last_name: 'Apellido', phone: 'Celular', wa_username: 'Usuario de WhatsApp',
   message: 'Mensaje', valid_until: 'Válida hasta', deposit_cop: 'Abono', plan: 'Plan', plan_date: 'Llega', pax: 'Personas', followup_date: 'Próximo seguimiento',
   document: 'Documento', email: 'Correo', channel: 'Canal', goal_cop: 'Meta',
 }
