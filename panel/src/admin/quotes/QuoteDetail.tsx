@@ -2,16 +2,16 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { AlarmClock, ArrowLeft, AtSign, Ban, BellRing, CalendarDays, CheckCircle2, Circle, Copy, Eye, FileDown, Gift, Globe, Link2, Loader2, MessageCircle, Pencil, Phone, RotateCcw, Send, Trash2, UserPlus, UserRound, Users, Wallet, XCircle } from 'lucide-react'
 import { DateField } from '../../components/DateField'
 import { PAY_PLAN_LABEL, payPlanOf } from '../../lib/payPlans'
-import { DEFAULT_VALID_DAYS, QUOTE_WA_STEPS, adminState, peopleLine, priceLine, quoteCode, whenLine } from '../../lib/quotes'
+import { QUOTE_WA_STEPS, adminState, peopleLine, priceLine, quoteCode, whenLine } from '../../lib/quotes'
 import { api } from '../api'
 import { AiSuggestBox } from '../ai/AiSuggest'
 import { CopyReportButton } from '../CopyReport'
 import { useAdmin } from '../context'
 import { useAction, useQuery } from '../hooks'
-import { addDays, day, longDay, money, stamp, todayIso } from '../format'
+import { day, longDay, money, stamp, todayIso } from '../format'
 import { BOOKING_STATUS, PAY_METHODS, PAYMENT_STATUS, QUOTE_STATE } from '../labels'
 import { Badge, Button, DateInWords, ErrorState, Field, LINK_BTN_MD, Loading, Modal, Notice, Page, PageTitle, Select, StatusBadge, TextArea, TextInput, cx } from '../ui'
-import { digits, firstActivity, fmtMoneyInput, fromDetail, setQuotePrefill, type QuoteDetailData, type QuoteItemRow } from './model'
+import { digits, fmtMoneyInput, fromDetail, setQuotePrefill, type QuoteDetailData, type QuoteItemRow } from './model'
 import { QuoteBuilder } from './QuoteBuilder'
 import { useConfirmSend } from '../ConfirmSend'
 import { CancelWithNotice } from '../CancelNotice'
@@ -381,27 +381,24 @@ function ConnectChat({ q, onDone, noChat }: { q: QuoteDetailData['quote']; onDon
 }
 
 /**
- * «Renovar link de pago»: un solo botón, esté vigente o vencida (pedido de Jaider, 9-dic-2026: «renovar el link de pago, fácil»). Le da 3 días
- * más contados desde hoy o desde su vigencia (lo que sea después), sin pasar del día de la actividad. Mismo código, mismo enlace y mismos
- * productos y precios (renew_quote); el link de Bold se crea de nuevo cuando el cliente toca «Pagar». Si el cliente lo pidió desde su enlace,
- * se dice cuándo. Cambiar precios o fechas sigue siendo «Editar».
+ * «Renovar link de pago» (pedido de Jaider, 9-dic-2026: «renovar el link de pago, fácil»): una cotización vencida vuelve a quedar vigente
+ * hasta hoy, igual que una nueva (15-dic-2026: «que renovar también deje la vigencia en hoy»). Vigente no hay nada que renovar: no se
+ * muestra. Mismo código, mismo enlace y mismos productos y precios (renew_quote); el link de Bold se crea de nuevo cuando el cliente toca
+ * «Pagar». Si el cliente lo pidió desde su enlace, se dice cuándo. Cambiar precios o fechas sigue siendo «Editar».
  */
 export function RenewQuote({ q, items, onRenewed }: { q: QuoteDetailData['quote']; items: Pick<QuoteItemRow, 'date'>[]; onRenewed: (until: string) => void }) {
   const today = todayIso()
   const expired = q.valid_until < today
-  const first = firstActivity(items.map((i) => ({ date: i.date ?? '' })), today)
   // La fecha de un producto ya pasó: no se renueva tal cual (la base tampoco lo deja), se edita.
   const passed = items.some((i) => !!i.date && i.date < today)
-  let until = addDays(expired ? today : q.valid_until, DEFAULT_VALID_DAYS)
-  if (first && until > first) until = first
-  if (until > addDays(today, 365)) until = addDays(today, 365)
-  const can = !passed && until >= today && until > q.valid_until
+  const until = today
+  const can = expired && !passed
   const renew = useAction(async () => {
     const r = await api.rpc<string>('renew_quote', { p_id: q.id, p_until: until })
     onRenewed(r.result ?? until)
   })
-  // Vigente y sin nada que alargar (ya llega al día de la actividad): no se muestra nada.
-  if (!expired && !can) return null
+  // Vigente (hasta hoy o más): no hay nada que renovar.
+  if (!expired) return null
   return (
     <div className={cx('rounded-2xl p-3 ring-1', expired ? 'bg-amber-50 ring-amber-200' : 'bg-slate-50 ring-slate-200')}>
       <p className={cx('text-sm font-extrabold', expired ? 'text-amber-900' : 'text-slate-800')}>
@@ -415,7 +412,7 @@ export function RenewQuote({ q, items, onRenewed }: { q: QuoteDetailData['quote'
           <Button className="mt-2 w-full" variant={expired ? 'primary' : 'secondary'} busy={renew.busy} disabled={renew.busy} onClick={() => void renew.run()}>
             <RotateCcw className="size-4" aria-hidden /> Renovar link de pago
           </Button>
-          <p className="mt-1 text-center text-xs font-semibold text-slate-600">Queda hasta el {day(until)}. Es el mismo link, con los mismos productos y precios.</p>
+          <p className="mt-1 text-center text-xs font-semibold text-slate-600">Queda vigente hasta hoy. Es el mismo link, con los mismos productos y precios.</p>
         </>
       ) : (
         <p className="mt-2 text-sm font-bold text-amber-900">La fecha de la actividad ya pasó: usa «Editar» para cambiarla.</p>
@@ -523,7 +520,7 @@ function Share({ data, onSent }: { data: QuoteDetailData; onSent: () => void }) 
             {askChat && <ConnectChat q={q} onDone={onSent} noChat />}
           </>
         )}
-        {renewed && !expired && <Notice tone="success">Listo: el link de pago sirve hasta el {longDay(renewed)}. Es el mismo link: el cliente no necesita uno nuevo.</Notice>}
+        {renewed && !expired && <Notice tone="success">Listo: el link de pago sirve hasta {renewed === todayIso() ? 'hoy' : `el ${longDay(renewed)}`}. Es el mismo link: el cliente no necesita uno nuevo.</Notice>}
         <RenewQuote q={q} items={data.items} onRenewed={(until) => { setRenewed(until); onSent() }} />
         {confirm.dialog}
         {progress ? (

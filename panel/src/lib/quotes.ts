@@ -64,7 +64,7 @@ export interface PublicQuote {
 }
 
 export const MAX_ITEMS = 20
-/** Días que suma «Renovar link de pago» y el atajo «En 3 días» de la vigencia. */
+/** Días del atajo «En 3 días» de la vigencia (una cotización nueva y «Renovar link de pago» dejan la vigencia en hoy). */
 export const DEFAULT_VALID_DAYS = 3
 /**
  * Vigencia de una cotización NUEVA: vence el mismo día en que se envía (0 días, pedido de Jaider, 15-dic-2026). El asesor la puede
