@@ -86,7 +86,7 @@ describe('validateCheckout', () => {
     durationId: 'vuelo',
     adults: 2,
     children: 1,
-    holder: { fullName: 'Ana Pérez', email: 'ana@correo.com', phoneCountry: 'CO', phone: '3001234567', lodging: 'Hotel Sol' },
+    holder: { fullName: 'Ana Pérez', email: 'ana@correo.com', phoneCountry: 'CO', phone: '3001234567' },
     consent: true,
     total: 1, // el cliente intenta fijar el precio: se ignora
   })
@@ -103,6 +103,8 @@ describe('validateCheckout', () => {
     const r = validateCheckout(good(), now)
     expect(r.total).toBe(420000)
     expect(r.holder.phone).toBe('+57 3001234567')
+    // Parasail no lleva hospedaje ni recogida: el alojamiento no se pide y queda vacío.
+    expect(r.holder.lodging).toBe('')
   })
   it('rechaza datos inválidos', () => {
     expect(code(() => validateCheckout({ ...good(), experienceId: 'x' }, now))).toBe('experience')
@@ -210,7 +212,7 @@ describe('correos con Resend', () => {
       holder_name: 'Ana <b>Pérez</b>',
       holder_email: 'ana@correo.com',
       holder_phone: '+57 3001234567',
-      lodging: 'Hotel "Sol" <script>x</script>',
+      lodging: '',
       bold_link_id: null,
       bold_payment_url: null,
       bold_payment_id: 'P1',
@@ -229,14 +231,16 @@ describe('correos con Resend', () => {
     expect(team.text).toContain('SALDO A COBRAR EL DÍA: $312.000')
     expect(team.text).toContain('https://wa.me/573001234567')
   })
-  it('escapa el HTML del cliente (nombre y alojamiento)', async () => {
+  it('escapa el HTML del cliente (nombre) y no habla de alojamiento ni recogida', async () => {
     const { buildPaidEmails } = await import('./_lib/email.js')
-    const { customer, team } = buildPaidEmails(booking())
+    const { customer, team } = buildPaidEmails(booking({ holder_name: 'Ana <b>Pérez</b> <script>x</script>' }))
     for (const html of [customer.html, team.html]) {
       expect(html).not.toContain('<script>')
       expect(html).not.toContain('<b>Pérez')
     }
     expect(team.html).toContain('&lt;script&gt;')
+    // Parasail no lleva hospedaje ni transporte: ninguno de los dos correos lo menciona.
+    for (const text of [customer.html, customer.text, team.html, team.text]) expect(text).not.toMatch(/alojamiento|recogida|hotel/i)
   })
   it('el cliente que reservó en inglés recibe el correo en inglés', async () => {
     const { buildPaidEmails } = await import('./_lib/email.js')

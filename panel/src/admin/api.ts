@@ -63,7 +63,7 @@ export interface Page<T> {
 }
 export interface Me {
   id: string
-  role: 'admin' | 'advisor' | 'provider' | 'availability' | 'driver'
+  role: 'admin' | 'advisor' | 'provider' | 'availability'
   full_name: string
   provider_id: string | null
   provider_name: string | null

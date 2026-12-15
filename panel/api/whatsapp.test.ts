@@ -34,7 +34,7 @@ const booking = (over: Partial<BookingRow> = {}): BookingRow =>
     holder_name: 'Ana María Pérez',
     holder_email: 'ana@correo.com',
     holder_phone: '+57 3001234567',
-    lodging: 'Hotel Sol\nHabitación 3',
+    lodging: '',
     bold_link_id: 'LNK_ABC123',
     bold_payment_url: null,
     bold_payment_id: null,
@@ -76,7 +76,7 @@ describe('plantillas de WhatsApp: variables', () => {
     const advisor = msgs[1]!
     expect(advisor.variables).toEqual([
       'Ana María Pérez · +57 3001234567',
-      'Parasail · vie 30 oct · 5:30 a. m. · 2 adultos · 1 niño · Pagó $78.000 · Resta $312.000 · Hotel: Hotel Sol Habitación 3 · Correo: ana@correo.com',
+      'Parasail · vie 30 oct · 5:30 a. m. · 2 adultos · 1 niño · Pagó $78.000 · Resta $312.000 · Correo: ana@correo.com',
       '573001234567', // variable del botón "Abrir chat con el cliente": solo dígitos
     ])
   })
@@ -87,7 +87,7 @@ describe('plantillas de WhatsApp: variables', () => {
     expect(msgs[1]!.variables).toEqual([
       'Ana María Pérez · +57 3001234567',
       // Pago pendiente: TODO lo de la reserva y los datos del cliente.
-      'Reserva web sin pagar · Parasail · vie 30 oct · 5:30 a. m. · 2 adultos · 1 niño · Total $390.000 · Anticipo sin pagar $78.000 · Hotel: Hotel Sol Habitación 3 · Correo: ana@correo.com',
+      'Reserva web sin pagar · Parasail · vie 30 oct · 5:30 a. m. · 2 adultos · 1 niño · Total $390.000 · Anticipo sin pagar $78.000 · Correo: ana@correo.com',
       '573001234567',
     ])
   })
@@ -101,7 +101,7 @@ describe('plantillas de WhatsApp: variables', () => {
     expect(buildPendingMessages(booking({ bold_link_id: null })).map((m) => m.kind)).toEqual(['pendingAdvisor', 'pendingAdvisor'])
   })
   it('un WhatsApp inválido omite el mensaje al cliente y ninguna variable queda vacía ni con saltos de línea', () => {
-    const msgs = buildPaidMessages(booking({ holder_phone: 'abc', lodging: '' }))
+    const msgs = buildPaidMessages(booking({ holder_phone: 'abc', holder_name: 'Ana María\nPérez' }))
     expect(msgs.every((m) => m.kind !== 'paidCustomer')).toBe(true)
     for (const v of msgs.flatMap((m) => m.variables)) {
       expect(v).not.toBe('')
@@ -441,21 +441,22 @@ describe('venta manual: confirmación al cliente', () => {
     expect(m!.variables).toHaveLength(EXPECTED_VARIABLES.onsiteCustomer.body)
   })
   it('el equipo recibe el aviso de venta pagada (cliente, detalle con canal, abono y saldo, y el chat del cliente)', () => {
-    const msgs = buildManualSaleMessages(manual({ sale_channel: 'call', lodging: 'Hotel Sol' }), ['+573101112233'])
+    const msgs = buildManualSaleMessages(manual({ sale_channel: 'call' }), ['+573101112233'])
     expect(msgs.map((m) => [m.kind, m.to])).toEqual([['paidCustomer', '+573001234567'], ['paidAdvisor', '+573101112233']])
     expect(msgs[1]!.variables).toEqual([
       'Ana María Pérez · 3001234567',
-      'Venta manual por llamada · Parasail al amanecer · vie 30 oct · 5:00 a. m. · 2 adultos · Pagó $100.000 · Resta $200.000 · Hotel: Hotel Sol · Correo: ana@correo.com',
+      'Venta manual por llamada · Parasail al amanecer · vie 30 oct · 5:00 a. m. · 2 adultos · Pagó $100.000 · Resta $200.000 · Correo: ana@correo.com',
       '573001234567',
     ])
     expect(msgs[1]!.variables).toHaveLength(EXPECTED_VARIABLES.paidAdvisor.body + EXPECTED_VARIABLES.paidAdvisor.buttons)
     // Sin abono, el equipo recibe el aviso de PAGO PENDIENTE (no el de venta pagada): «venta rápida sin abono · paga al guía».
-    const onsite = buildManualSaleMessages(manual({ amount_due_cop: 0, lodging: '' }), ['+573101112233'])
+    const onsite = buildManualSaleMessages(manual({ amount_due_cop: 0 }), ['+573101112233'])
     expect(onsite.map((m) => m.kind)).toEqual(['onsiteCustomer', 'pendingAdvisor'])
     expect(onsite[1]!.variables[1]).toBe('Venta manual · Venta rápida sin abono · paga al guía · Parasail al amanecer · vie 30 oct · 5:00 a. m. · 2 adultos · Valor $300.000 · Correo: ana@correo.com')
-    // Con todo lo que haya: hotel, documento, correo, quién vendió y la nota.
+    // Con todo lo que haya: documento, correo, quién vendió y la nota. Parasail no lleva hospedaje: aunque una venta vieja tenga
+    // el hotel guardado, el aviso ya no lo menciona.
     const full = buildManualSaleMessages(manual({ amount_due_cop: 0, lodging: 'Be Happy Hotel', holder_document: '1020304050', notes: 'Viene con\nsu mamá' }), ['+573101112233'], undefined, { seller: 'Laura Salamanca' })
-    expect(full[1]!.variables[1]).toBe('Venta manual · Venta rápida sin abono · paga al guía · Parasail al amanecer · vie 30 oct · 5:00 a. m. · 2 adultos · Valor $300.000 · Hotel: Be Happy Hotel · Doc. 1020304050 · Correo: ana@correo.com · Vendió: Laura Salamanca · Nota: Viene con su mamá')
+    expect(full[1]!.variables[1]).toBe('Venta manual · Venta rápida sin abono · paga al guía · Parasail al amanecer · vie 30 oct · 5:00 a. m. · 2 adultos · Valor $300.000 · Doc. 1020304050 · Correo: ana@correo.com · Vendió: Laura Salamanca · Nota: Viene con su mamá')
   })
   it('sin celular válido del cliente, el equipo igual recibe el aviso', () => {
     expect(buildManualSaleMessages(manual({ holder_phone: '123' }), ['+573101112233']).map((m) => m.kind)).toEqual(['paidAdvisor'])
@@ -490,7 +491,7 @@ describe('venta manual: confirmación al cliente', () => {
     expect(msgs[1]!.variables[1]).toContain('Nota: COT-0050')
     expect(msgs[1]!.variables[1]).not.toContain('COT-0050 · COT-0050')
     // El guía (solo parasail): nada del transporte, y solo la plata del parasail.
-    expect(msgs[2]!.variables[1]).toBe('Venta manual · Parasail · sáb 28 nov · 5:00 a. m. · 2 adultos · Pagó $76.000 · Resta $304.000 · Hotel: Hotel Sol Habitación 3 · Correo: ana@correo.com · Nota: COT-0050')
+    expect(msgs[2]!.variables[1]).toBe('Venta manual · Parasail · sáb 28 nov · 5:00 a. m. · 2 adultos · Pagó $76.000 · Resta $304.000 · Correo: ana@correo.com · Nota: COT-0050')
     // Quien solo tiene «Otros productos»: solo el transporte.
     expect(msgs[3]!.variables[1]).toContain('Transporte *pareja')
     expect(msgs[3]!.variables[1]).not.toContain('Parasail')

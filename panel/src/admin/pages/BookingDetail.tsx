@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRightLeft, Ban, Banknote, CalendarX2, CloudRain, CalendarDays, ClipboardCheck, CreditCard, History, Mail, MapPin, MessageCircle, Pencil, RefreshCw, Trash2, Truck, Undo2, Users, Wallet, type LucideIcon } from 'lucide-react'
+import { ArrowRightLeft, Ban, Banknote, CalendarX2, CloudRain, CalendarDays, ClipboardCheck, CreditCard, History, Mail, MessageCircle, Pencil, RefreshCw, Trash2, Truck, Undo2, Users, Wallet, type LucideIcon } from 'lucide-react'
 import { useAdmin } from '../context'
 import { CopyReportButton } from '../CopyReport'
 import { useAction, useQuery } from '../hooks'
@@ -16,15 +16,14 @@ import { Button, ChannelBadge, ErrorState, Field, Loading, Modal, Notice, Status
 import { useApprovePayment } from '../PaymentApproval'
 import { ReceivedByChangeModal } from '../ReceivedByChange'
 import { PaymentCorrectionModal, canCorrectPayment } from '../PaymentCorrection'
-import { LodgingModal } from '../LodgingChange'
 import { receiverLabel, receiverTone } from '../receivedBy'
 import { FulfillmentSection, type Assignment } from '../AltOperator'
 import { clientUnpaidCop } from '../settlements/closingReport'
 
 interface Full {
   id: string; created_at: string; date: string; slot_id: string; experience_id: string; pax: number; adults: number; children: number; infants?: number
-  holder_name: string; holder_email: string; holder_phone: string; holder_document?: string | null; lodging: string
-  source?: string; sale_channel?: string; plan_name?: string | null; hotel_name?: string | null; check_out?: string | null; start_time?: string | null
+  holder_name: string; holder_email: string; holder_phone: string; holder_document?: string | null
+  source?: string; sale_channel?: string; plan_name?: string | null; start_time?: string | null
   booking_status: string; attendance_status: string; payment_status: string; online_status: string
   total_cop: number; discount_cop: number; payable_cop: number; unit_price_cop: number | null; deposit_cop: number
   received_cop: number; refunded_cop: number; net_paid_cop: number; unverified_cop: number; balance_due_cop: number
@@ -105,7 +104,7 @@ export default function BookingDetail({ id, onClose, onChanged }: { id: string; 
   const { me } = useAdmin()
   const q = useQuery<Detail>(`bookings/${id}`)
   const [wasDeleted, setWasDeleted] = useState(false)
-  const [modal, setModal] = useState<'edit' | 'pay' | 'refund' | 'change' | 'cancel' | 'delete' | 'bold' | 'value' | 'operator' | 'unoperator' | 'hotel' | 'classify' | 'transfer' | null>(null)
+  const [modal, setModal] = useState<'edit' | 'pay' | 'refund' | 'change' | 'cancel' | 'delete' | 'bold' | 'value' | 'operator' | 'unoperator' | 'classify' | 'transfer' | null>(null)
   const [voiding, setVoiding] = useState<Transfer | null>(null)
   const [allAudit, setAllAudit] = useState(false) // el historial empieza resumido (solo el último movimiento)
   const done = () => {
@@ -159,16 +158,10 @@ export default function BookingDetail({ id, onClose, onChanged }: { id: string; 
               {(b.attendance_status !== 'pending' || b.date <= todayIso()) && <StatusBadge dict={ATTENDANCE} value={b.attendance_status} />}
               <ChannelBadge value={b.sale_channel} origin={b.origin} />
             </div>
-            <p className="mt-3 font-brand text-xl leading-tight text-navy">{expLabel(b.experience_id, b.plan_name, b.hotel_name)}</p>
+            <p className="mt-3 font-brand text-xl leading-tight text-navy">{expLabel(b.experience_id, b.plan_name)}</p>
             <ul className="mt-2 space-y-1 text-sm font-medium text-slate-700">
-              <li className="flex flex-wrap items-center gap-x-2"><CalendarDays className="size-4 shrink-0 text-deep" aria-hidden /> {day(b.date)}{b.check_out ? ` → ${day(b.check_out)}` : ''}{b.slot_id !== 'manual' && <span className="text-slate-500"> · {SLOTS[b.slot_id] ?? b.slot_id} {SLOT_TIME[b.experience_id]?.[b.slot_id] ?? ''}</span>}{b.slot_id === 'manual' && b.start_time && <span className="text-slate-500"> · {timeLabel(b.start_time)}</span>}{b.reschedule_count > 0 && <span className="ml-1.5 rounded-full bg-lagoon/30 px-1.5 text-xs font-bold text-navy">(reprog.)</span>}</li>
+              <li className="flex flex-wrap items-center gap-x-2"><CalendarDays className="size-4 shrink-0 text-deep" aria-hidden /> {day(b.date)}{b.slot_id !== 'manual' && <span className="text-slate-500"> · {SLOTS[b.slot_id] ?? b.slot_id} {SLOT_TIME[b.experience_id]?.[b.slot_id] ?? ''}</span>}{b.slot_id === 'manual' && b.start_time && <span className="text-slate-500"> · {timeLabel(b.start_time)}</span>}{b.reschedule_count > 0 && <span className="ml-1.5 rounded-full bg-lagoon/30 px-1.5 text-xs font-bold text-navy">(reprog.)</span>}</li>
               <li className="flex items-center gap-2"><Users className="size-4 shrink-0 text-deep" aria-hidden /> {peopleText(b.adults, b.children, b.infants)}</li>
-              {(b.lodging || !cancelled) && (
-                <li className="flex flex-wrap items-center gap-x-2">
-                  <MapPin className="size-4 shrink-0 text-deep" aria-hidden /> {b.lodging || <span className="font-semibold text-amber-700">Sin hotel registrado</span>}
-                  {!cancelled && <button type="button" onClick={() => setModal('hotel')} className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-xs font-extrabold text-deep underline hover:bg-sea-50"><Pencil className="size-3.5" aria-hidden /> {b.lodging ? 'Cambiar hotel' : 'Agregar hotel'}</button>}
-                </li>
-              )}
             </ul>
             <div className="mt-3 flex flex-wrap gap-2">
               <ChatLink phone={b.holder_phone} name={b.holder_name} label={`Escribirle a ${b.holder_name}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-emerald-50 px-3.5 text-sm font-bold text-emerald-800 ring-1 ring-emerald-200 hover:bg-emerald-100"><MessageCircle className="size-4" aria-hidden /> {b.holder_phone}</ChatLink>
@@ -264,7 +257,7 @@ export default function BookingDetail({ id, onClose, onChanged }: { id: string; 
 
           {/* Capacidad habitual u operador alternativo (venta por fuera de capacidad): quién la opera, valor y utilidad, y cambiarlo. */}
           <FulfillmentSection bookingId={b.id} experience={b.experience_id} saleValue={b.payable_cop} assignments={d.assignments ?? []} cancelled={cancelled} onChanged={done}
-            trip={{ holder: b.holder_name, plan: expLabel(b.experience_id, b.plan_name, b.hotel_name), date: b.date, time: b.start_time ?? null, people: peopleText(b.adults, b.children, b.infants), lodging: b.lodging?.trim() || null }} />
+            trip={{ holder: b.holder_name, plan: expLabel(b.experience_id, b.plan_name), date: b.date, time: b.start_time ?? null, people: peopleText(b.adults, b.children, b.infants) }} />
 
           <Section icon={Truck} title="Pago al proveedor (valor neto)">
             <dl className="divide-y divide-slate-100">
@@ -402,7 +395,6 @@ export default function BookingDetail({ id, onClose, onChanged }: { id: string; 
       {b && modal === 'bold' && <ConfirmBoldPaymentModal bookingId={b.id} name={b.holder_name} amount={b.payable_cop} gateway={gatewayName} onClose={() => setModal(null)} onDone={done} />}
       {b && modal === 'value' && <ProviderValueModal id={b.id} name={b.holder_name} provider={b.provider_name ?? 'el proveedor'} current={b.commission_cop} onClose={() => setModal(null)} onDone={done} />}
       {b && modal === 'refund' && <RefundModal bookingId={b.id} name={b.holder_name} paid={b.net_paid_cop} onClose={() => setModal(null)} onDone={done} />}
-      {b && modal === 'hotel' && <LodgingModal bookingId={b.id} name={b.holder_name} current={b.lodging || null} onClose={() => setModal(null)} onDone={done} />}
       {b && modal === 'change' && <ChangeModal bookingId={b.id} name={b.holder_name} currentExperience={b.experience_id} slotId={b.slot_id} role={me.role} onClose={() => setModal(null)} onDone={done} />}
       {b && modal === 'delete' && <DeleteBookingsModal mode="ids" ids={[b.id]} count={1} onClose={() => { setModal(null); if (wasDeleted) onClose() }} onDone={() => { setWasDeleted(true); onChanged() }} />}
       {b && modal === 'operator' && <OperatorLossModal bookingId={b.id} name={b.holder_name} providerId={b.provider_id} cancelled={cancelled} paid={b.net_paid_cop} onClose={() => setModal(null)} onDone={done} />}

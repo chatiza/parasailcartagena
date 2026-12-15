@@ -1,4 +1,4 @@
-import { MapPin, MessageCircle, Users } from 'lucide-react'
+import { MessageCircle, Users } from 'lucide-react'
 import type { Page } from '../api'
 import { ChatLink } from '../ChatLink'
 import { useAdmin } from '../context'
@@ -23,7 +23,6 @@ interface Row {
   start_time: string | null
   holder_name: string
   holder_phone: string | null
-  lodging: string | null
   pax: number
   adults: number
   children: number
@@ -73,10 +72,6 @@ function BookingItem({ b, href, showSeller }: { b: Row; href: string; showSeller
           <p className="flex items-center gap-1.5 text-sm text-slate-700">
             <Users className="size-4 shrink-0 text-deep/70" aria-hidden />
             <span><b>{plural(b.pax, 'persona', 'personas')}</b><span className="text-slate-500">{paxDetail(b)}</span></span>
-          </p>
-          <p className="flex items-center gap-1.5 text-sm text-slate-700">
-            <MapPin className="size-4 shrink-0 text-deep/70" aria-hidden />
-            {b.lodging ? <span className="min-w-0 break-words">{b.lodging}</span> : <span className="text-slate-500">Sin hotel registrado</span>}
           </p>
           {plan && <p className="text-xs font-semibold text-deep">{plan}</p>}
           {b.fulfillment === 'alternative' && b.operator_name && <p className="text-xs font-semibold text-slate-600">Opera: {b.operator_name}</p>}

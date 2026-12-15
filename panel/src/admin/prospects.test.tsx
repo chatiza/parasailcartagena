@@ -191,6 +191,8 @@ describe('potenciales de Superchat', () => {
     expect(screen.getByLabelText('Apellido (opcional)')).toHaveValue('Pérez')
     expect(screen.getByLabelText(/Número de celular/)).toHaveValue('3001112233')
     await user.click(within(screen.getByRole('region', { name: 'Producto 1' })).getByRole('button', { name: 'Por definir' }))
+    // Arranca en «Solo comisión» y aquí no hay neto cargado: con «Abono» (20 %) se puede guardar.
+    await user.click(screen.getByRole('radio', { name: 'Abono' }))
     await user.click(screen.getByRole('button', { name: 'Guardar' }))
 
     await waitFor(() => expect(calls.find((c) => c.url.endsWith('rpc/link_prospect'))?.body).toEqual({ p_id: P1, p_quote: 'quote-1' }))

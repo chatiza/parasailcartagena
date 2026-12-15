@@ -18,7 +18,7 @@ let messageReply: Response | null
 
 const quote = (): QuoteForClient => ({
   id: QID, slug: 'K7P2QX9M', code: 'COT-0037', created_at: '2026-11-13T15:00:00Z', valid_until: '2099-11-20', state: 'open',
-  first_name: 'Karina', last_name: 'Durán', hotel: null, message: null, total_cop: 260000, deposit_cop: 52000, paid_cop: 0, seller: 'Laura',
+  first_name: 'Karina', last_name: 'Durán', message: null, total_cop: 260000, deposit_cop: 52000, paid_cop: 0, seller: 'Laura',
   items: [{ name: 'Parasail', description: null, date: '2099-11-28', start_time: '17:00', adults: 2, children: 0, infants: 0, per_person: true, unit_price_cop: 130000, discount_cop: 0, total_cop: 260000 }],
   bold_link_id: null, bold_link_url: null, bold_link_amount: null, bold_link_at: null,
 })

@@ -13,7 +13,7 @@ import { env } from './env.js'
 export const MAX_INFANTS = 10
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-/** Un texto que empieza por = + - @ se interpreta como fórmula en hojas de cálculo y CSV: no es un nombre ni un alojamiento. */
+/** Un texto que empieza por = + - @ se interpreta como fórmula en hojas de cálculo y CSV: no es un nombre. */
 const FORMULA_START = /^[=+\-@\t\r]/
 /** Tope de cordura por solicitud cuando el negocio no ha definido cupo (`maxPassengers: null`). */
 const SANITY_MAX_PAX = 50
@@ -83,6 +83,7 @@ export interface HolderInput {
   fullName: string
   email: string
   phone: string
+  /** Parasail no lleva hospedaje ni recogida: siempre vacío (la columna de la base no admite nulos). */
   lodging: string
 }
 
@@ -133,11 +134,8 @@ export function validateHolder(b: Record<string, unknown>): HolderInput {
   if (!(phoneCountry in COUNTRY_DIAL)) throw bad('phone')
   const phoneParts = { phoneCountry, phone: str(h.phone, 30) }
   if (!isValidPhone(phoneParts)) throw bad('phone')
-  const lodging = str(h.lodging, 200)
-  if (lodging.length < 3) throw bad('lodging')
-  if (FORMULA_START.test(lodging)) throw bad('lodging')
   if (b.consent !== true) throw bad('consent')
-  return { fullName, email, phone: formatPhone(phoneParts), lodging }
+  return { fullName, email, phone: formatPhone(phoneParts), lodging: '' }
 }
 
 /** Máximo de actividades distintas en una sola compra. */

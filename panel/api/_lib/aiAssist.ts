@@ -121,7 +121,7 @@ interface ProspectRow {
   pax: number | null; notes: string | null; note: string | null; status: string; followup_date: string | null; superchat_contact_id: string | null; created_at: string
 }
 interface QuoteRow {
-  id: string; number: number; status: string; first_name: string; last_name: string; phone: string; wa_username: string | null; hotel: string | null
+  id: string; number: number; status: string; first_name: string; last_name: string; phone: string; wa_username: string | null
   message: string | null; valid_until: string; total_cop: number; deposit_cop: number; sent_at: string | null; views: number; last_viewed_at: string | null
   sold_at: string | null; prospect_id: string | null
 }
@@ -162,7 +162,7 @@ async function recordContext(t: string, kind: AiKind, id: string): Promise<AiCon
       ].filter(Boolean),
     }
   }
-  const { data } = await userRest<QuoteRow[]>(t, `quotes?id=eq.${id}&select=id,number,status,first_name,last_name,phone,wa_username,hotel,message,valid_until,total_cop,deposit_cop,sent_at,views,last_viewed_at,sold_at,prospect_id`)
+  const { data } = await userRest<QuoteRow[]>(t, `quotes?id=eq.${id}&select=id,number,status,first_name,last_name,phone,wa_username,message,valid_until,total_cop,deposit_cop,sent_at,views,last_viewed_at,sold_at,prospect_id`)
   const q = data[0]
   if (!q) throw new ApiError(404, 'not_found')
   const [items, prospect] = await Promise.all([
@@ -175,7 +175,7 @@ async function recordContext(t: string, kind: AiKind, id: string): Promise<AiCon
     contactId: prospect?.data[0]?.superchat_contact_id ?? null,
     facts: [
       `Es una COTIZACIÓN (#${q.number}), ${QUOTE_STATUS[q.status] ?? q.status}:`,
-      `- Cliente: ${`${q.first_name} ${q.last_name}`.trim()}${q.wa_username ? ` (@${q.wa_username})` : ''}${q.hotel ? ` · se aloja en ${clip(q.hotel, 80)}` : ''}`,
+      `- Cliente: ${`${q.first_name} ${q.last_name}`.trim()}${q.wa_username ? ` (@${q.wa_username})` : ''}`,
       `- Total ${money(q.total_cop)}; para confirmar paga ${money(q.deposit_cop)}; vigente hasta ${q.valid_until}`,
       q.sent_at ? `- Se le envió; la abrió ${q.views} ${q.views === 1 ? 'vez' : 'veces'}${q.last_viewed_at ? ` (la última: ${q.last_viewed_at.slice(0, 16).replace('T', ' ')} UTC)` : ''}` : '- Todavía no se le ha enviado',
       ...items.data.map((i) => `- Producto: ${clip(i.name, 120)}${i.date ? ` · ${i.date}${i.start_time ? ` ${i.start_time}` : ''}` : ' · sin fecha'} · ${i.adults} adultos${i.children ? `, ${i.children} niños` : ''}${i.infants ? `, ${i.infants} infantes` : ''} · ${money(i.total_cop)}${i.discount_cop ? ` (descuento ${money(i.discount_cop)})` : ''}`),

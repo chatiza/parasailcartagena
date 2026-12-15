@@ -36,7 +36,7 @@ export interface Assignment {
 export interface ChangeNotice { gained: number; lost: number; manual: { name: string; phone: string }[]; message: string | null }
 
 /** Los datos de la actividad para el mensaje al operador. */
-export interface Trip { holder: string; plan: string; date: string; time: string | null; people: string; lodging: string | null }
+export interface Trip { holder: string; plan: string; date: string; time: string | null; people: string }
 
 /** Enlace de WhatsApp con el mensaje escrito (sin número, WhatsApp deja elegir el contacto). */
 export const waLink = (phone: string | null | undefined, text: string): string => {
@@ -53,7 +53,6 @@ export function operatorMessage(a: Pick<Assignment, 'contact_name' | 'operator_n
     `• Plan: ${t.plan}`,
     `• Fecha: ${day(t.date)}${t.time ? ` · ${timeLabel(t.time)}` : ''}`,
     `• Personas: ${t.people}`,
-    ...(t.lodging ? [`• Recogida: ${t.lodging}`] : []),
     ...(a.cost_cop !== null ? [`• Valor acordado: ${money(a.cost_cop)}`] : []),
     '¿Nos confirmas, por favor? ¡Gracias!',
   ].join('\n')

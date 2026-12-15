@@ -64,7 +64,9 @@ describe('mensajes de error', () => {
     }
     // Códigos internos que nunca llegan a una pantalla (triggers de solo lectura / unknown_report lo atiende la API)
     const internal = new Set(['audit_log_immutable', 'payments_immutable', 'payment_approved_immutable', 'payment_needs_verifier', 'unknown_report', 'invalid_basis', 'invalid_status', 'invalid_kind', 'invalid_role', 'not_found_or_already_cancelled', 'unknown_rpc', 'FALLÓ'])
-    const missing = [...codes].filter((c) => !internal.has(c) && !(c in ERRORS))
+    // Hospedaje y recogida: Parasail no los maneja. El panel ya no manda hotel (va vacío) ni usa el catálogo de hoteles, así que estas reglas no llegan a una pantalla.
+    const noLodging = new Set(['hotel_required', 'invalid_check_out', 'invalid_lodging', 'invalid_lodging_name', 'lodging_exists'])
+    const missing = [...codes].filter((c) => !internal.has(c) && !noLodging.has(c) && !(c in ERRORS))
     expect(missing).toEqual([])
   })
 })
@@ -172,7 +174,9 @@ describe('AdminApp', () => {
     await expectTabs('Finanzas', ['Pagos', 'En línea', 'Cierres de caja', 'Proveedores'])
     await expectTabs('Clientes y marketing', ['Clientes', 'Anuncios', 'Campañas', 'Postventa', 'Referidos'])
     // Lo que se arma una vez y se toca poco (incluidos los mensajes automáticos de WhatsApp y el catálogo de productos) va en Configuración.
-    await expectTabs('Configuración', ['Equipo', 'Aliados', 'Transporte', 'Productos', 'Hoteles', 'WhatsApp', 'Asistente IA', 'Auditoría'])
+    // Sin transporte ni hoteles: Parasail Cartagena no los maneja.
+    await expectTabs('Configuración', ['Equipo', 'Aliados', 'Productos', 'WhatsApp', 'Asistente IA', 'Auditoría'])
+    for (const gone of ['Transporte', 'Hoteles']) expect(screen.queryByRole('button', { name: new RegExp(`^${gone}`) })).not.toBeInTheDocument()
     // Cotizaciones es una sola pantalla: «Nueva venta» no se repite como pestaña (está en el botón «Crear» del encabezado).
     await user.click(within(nav).getByRole('button', { name: /^Cotizaciones/ }))
     await waitFor(() => expect(screen.queryByRole('navigation', { name: 'Secciones' })).not.toBeInTheDocument())
@@ -186,7 +190,7 @@ describe('AdminApp', () => {
     await waitFor(() => expect(window.location.hash).toBe('#/admin/inicio'))
   })
 
-  it('un asesor registra una venta: elige el producto del catálogo, el horario fijo, la fecha de la venta y el hotel de recogida; el valor se propone con el precio por persona', async () => {
+  it('un asesor registra una venta: elige el producto del catálogo, el horario fijo y la fecha de la venta; el valor se propone con el precio por persona', async () => {
     me = { id: 'b', role: 'advisor', full_name: 'Marcela', provider_id: null, provider_name: null }
     window.location.hash = '#/admin/nueva-venta'
     const sent: Record<string, unknown>[] = []
@@ -194,7 +198,7 @@ describe('AdminApp', () => {
     const prod = { id: '11111111-1111-1111-1111-111111111111', name: 'Parasail', price_cop: 130000, duration_min: 60, times: ['05:00', '17:00'], experience_id: 'parasail', active: true }
     vi.stubGlobal('fetch', async (url: string, init: { method?: string; body?: string } = {}) => {
       if (String(url).includes('sale-products')) return new Response(JSON.stringify({ rows: [prod], total: 1, page: 1, size: 100 }), { status: 200 })
-      if (String(url).endsWith('rpc/sale_plan_names')) return new Response(JSON.stringify({ ok: true, result: { plans: [], hotels: ['Hotel Decameron'] } }), { status: 200 })
+      if (String(url).endsWith('rpc/sale_plan_names')) return new Response(JSON.stringify({ ok: true, result: { plans: [] } }), { status: 200 })
       if (String(url).endsWith('rpc/create_manual_sale')) {
         sent.push(JSON.parse(init.body ?? '{}') as Record<string, unknown>)
         return new Response(JSON.stringify({ ok: true, result: 'sale-1' }), { status: 200 })
@@ -213,16 +217,17 @@ describe('AdminApp', () => {
     await user.click(screen.getByRole('button', { name: 'Más adultos' }))
     expect(screen.getByLabelText(/Precio por persona/)).toHaveValue('130.000')
     await user.type(screen.getByLabelText(/Descuento/), '20000')
-    await user.type(screen.getByLabelText(/Hotel o alojamiento del cliente/), 'Hotel Decameron')
     await user.type(screen.getByLabelText(/Abonó/), '100000')
     await user.click(screen.getByRole('radio', { name: 'El proveedor' }))
     expect(screen.getByText('Valor de la venta').nextElementSibling).toHaveTextContent('240.000')
     // «Por cobrar» al lado del abono y en «Revisa antes de guardar», con el botón que dice el valor.
     expect(screen.getAllByText(/140\.000/)).toHaveLength(2)
-    expect(screen.getByRole('region', { name: 'Revisa antes de guardar' })).toHaveTextContent(/Ana Pérez.*2 adultos.*recogida en Hotel Decameron/)
+    expect(screen.getByRole('region', { name: 'Revisa antes de guardar' })).toHaveTextContent(/Ana Pérez.*Parasail · 2 adultos/)
+    // Sin hospedaje ni recogida: el formulario ya no los pide.
+    expect(screen.queryByLabelText(/Hotel o alojamiento/)).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /^Guardar venta · \$\s?240\.000$/ }))
     expect(await screen.findByText('Venta registrada')).toBeInTheDocument()
-    expect(sent[0]).toMatchObject({ p_channel: 'whatsapp', p_first_name: 'Ana', p_last_name: 'Pérez', p_phone: '3001234567', p_product: prod.id, p_plan: null, p_date: '2030-01-15', p_start_time: '17:00', p_sale_date: '2026-10-01', p_pax: 2, p_adults: 2, p_children: 0, p_total: 260000, p_discount: 20000, p_deposit: 100000, p_method: 'transferencia', p_received_by: 'provider', p_hotel: 'Hotel Decameron' })
+    expect(sent[0]).toMatchObject({ p_channel: 'whatsapp', p_first_name: 'Ana', p_last_name: 'Pérez', p_phone: '3001234567', p_product: prod.id, p_plan: null, p_date: '2030-01-15', p_start_time: '17:00', p_sale_date: '2026-10-01', p_pax: 2, p_adults: 2, p_children: 0, p_total: 260000, p_discount: 20000, p_deposit: 100000, p_method: 'transferencia', p_received_by: 'provider', p_hotel: null })
   }, 15_000) // flujo largo de escritura: con la máquina cargada pasa de los 5 s por defecto
 
   it('un administrador ve Productos en el menú y puede crear uno con horarios', async () => {

@@ -29,7 +29,7 @@ const BOARD = (over: Partial<ReferralsBoard> = {}): ReferralsBoard => ({
 
 const QUOTE = {
   quote: {
-    id: QID, number: 9, slug: 'K7P2QX9M', status: 'open', channel: 'whatsapp', first_name: 'Pepe', last_name: '', phone: '3005000010', document: null, email: null, hotel: null,
+    id: QID, number: 9, slug: 'K7P2QX9M', status: 'open', channel: 'whatsapp', first_name: 'Pepe', last_name: '', phone: '3005000010', document: null, email: null,
     message: null, notes: null, valid_until: '2099-01-10', total_cop: 135000, deposit_cop: 135000, created_by: 'u1', created_by_name: 'Equipo', created_at: '2026-11-13T15:00:00Z',
     sent_at: null, first_viewed_at: null, last_viewed_at: null, views: 0, sold_at: null, cancel_reason: null, group_id: null, online_paid_cop: null, convert_error: null, referral_code: 'ANA7KX',
   },
@@ -65,7 +65,7 @@ beforeEach(() => {
       if (name === 'apply_booking_referral') return applyError ? fail(applyError) : ok({ ok: true, result: ANA_CODE })
       if (name === 'save_quote') return ok({ ok: true, result: QID })
       if (name === 'create_manual_sale') return ok({ ok: true, result: 'sale-1' })
-      if (name === 'sale_plan_names') return ok({ ok: true, result: { plans: [], hotels: [] } })
+      if (name === 'sale_plan_names') return ok({ ok: true, result: { plans: [] } })
       return ok({ ok: true, result: null })
     }
     return ok({ rows: [], total: 0, page: 1, size: 25 })
@@ -93,6 +93,8 @@ describe('el código al cotizar', () => {
     expect(await screen.findByRole('status', { name: 'Código de referido' })).toHaveTextContent('ANA7KX · lo recomendó Ana Ruiz')
     expect(rpcs.find((r) => r.name === 'referral_check')?.body).toEqual({ p_code: 'ANA7KX', p_phone: '3005000010' })
     expect(screen.getByRole('status', { name: 'Total de la cotización' })).toHaveTextContent('135.000') // 150.000 − 10 %
+    // Arranca en «Solo comisión» y aquí no hay neto cargado: con «Abono» (20 %) se puede guardar.
+    await user.click(screen.getByRole('radio', { name: 'Abono' }))
     await user.click(screen.getByRole('button', { name: 'Guardar' }))
     await waitFor(() => expect(rpcs.find((r) => r.name === 'set_quote_referral')?.body).toEqual({ p_quote: QID, p_code: 'ANA7KX' }))
     expect((rpcs.find((r) => r.name === 'save_quote')!.body.p_data as { items: { discount_cop: number }[] }).items[0]!.discount_cop).toBe(15000)
@@ -120,6 +122,7 @@ describe('el código al cotizar', () => {
     expect(await screen.findByRole('status', { name: 'Total de la cotización' })).toHaveTextContent('135.000')
     await user.click(screen.getByRole('button', { name: 'Quitar el código de referido' }))
     expect(screen.getByRole('status', { name: 'Total de la cotización' })).toHaveTextContent('150.000')
+    await user.click(screen.getByRole('radio', { name: 'Abono' }))
     await user.click(screen.getByRole('button', { name: 'Guardar' }))
     await waitFor(() => expect(rpcs.some((r) => r.name === 'save_quote')).toBe(true))
     expect(rpcs.some((r) => r.name === 'set_quote_referral')).toBe(false)

@@ -10,7 +10,7 @@ import { contactToWa, waToContact } from './availability/ContactFields'
 
 /*
  * Parasail Cartagena vende un solo producto (Parasail). Para no depender de sus horarios reales (9:00, 11:00, 14:00 y 16:00), aquí
- * se simula uno con tres salidas: 5:30 a. m., 5:30 p. m. y 6:15 p. m. (esta recoge a las 5:30 p. m.).
+ * se simula uno con tres salidas: 5:30 a. m., 5:30 p. m. y 6:15 p. m.
  */
 vi.mock('../config/experiences', async (importOriginal) => {
   const real = await importOriginal<typeof import('../config/experiences')>()
@@ -19,7 +19,7 @@ vi.mock('../config/experiences', async (importOriginal) => {
     slots: [
       { id: 'morning_0530' as const, startTime: '05:30' },
       { id: 'afternoon_1730' as const, startTime: '17:30' },
-      { id: 'night' as const, startTime: '18:15', pickupTime: '17:30' },
+      { id: 'night' as const, startTime: '18:15' },
     ],
   }
   return { ...real, experiences: [parasail], experienceById: (id: string) => (id === 'parasail' ? parasail : undefined) }
@@ -45,7 +45,7 @@ const ownBoard = (date: string) => ({
     { experience_id: 'parasail', date, turn: '18:15', capacity: 12, company: 12, mine: 0, others: 0, available: 0 },
   ],
 })
-const booking = { id: 'b1', date: today, experience_id: 'parasail', slot_id: 'afternoon_1730', start_time: null, turn: '17:30', plan_name: null, holder_name: 'Ana Web', holder_phone: '+57 3001234567', adults: 2, children: 1, infants: 0, pax: 3, booking_status: 'confirmed', attendance_status: 'pending', payable_cop: 390000, paid_cop: 78000, balance_cop: 312000, created_at: '2026-11-01T10:00:00Z', lodging: 'Hotel Sol' }
+const booking = { id: 'b1', date: today, experience_id: 'parasail', slot_id: 'afternoon_1730', start_time: null, turn: '17:30', plan_name: null, holder_name: 'Ana Web', holder_phone: '+57 3001234567', adults: 2, children: 1, infants: 0, pax: 3, booking_status: 'confirmed', attendance_status: 'pending', payable_cop: 390000, paid_cop: 78000, balance_cop: 312000, created_at: '2026-11-01T10:00:00Z' }
 
 /** Fija la hora de las pruebas a `hhmm` de HOY en Colombia (UTC−5): las salidas que ya cerraron dependen de la hora. */
 const setBogotaTime = (hhmm: string) => {
@@ -128,7 +128,7 @@ describe('panel «Control de disponibilidad»', () => {
     expect(within(tabs).getAllByRole('button').map((b) => b.textContent?.trim())).toEqual(['Inicio', 'Cupos', 'Registrar', 'Reservas', 'Historial'])
     expect(within(screen.getAllByRole('banner')[0]!).getByRole('button', { name: /Oscar Guía/ })).toBeInTheDocument()
     expect(within(screen.getAllByRole('banner')[0]!).getByRole('button', { name: 'Salir' })).toBeInTheDocument()
-    // El catálogo de hoteles es interno del buscador: no hay botón ni pantalla «Hoteles» en este panel.
+    // Parasail Cartagena no maneja hoteles: no hay botón ni pantalla «Hoteles» en este panel.
     expect(screen.queryByRole('button', { name: /Hoteles/ })).not.toBeInTheDocument()
     // Celular: abajo 5, con «Registrar» justo al centro; «Mi perfil» va arriba, junto a cerrar sesión.
     const menu = screen.getByRole('navigation', { name: 'Menú' })
@@ -153,7 +153,8 @@ describe('panel «Control de disponibilidad»', () => {
     expect(await screen.findByRole('button', { name: 'Parasail, 5:30 p. m.: 5 libres de 20' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Parasail, 6:15 p. m.: Agotado de 12' })).toBeInTheDocument()
     expect(screen.getByText('Ana Web')).toBeInTheDocument()
-    expect(screen.getByText('Recogida: Hotel Sol')).toBeInTheDocument()
+    // Sin hospedaje ni recogida: la reserva no habla de hotel.
+    expect(document.body).not.toHaveTextContent(/Recogida|Sin hotel registrado/)
     // Sin botón grande de registrar en la portada: ya está en el menú («Registrar», al centro en el celular).
     expect(within(screen.getByRole('main')).queryByRole('button', { name: /Registrar unidades vendidas/ })).not.toBeInTheDocument()
     // Sin métricas, ingresos ni comisiones en la portada.
@@ -369,24 +370,6 @@ describe('panel «Control de disponibilidad»', () => {
     expect(within(own).getByText('Tu venta')).toBeInTheDocument()
   })
 
-  it('cada reserva muestra el hotel de recogida con su enlace al mapa (y la hora de recogida de la salida que la tiene)', async () => {
-    routes['availability-bookings'] = {
-      rows: [booking, { ...booking, id: 'b2', slot_id: 'night', turn: '18:15', holder_name: 'Luis Noche', lodging: 'Hotel Las Américas' }, { ...booking, id: 'b3', holder_name: 'Sin Hotel', lodging: null }],
-      total: 3, page: 1, size: 100,
-    }
-    window.location.hash = '#/admin/reservas'
-    render(<AdminApp />)
-    const card = (name: string) => within(screen.getByText(name).closest('li')!).getByLabelText('Recogida')
-    await screen.findByText('Ana Web')
-    expect(card('Ana Web').textContent).toContain('Hotel Sol')
-    expect(within(card('Ana Web')).getByRole('link', { name: 'Mapa' })).toHaveAttribute('href', expect.stringContaining('Hotel%20Sol'))
-    // La salida de las 6:15 p. m. recoge a las 5:30 p. m. (la hora del catálogo de la web); la de las 5:30 p. m. no tiene recogida aparte.
-    expect(card('Luis Noche').textContent).toMatch(/Recogida · 5:30 p\. m\..*Hotel Las Américas/)
-    expect(card('Ana Web').textContent).not.toMatch(/Recogida · \d/)
-    expect(card('Sin Hotel').textContent).toContain('Sin hotel registrado')
-    expect(within(card('Sin Hotel')).queryByRole('link')).not.toBeInTheDocument()
-  })
-
   it('la asistencia no se marca antes del día de la actividad', async () => {
     routes['availability-bookings'] = { rows: [{ ...booking, date: tomorrow }], total: 1, page: 1, size: 100 }
     window.location.hash = '#/admin/reservas'
@@ -446,51 +429,25 @@ describe('panel «Control de disponibilidad»', () => {
     expect(screen.getByText('Quedan 2 cupos en ese horario.')).toBeInTheDocument()
   })
 
-  it('registrar con hotel (de la lista) y WhatsApp (+57 por defecto): se guardan aparte con la venta registrada', async () => {
+  it('registrar con WhatsApp (+57 por defecto): se guarda aparte con la venta registrada', async () => {
     routes['rpc:record_inventory_units'] = { id: 'm9', turn: '17:30', available: 4 }
-    routes['rpc:availability_hotel_names'] = ['Hotel Tower', 'Hotel Caribe Plaza']
     window.location.hash = '#/admin/registrar'
     render(<AdminApp />)
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Parasail' }))
     await user.click(await screen.findByRole('button', { name: /5:30 p\. m\.\s*5 libres/ }))
     await user.type(screen.getByLabelText(/Nombre del cliente/), 'Laura Melo')
-    // Hotel: un buscador. Sin escribir no despliega nada; al escribir salen solo los que coinciden.
-    const hotel = screen.getByRole('combobox', { name: 'Hotel del cliente (opcional)' })
-    await user.click(hotel)
-    expect(screen.queryByRole('listbox', { name: 'Hoteles' })).not.toBeInTheDocument()
-    await user.type(hotel, 'tow')
-    const list = await screen.findByRole('listbox', { name: 'Hoteles' })
-    expect(within(list).getAllByRole('option').map((o) => o.textContent?.trim())).toEqual(['Hotel Tower', 'Crear «tow»'])
-    await user.click(within(list).getByRole('option', { name: 'Hotel Tower' }))
-    expect(hotel).toHaveValue('Hotel Tower')
+    // Parasail Cartagena no maneja hoteles: el formulario no pide el del cliente.
+    expect(screen.queryByRole('combobox', { name: /Hotel/ })).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/Hotel/)).not.toBeInTheDocument()
     // WhatsApp: el país ya es Colombia (+57); solo se escribe el número. Sin texto de ayuda de Instagram/Facebook.
     expect(screen.getByRole('button', { name: /País del indicativo: .* \+57/ })).toBeInTheDocument()
     expect(screen.queryByText(/Instagram|Facebook/)).not.toBeInTheDocument()
     await user.type(screen.getByLabelText('WhatsApp del cliente (opcional)'), '300 123 4567')
     await user.click(screen.getByRole('button', { name: 'Registrar 1 cupo' }))
-    // Elegir un hotel que ya está en la lista no lo vuelve a agregar al catálogo.
-    await waitFor(() => expect(rpcs.map((r) => r.name).filter((n) => n !== 'availability_hotel_names')).toEqual(['record_inventory_units', 'set_sale_contact']))
-    expect(rpcs.find((r) => r.name === 'set_sale_contact')!.body).toEqual({ p_id: 'm9', p_lodging: 'Hotel Tower', p_contact: '+57 3001234567' })
+    await waitFor(() => expect(rpcs.map((r) => r.name)).toEqual(['record_inventory_units', 'set_sale_contact']))
+    expect(rpcs.find((r) => r.name === 'set_sale_contact')!.body).toEqual({ p_id: 'm9', p_contact: '+57 3001234567' })
     expect(await screen.findByText('Registraste 1 cupo')).toBeInTheDocument()
-  })
-
-  it('hotel que no está en la lista: «Crear» lo deja escrito, se guarda y queda en el catálogo para todos', async () => {
-    routes['rpc:record_inventory_units'] = { id: 'm9', turn: '17:30', available: 4 }
-    routes['rpc:availability_hotel_names'] = ['Hotel Tower']
-    window.location.hash = '#/admin/registrar'
-    render(<AdminApp />)
-    const user = userEvent.setup()
-    await user.click(await screen.findByRole('button', { name: 'Parasail' }))
-    await user.click(await screen.findByRole('button', { name: /5:30 p\. m\.\s*5 libres/ }))
-    await user.type(screen.getByLabelText(/Nombre del cliente/), 'Laura Melo')
-    await user.type(screen.getByRole('combobox', { name: 'Hotel del cliente (opcional)' }), 'Posada Nueva')
-    const list = await screen.findByRole('listbox', { name: 'Hoteles' })
-    expect(within(list).getAllByRole('option').map((o) => o.textContent?.trim())).toEqual(['Crear «Posada Nueva»'])
-    await user.click(within(list).getByRole('option'))
-    await user.click(screen.getByRole('button', { name: 'Registrar 1 cupo' }))
-    await waitFor(() => expect(rpcs.find((r) => r.name === 'set_sale_contact')?.body).toEqual({ p_id: 'm9', p_lodging: 'Posada Nueva', p_contact: null }))
-    expect(rpcs.find((r) => r.name === 'add_lodging')?.body).toEqual({ p_name: 'Posada Nueva' })
   })
 
   it('WhatsApp: un número mal escrito no deja registrar; también se puede poner un usuario', async () => {
@@ -507,10 +464,10 @@ describe('panel «Control de disponibilidad»', () => {
     await user.click(screen.getByRole('button', { name: 'Usuario' }))
     await user.type(screen.getByLabelText('WhatsApp del cliente (opcional)'), 'lauramelo')
     await user.click(screen.getByRole('button', { name: 'Registrar 1 cupo' }))
-    await waitFor(() => expect(rpcs.find((r) => r.name === 'set_sale_contact')?.body).toEqual({ p_id: 'm9', p_lodging: null, p_contact: '@lauramelo' }))
+    await waitFor(() => expect(rpcs.find((r) => r.name === 'set_sale_contact')?.body).toEqual({ p_id: 'm9', p_contact: '@lauramelo' }))
   })
 
-  it('sin hotel ni contacto no se llama a set_sale_contact', async () => {
+  it('sin contacto no se llama a set_sale_contact', async () => {
     routes['rpc:record_inventory_units'] = { id: 'm9', turn: '17:30', available: 4 }
     window.location.hash = '#/admin/registrar'
     render(<AdminApp />)
@@ -520,7 +477,7 @@ describe('panel «Control de disponibilidad»', () => {
     await user.type(screen.getByLabelText(/Nombre del cliente/), 'Laura Melo')
     await user.click(screen.getByRole('button', { name: 'Registrar 1 cupo' }))
     expect(await screen.findByText('Registraste 1 cupo')).toBeInTheDocument()
-    expect(rpcs.map((r) => r.name).filter((n) => n !== 'availability_hotel_names')).toEqual(['record_inventory_units'])
+    expect(rpcs.map((r) => r.name)).toEqual(['record_inventory_units'])
   })
 
   it('si todas las salidas de hoy ya cerraron, el formulario pasa solo a mañana (sin aviso)', async () => {
@@ -679,11 +636,11 @@ describe('administrador', () => {
     const slot = (turn: string, company: number, n: number) => ({ experience_id: 'parasail', date: today, turn, capacity: 20, overridden: false, override_reason: null, company, company_n: n, held: 0, providers: 0, available: 20 - company, over: 0 })
     routes.board = { from: today, to: addDays(today, 6), role: 'admin', products: ['parasail'], unassigned: [], slots: [slot('05:30', 2, 1), slot('17:30', 5, 2)] }
     // Ventas manuales: cada reserva lleva su hora escrita y con ella se reparte en su salida (como en la base).
-    const bk = (o: Record<string, unknown>) => ({ date: today, experience_id: 'parasail', slot_id: 'manual', holder_phone: '+57 3001234567', lodging: null, infants: 0, booking_status: 'confirmed', attendance_status: 'pending', advisor_name: 'Marcela Ruiz', plan_name: null, notes: null, fulfillment: 'regular', operator_name: null, ...o })
+    const bk = (o: Record<string, unknown>) => ({ date: today, experience_id: 'parasail', slot_id: 'manual', holder_phone: '+57 3001234567', infants: 0, booking_status: 'confirmed', attendance_status: 'pending', advisor_name: 'Marcela Ruiz', plan_name: null, notes: null, fulfillment: 'regular', operator_name: null, ...o })
     routes['slot-bookings'] = {
       total: 4, page: 1, size: 100,
       rows: [
-        bk({ id: 'b1', start_time: '17:30', holder_name: 'Ana Ruiz', pax: 3, adults: 2, children: 1, lodging: 'Hotel Sol', payable_cop: 390000, net_paid_cop: 78000 }),
+        bk({ id: 'b1', start_time: '17:30', holder_name: 'Ana Ruiz', pax: 3, adults: 2, children: 1, payable_cop: 390000, net_paid_cop: 78000 }),
         bk({ id: 'b2', start_time: '17:30', holder_name: 'Luis Manual', pax: 2, adults: 2, children: 0, payable_cop: 200000, net_paid_cop: 200000, attendance_status: 'attended' }),
         bk({ id: 'b3', start_time: '05:30', holder_name: 'Pedro Mañana', pax: 2, adults: 2, children: 0, payable_cop: 200000, net_paid_cop: 0 }),
         bk({ id: 'b4', start_time: '17:30', holder_name: 'Sofía Otro', pax: 4, adults: 4, children: 0, payable_cop: 400000, net_paid_cop: 400000, fulfillment: 'alternative', operator_name: 'Vuelos del Sur' }),
@@ -706,7 +663,7 @@ describe('administrador', () => {
     expect(within(list).queryByText('Pedro Mañana')).not.toBeInTheDocument()
     // El resumen cuenta solo las que ocupan cupo (las mismas de «Reservas de Parasail Cartagena»).
     expect(within(list).getByText('2 reservas · 5 personas')).toBeInTheDocument()
-    expect(within(list).getByText('Hotel Sol')).toBeInTheDocument()
+    expect(list).not.toHaveTextContent(/Recogida|hotel/i) // Parasail no tiene hospedaje
     expect(within(list).getByText(/^Por cobrar/).textContent).toMatch(/312\.000/)
     expect(within(list).getAllByText('Pagado')).toHaveLength(2)
     expect(within(list).getByText('Asistió')).toBeInTheDocument()
@@ -723,7 +680,7 @@ describe('administrador', () => {
     }
     routes['ops-bookings'] = {
       total: 1, page: 1, size: 100,
-      rows: [{ id: 'b9', date: today, experience_id: 'parasail', slot_id: 'manual', start_time: '05:00', holder_name: 'Carla Mía', holder_phone: '+57 3001234567', lodging: 'Decameron', pax: 2, adults: 2, children: 0, infants: 0, booking_status: 'confirmed', attendance_status: 'pending', payable_cop: 500000, paid_cop: 500000 }],
+      rows: [{ id: 'b9', date: today, experience_id: 'parasail', slot_id: 'manual', start_time: '05:00', holder_name: 'Carla Mía', holder_phone: '+57 3001234567', pax: 2, adults: 2, children: 0, infants: 0, booking_status: 'confirmed', attendance_status: 'pending', payable_cop: 500000, paid_cop: 500000 }],
     }
     const asked: string[] = []
     const base = globalThis.fetch

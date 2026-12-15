@@ -152,7 +152,7 @@ export const LISTS: Record<string, ListDef> = {
     rel: 'customers_panel',
     roles: ['admin', 'advisor'],
     select: () =>
-      'id,name,phone,phone_key,email,hotel,first_seen_at,last_seen_at,purchases,spent_cop,last_purchase_date,last_plan_name,last_experience_id,open_quotes,open_prospects,stay_from,stay_until,upcoming_purchases,expired_quotes,segments',
+      'id,name,phone,phone_key,email,first_seen_at,last_seen_at,purchases,spent_cop,last_purchase_date,last_plan_name,last_experience_id,open_quotes,open_prospects,stay_from,stay_until,upcoming_purchases,expired_quotes,segments',
     sorts: { recent: 'last_seen_at', name: 'name', purchases: 'purchases', arrival: 'stay_from', departure: 'stay_until' },
     defaultSort: 'last_seen_at.desc',
     tiebreak: 'id.asc',
@@ -172,7 +172,7 @@ export const LISTS: Record<string, ListDef> = {
   leads: {
     rel: 'booking_leads',
     roles: ['admin'],
-    select: () => 'id,created_at,updated_at,status,summary,activity_date,total_cop,holder_name,holder_email,holder_phone,lodging,note,contacted_at,reminded_at',
+    select: () => 'id,created_at,updated_at,status,summary,activity_date,total_cop,holder_name,holder_email,holder_phone,note,contacted_at,reminded_at',
     sorts: { created: 'created_at', activity: 'activity_date', name: 'holder_name', total: 'total_cop' },
     defaultSort: 'created_at.desc',
     filters: (p) => leadFilters(p),
@@ -181,7 +181,7 @@ export const LISTS: Record<string, ListDef> = {
     rel: 'admin_bookings',
     roles: ['admin'],
     select: () =>
-      'id,created_at,date,slot_id,experience_id,pax,adults,children,infants,holder_name,holder_phone,booking_status,attendance_status,payment_status,online_status,payable_cop,net_paid_cop,balance_due_cop,provider_id,provider_name,advisor_name,commission_cop,commission_status,origin,is_sale,reschedule_count,cancel_reason,sale_channel,plan_name,hotel_name,check_out,start_time,fulfillment,operator_name',
+      'id,created_at,date,slot_id,experience_id,pax,adults,children,infants,holder_name,holder_phone,booking_status,attendance_status,payment_status,online_status,payable_cop,net_paid_cop,balance_due_cop,provider_id,provider_name,advisor_name,commission_cop,commission_status,origin,is_sale,reschedule_count,cancel_reason,sale_channel,plan_name,start_time,fulfillment,operator_name',
     sorts: { date: 'date', created: 'created_at', total: 'payable_cop', balance: 'balance_due_cop', name: 'holder_name' },
     defaultSort: 'date.desc',
     filters: (p) => bookingFilters(p),
@@ -189,7 +189,7 @@ export const LISTS: Record<string, ListDef> = {
   'ops-bookings': {
     rel: 'ops_bookings',
     roles: ['admin', 'advisor', 'provider'],
-    select: () => 'id,date,slot_id,experience_id,pax,adults,children,infants,holder_name,holder_phone,lodging,provider_name,payable_cop,paid_cop,balance_due_cop,payment_status,advisor_name,created_at,booking_status,attendance_status,notes,original_date,reschedule_count,pending_changes,sale_channel,plan_name,hotel_name,check_out,start_time',
+    select: () => 'id,date,slot_id,experience_id,pax,adults,children,infants,holder_name,holder_phone,provider_name,payable_cop,paid_cop,balance_due_cop,payment_status,advisor_name,created_at,booking_status,attendance_status,notes,original_date,reschedule_count,pending_changes,sale_channel,plan_name,start_time',
     sorts: { date: 'date', name: 'holder_name' },
     defaultSort: 'date.desc',
     filters: (p) => {
@@ -220,7 +220,7 @@ export const LISTS: Record<string, ListDef> = {
   'slot-bookings': {
     rel: 'admin_bookings',
     roles: ['admin'],
-    select: () => 'id,date,slot_id,start_time,experience_id,pax,adults,children,infants,holder_name,holder_phone,lodging,booking_status,attendance_status,payable_cop,net_paid_cop,advisor_name,plan_name,notes,fulfillment,operator_name',
+    select: () => 'id,date,slot_id,start_time,experience_id,pax,adults,children,infants,holder_name,holder_phone,booking_status,attendance_status,payable_cop,net_paid_cop,advisor_name,plan_name,notes,fulfillment,operator_name',
     sorts: { name: 'holder_name' },
     defaultSort: 'holder_name.asc',
     tiebreak: 'id.asc',
@@ -235,7 +235,7 @@ export const LISTS: Record<string, ListDef> = {
   'availability-bookings': {
     rel: 'availability_bookings',
     roles: ['availability'],
-    select: () => 'id,date,experience_id,slot_id,start_time,turn,plan_name,holder_name,holder_phone,lodging,adults,children,infants,pax,booking_status,attendance_status,payable_cop,paid_cop,balance_cop,created_at',
+    select: () => 'id,date,experience_id,slot_id,start_time,turn,plan_name,holder_name,holder_phone,adults,children,infants,pax,booking_status,attendance_status,payable_cop,paid_cop,balance_cop,created_at',
     sorts: { date: 'date', name: 'holder_name' },
     defaultSort: 'date.asc',
     tiebreak: 'turn.asc,holder_name.asc',
@@ -251,28 +251,7 @@ export const LISTS: Record<string, ListDef> = {
       const att = en(p.get('attendance'))
       if (att) out.push(`attendance_status=eq.${att}`)
       const q = cleanQuery(p.get('q'))
-      if (q) out.push(`or=(holder_name.ilike.${enc(`*${q}*`)},holder_phone.ilike.${enc(`*${q}*`)},lodging.ilike.${enc(`*${q}*`)})`)
-      return out
-    },
-  },
-  // Conductor: su ruta de recogidas (reservas de la empresa de sus productos, SIN dinero; la vista recorta por rol y producto).
-  'driver-bookings': {
-    rel: 'driver_bookings',
-    roles: ['driver'],
-    select: () => 'id,date,experience_id,slot_id,start_time,turn,plan_name,holder_name,holder_phone,lodging,adults,children,infants,pax,booking_status,pickup_status,pickup_time,pickup_status_at,messaged_at,onway_at,source,seller,contact',
-    sorts: { date: 'date', name: 'holder_name' },
-    defaultSort: 'date.asc',
-    tiebreak: 'turn.asc,lodging.asc,holder_name.asc',
-    filters: (p) => {
-      const out: string[] = []
-      if (isIsoDate(p.get('from'))) out.push(`date=gte.${p.get('from')}`)
-      if (isIsoDate(p.get('to'))) out.push(`date=lte.${p.get('to')}`)
-      const exp = en(p.get('experience'))
-      if (exp) out.push(`experience_id=eq.${exp}`)
-      const st = en(p.get('pickup'))
-      if (st === 'pending' || st === 'picked_up' || st === 'no_show') out.push(`pickup_status=eq.${st}`)
-      const q = cleanQuery(p.get('q'))
-      if (q) out.push(`or=(holder_name.ilike.${enc(`*${q}*`)},holder_phone.ilike.${enc(`*${q}*`)},lodging.ilike.${enc(`*${q}*`)})`)
+      if (q) out.push(`or=(holder_name.ilike.${enc(`*${q}*`)},holder_phone.ilike.${enc(`*${q}*`)})`)
       return out
     },
   },
@@ -281,7 +260,7 @@ export const LISTS: Record<string, ListDef> = {
   'partner-sales': {
     rel: 'availability_partner_sales',
     roles: ['admin', 'availability'],
-    select: () => 'id,created_at,experience_id,activity_date,turn,units,customer_name,lodging,contact,note,seller,seller_level,mine',
+    select: () => 'id,created_at,experience_id,activity_date,turn,units,customer_name,contact,note,seller,seller_level,mine',
     sorts: { date: 'activity_date', created: 'created_at' },
     defaultSort: 'activity_date.asc',
     tiebreak: 'turn.asc,customer_name.asc',
@@ -293,7 +272,7 @@ export const LISTS: Record<string, ListDef> = {
       if (exp) out.push(`experience_id=eq.${exp}`)
       if (p.get('others') === '1') out.push('mine=eq.false')
       const q = cleanQuery(p.get('q'))
-      if (q) out.push(`or=(customer_name.ilike.${enc(`*${q}*`)},seller.ilike.${enc(`*${q}*`)},lodging.ilike.${enc(`*${q}*`)},contact.ilike.${enc(`*${q}*`)})`)
+      if (q) out.push(`or=(customer_name.ilike.${enc(`*${q}*`)},seller.ilike.${enc(`*${q}*`)},contact.ilike.${enc(`*${q}*`)})`)
       return out
     },
   },
@@ -318,11 +297,11 @@ export const LISTS: Record<string, ListDef> = {
       return out
     },
   },
-  // Hotel y contacto que el proveedor anotó en sus ventas (RLS: solo los suyos). Se piden por los ids de las ventas que se ven.
+  // Contacto que el proveedor anotó en sus ventas (RLS: solo los suyos). Se piden por los ids de las ventas que se ven.
   'my-sale-contacts': {
     rel: 'inventory_sale_contacts',
     roles: ['availability'],
-    select: () => 'movement_id,lodging,contact,updated_at',
+    select: () => 'movement_id,contact,updated_at',
     sorts: { updated: 'updated_at' },
     defaultSort: 'updated_at.desc',
     filters: (p) => {

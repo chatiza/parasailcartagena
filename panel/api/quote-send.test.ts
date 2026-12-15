@@ -70,7 +70,7 @@ function waStep(b: StepEvent): Record<string, unknown> {
 
 const quote = (): QuoteForClient => ({
   id: QID, slug: TOKEN, code: 'COT-0007', created_at: '2026-11-13T15:00:00Z', valid_until: '2099-11-20', state: 'open',
-  first_name: 'Ana', last_name: 'Cotiza', hotel: null, message: null, total_cop: 970000, deposit_cop: 300000, paid_cop: 0, seller: 'Laura',
+  first_name: 'Ana', last_name: 'Cotiza', message: null, total_cop: 970000, deposit_cop: 300000, paid_cop: 0, seller: 'Laura',
   items: [{ name: 'Parasail', description: null, date: '2099-11-21', start_time: '17:00', adults: 2, children: 0, infants: 0, per_person: true, unit_price_cop: 485000, discount_cop: 0, total_cop: 970000 }],
   bold_link_id: null, bold_link_url: null, bold_link_amount: null, bold_link_at: null,
 })

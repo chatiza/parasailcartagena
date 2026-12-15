@@ -34,10 +34,6 @@ const ADMIN: Role[] = ['admin']
 const ALL: Role[] = ['admin', 'advisor', 'provider']
 /** Control de disponibilidad (guías y proveedores externos): solo su propio panel. */
 const AVAILABILITY: Role[] = ['availability']
-/** Conductor (transporte): solo su ruta de recogidas. No vende ni registra unidades. */
-const DRIVER: Role[] = ['driver']
-/** Todo el equipo con sesión (catálogo de alojamientos: buscar y agregar). */
-const STAFF: Role[] = ['admin', 'advisor', 'provider', 'availability', 'driver']
 export const RPC: Record<string, RpcDef> = {
   // Radar de chats (Cometa): la lista (la base filtra por dueño para el asesor) y la etiqueta de «No compró». «Ya no importa» va por /chat-radar/dismiss (cierra en Superchat).
   chat_radar_list: { roles: ['admin', 'advisor'], args: { p_bucket: 'text', p_days: 'int?', p_hours: 'int?', p_limit: 'int?' }, required: ['p_bucket'] },
@@ -80,10 +76,6 @@ export const RPC: Record<string, RpcDef> = {
     required: ['p_booking', 'p_kind', 'p_reason'],
   },
   decide_change: { roles: ADMIN, args: { p_id: 'uuid', p_approve: 'bool', p_comment: 'text' }, required: ['p_id', 'p_approve'] },
-  // Cambiar el hotel (lugar de recogida) directo, sin aprobación; p_others = también en las otras reservas próximas del mismo cliente
-  // (misma compra o mismo celular). Devuelve los ids que cambiaron. La base revisa que quien lo pide vea la reserva.
-  booking_lodging_siblings: { roles: ALL, args: { p_booking: 'uuid' }, required: ['p_booking'] },
-  set_booking_lodging: { roles: ALL, args: { p_booking: 'uuid', p_lodging: 'text', p_others: 'bool' }, required: ['p_booking', 'p_lodging'] },
   report_manual_payment: {
     // El asesor, en sus ventas; el proveedor (la operación), en cualquiera. Quedan por verificar.
     roles: ['admin', 'advisor', 'provider'],
@@ -235,7 +227,6 @@ export const RPC: Record<string, RpcDef> = {
   // Control de disponibilidad: el usuario marca asistencia de sus productos y reporta / corrige las unidades que vende por fuera.
   availability_set_attendance: { roles: AVAILABILITY, args: { p_id: 'uuid', p_status: 'text' }, required: ['p_id', 'p_status'] },
   record_inventory_units: { roles: AVAILABILITY, args: { p_experience: 'text', p_date: 'date', p_turn: 'text', p_units: 'int', p_note: 'text', p_customer: 'text' }, required: ['p_experience', 'p_date', 'p_units'] },
-  availability_hotel_names: { roles: AVAILABILITY, args: {}, required: [] },
   // Pagos de saldo que el proveedor recibe (o ve transferir a Parasail Cartagena): quedan por verificar hasta que el administrador los apruebe.
   availability_report_payment: {
     roles: AVAILABILITY,
@@ -245,25 +236,9 @@ export const RPC: Record<string, RpcDef> = {
   availability_pending_payments: { roles: AVAILABILITY, args: { p_ids: 'uuidarr?' }, required: [] },
   // ¿Salió o no se presentó? en una venta de un aliado (la suya; el guía y el admin del operador, las de sus productos).
   availability_set_sale_attendance: { roles: AVAILABILITY, args: { p_id: 'uuid', p_status: 'text' }, required: ['p_id', 'p_status'] },
-  set_sale_contact: { roles: AVAILABILITY, args: { p_id: 'uuid', p_lodging: 'text', p_contact: 'text' }, required: ['p_id'] },
+  // Contacto (WhatsApp o usuario) del cliente de una venta del aliado. Parasail no lleva hospedaje: no se manda el hotel.
+  set_sale_contact: { roles: AVAILABILITY, args: { p_id: 'uuid', p_contact: 'text' }, required: ['p_id'] },
   correct_inventory_movement: { roles: AVAILABILITY, args: { p_id: 'uuid', p_new_units: 'int', p_reason: 'text' }, required: ['p_id', 'p_new_units', 'p_reason'] },
-  // Conductor: estado de la recogida, hora asignada, constancia del mensaje de WhatsApp y sus datos para el mensaje.
-  driver_set_pickup: { roles: DRIVER, args: { p_id: 'uuid', p_status: 'text' }, required: ['p_id', 'p_status'] },
-  driver_set_pickup_time: { roles: DRIVER, args: { p_id: 'uuid', p_time: 'text' }, required: ['p_id', 'p_time'] },
-  driver_mark_messaged: { roles: DRIVER, args: { p_id: 'uuid', p_kind: 'text' }, required: ['p_id', 'p_kind'] },
-  driver_save_profile: { roles: DRIVER, args: { p_phone: 'text', p_vehicle: 'text', p_plate: 'text' }, required: ['p_phone', 'p_vehicle', 'p_plate'] },
-  // Textos de los avisos de WhatsApp del conductor por producto: los lee el conductor (y el administrador); solo el administrador los cambia.
-  driver_message_templates: { roles: ['admin', 'driver'], args: {}, required: [] },
-  admin_save_driver_message: { roles: ADMIN, args: { p_experience: 'text', p_kind: 'text', p_body: 'text' }, required: ['p_experience', 'p_kind', 'p_body'] },
-  // Catálogo de alojamientos de Cartagena: todo el equipo busca y agrega; solo el administrador corrige o desactiva.
-  search_lodgings: { roles: STAFF, args: { p_q: 'text', p_limit: 'int?', p_all: 'bool' }, required: [] },
-  add_lodging: { roles: STAFF, args: { p_name: 'text', p_kind: 'text', p_sector: 'text', p_address: 'text', p_lat: 'num?', p_lng: 'num?', p_phone: 'text' }, required: ['p_name'] },
-  admin_update_lodging: {
-    roles: ADMIN,
-    args: { p_id: 'uuid', p_name: 'text', p_kind: 'text', p_sector: 'text', p_address: 'text', p_lat: 'num?', p_lng: 'num?', p_phone: 'text', p_active: 'bool' },
-    required: ['p_id', 'p_name', 'p_kind', 'p_sector', 'p_address', 'p_lat', 'p_lng', 'p_phone', 'p_active'],
-  },
-  lodgings_by_names: { roles: STAFF, args: { p_names: 'names' }, required: ['p_names'] },
   // Administrador: capacidad del inventario, productos de cada usuario de disponibilidad y matriz de avisos por producto.
   // Capacidad: el administrador y el ADMIN DEL OPERADOR (usuario de disponibilidad con nivel operador, solo sus productos: lo valida la base).
   admin_save_inventory_turn: { roles: ['admin', 'availability'], args: { p_experience: 'text', p_turn: 'text', p_capacity: 'int?', p_active: 'bool' }, required: ['p_experience', 'p_turn', 'p_capacity', 'p_active'] },
@@ -385,11 +360,6 @@ export async function callRpc(session: Session, name: string, body: unknown, req
       // Cometa le manda el reporte para el grupo a quien vendió y a los administradores (Telegram/WhatsApp), una vez por venta.
       waitUntil(sendSaleReport(id))
     }
-  }
-  // Hotel cambiado (en una o varias reservas): la fila de cada venta manual en la hoja se vuelve a escribir.
-  if (name === 'set_booking_lodging' && Array.isArray(data)) {
-    const ids = data.map(uuidArg).filter((id): id is string => id !== null)
-    if (ids.length) waitUntil(Promise.all(ids.map((id) => syncManualToSheet(id).catch((e: unknown) => console.error('[sheets] cambio de hotel', e)))))
   }
   // Cotización convertida en venta: cada reserva nueva (una por producto) recibe lo mismo que una venta manual: confirmación por
   // WhatsApp al cliente, aviso al asesor y su fila en la hoja.
@@ -881,8 +851,8 @@ export async function listUsers(session: Session): Promise<Response> {
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-/** Roles que el administrador puede asignar a una cuenta. */
-const STAFF_ROLES: string[] = ['admin', 'advisor', 'provider', 'availability', 'driver']
+/** Roles que el administrador puede asignar a una cuenta (Parasail no tiene transporte: ya no se crean conductores). */
+const STAFF_ROLES: string[] = ['admin', 'advisor', 'provider', 'availability']
 
 export async function createUser(session: Session, body: Record<string, unknown>): Promise<Response> {
   requireRole(session, 'admin')
@@ -893,8 +863,8 @@ export async function createUser(session: Session, body: Record<string, unknown>
   if (!email || !EMAIL.test(email) || !fullName || !STAFF_ROLES.includes(role)) throw bad('invalid_data')
   if (password.length < 10 || password.length > 72) throw bad('weak_password')
   if (role === 'provider' && !isUuid(body.provider_id as string)) throw bad('provider_required')
-  // Usuario de disponibilidad o conductor: sus productos autorizados se pueden enviar al crearlo (se validan ANTES de crear la cuenta).
-  const products = (role === 'availability' || role === 'driver') && body.products !== undefined ? (coerce('products', body.products) as string[]) : null
+  // Usuario de disponibilidad: sus productos autorizados se pueden enviar al crearlo (se validan ANTES de crear la cuenta).
+  const products = role === 'availability' && body.products !== undefined ? (coerce('products', body.products) as string[]) : null
   const created = await serviceFetch('/auth/v1/admin/users', { method: 'POST', body: JSON.stringify({ email, password, email_confirm: true }) })
   const user = (await created.json().catch(() => null)) as { id?: string; msg?: string; error_code?: string } | null
   if (!created.ok || !user?.id) {

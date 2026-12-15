@@ -9,7 +9,6 @@ export interface CustomerRow {
   phone: string
   phone_key: string
   email: string | null
-  hotel: string | null
   first_seen_at: string
   last_seen_at: string
   /** Reservas confirmadas, reprogramadas o realizadas. */
@@ -82,11 +81,11 @@ export interface CustomerDetail {
 export const purchasesText = (n: number): string => (n === 0 ? 'Sin compras' : n === 1 ? '1 compra' : `${n} compras`)
 
 /** Lo que se copia de la ficha a «Registrar venta» o «Cotizar». */
-export interface CustomerFill { first: string; last: string; phone: string; email: string; hotel: string; stayUntil: string }
+export interface CustomerFill { first: string; last: string; phone: string; email: string; stayUntil: string }
 /** Datos de la ficha para el formulario. La salida de Cartagena solo si aún no pasó. */
-export function customerFill(c: Pick<CustomerRow, 'name' | 'phone' | 'email' | 'hotel' | 'stay_until'>, today: string = todayIso()): CustomerFill {
+export function customerFill(c: Pick<CustomerRow, 'name' | 'phone' | 'email' | 'stay_until'>, today: string = todayIso()): CustomerFill {
   const { first, last } = splitName(c.name)
-  return { first, last, phone: phoneForForm(c.phone), email: c.email ?? '', hotel: c.hotel ?? '', stayUntil: c.stay_until && c.stay_until >= today ? c.stay_until : '' }
+  return { first, last, phone: phoneForForm(c.phone), email: c.email ?? '', stayUntil: c.stay_until && c.stay_until >= today ? c.stay_until : '' }
 }
 
 /** Sin tildes ni mayúsculas, para comparar nombres. */

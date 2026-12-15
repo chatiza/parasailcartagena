@@ -96,7 +96,7 @@ function timeOf(r: Tomorrow): string {
   const t = r.start_time?.slice(0, 5)
   if (t && /^\d{2}:\d{2}$/.test(t)) return formatTime(t, 'es')
   const slot = experienceById(r.experience_id as never)?.slots.find((s) => s.id === r.slot_id)
-  const s = slot?.pickupTime ?? slot?.startTime
+  const s = slot?.startTime
   return s ? formatTime(s, 'es') : ''
 }
 

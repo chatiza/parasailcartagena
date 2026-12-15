@@ -360,7 +360,7 @@ export function matchesFilters(c: FilterContact, f: CampaignFilters, today: stri
 
 export const VAR_SOURCES = ['first_name', 'name', 'city', 'arrival_long', 'arrival_short', 'departure_long', 'departure_short', 'client_type', 'contact_status', 'text'] as const
 export type BaseVarSource = (typeof VAR_SOURCES)[number]
-/** Un campo del contacto, un texto fijo o una columna extra del archivo («extra:Hotel»). */
+/** Un campo del contacto, un texto fijo o una columna extra del archivo («extra:Ciudad»). */
 export type VarSource = BaseVarSource | `extra:${string}`
 
 export const VAR_SOURCE_LABEL: Record<BaseVarSource, string> = {

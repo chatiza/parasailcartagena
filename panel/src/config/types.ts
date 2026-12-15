@@ -28,9 +28,7 @@ export interface SlotOption {
   id: SlotId
   /** Hora de inicio "HH:mm". `null` = pendiente de definir por operaciones. */
   startTime: string | null
-  /** Hora de recogida (si hay transporte) "HH:mm". Opcional. */
-  pickupTime?: string | null
-  /** Horas antes de la recogida (o de la salida) en que se cierra la reserva. `undefined` = sin límite. */
+  /** Horas antes de la salida en que se cierra la reserva. `undefined` = sin límite. */
   closesHoursBefore?: number
 }
 
@@ -84,10 +82,6 @@ export interface BusinessConfig {
   minAdvanceDays: number
   /** Dirección exacta del punto de encuentro: PENDIENTE. `null` hasta verificarla. */
   meetingPointAddress: string | null
-  /** Destino final de la ruta del conductor en Google Maps (nombre visible y búsqueda o coordenadas «lat,lng»). */
-  driverMeetingPoint: { name: string; query: string }
-  /** Destino de la ruta por producto cuando no es el punto de encuentro general. */
-  driverDestinations: Partial<Record<ExperienceId, { name: string; query: string }>>
   policies: Record<'privacy' | 'cancellation' | 'terms' | 'legal', string | null>
   analytics: { provider: 'ga4' | null; ga4Id: string | null; metaPixelId: string | null }
   /** Porcentaje que se cobra en línea (solo informativo: el servidor es la fuente de verdad). */

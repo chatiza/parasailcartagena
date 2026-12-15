@@ -233,7 +233,9 @@ describe('listados', () => {
     expect(url).toContain('date=eq.2026-11-30')
     expect(url).toContain('experience_id=eq.parasail')
     expect(url).toContain('booking_status=in.(confirmed,rescheduled,reschedule_requested,completed)')
-    expect(url).toMatch(/select=[^&]*\blodging\b[^&]*\bfulfillment,operator_name/)
+    expect(url).toMatch(/select=[^&]*\bholder_phone\b[^&]*\bfulfillment,operator_name/)
+    // Parasail no lleva hospedaje: la salida ya no pide el hotel del cliente.
+    expect(url).not.toMatch(/select=[^&]*\b(lodging|hotel_name)\b/)
     expect(url).not.toMatch(/commission/)
     // Sin día o sin producto no es una lista general de reservas: no devuelve nada.
     await GET(req('slot-bookings?experience=parasail'))

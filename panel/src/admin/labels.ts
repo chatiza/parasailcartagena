@@ -83,9 +83,9 @@ export const SETTLEMENT_STATUS: Dict = {
 /** Único producto de la web. Lo opera Marine Parasail. */
 export const EXPERIENCES: Record<string, string> = { parasail: 'Parasail' }
 /** Ventas manuales fuera del catálogo de la web (no se ofrecen en los filtros: solo se usan para mostrar la etiqueta). */
-export const MANUAL_EXPERIENCES: Record<string, string> = { otro: 'Otros planes (venta manual)', hotel: 'Hotel' }
+export const MANUAL_EXPERIENCES: Record<string, string> = { otro: 'Otros planes (venta manual)' }
 export const SALE_CHANNEL: Record<string, string> = { web: 'Web', whatsapp: 'WhatsApp', call: 'Llamada' }
-export const expLabel = (id: string, plan?: string | null, hotel?: string | null): string => (plan || hotel ? [plan, hotel].filter(Boolean).join(' · ') : (EXPERIENCES[id] ?? MANUAL_EXPERIENCES[id] ?? id))
+export const expLabel = (id: string, plan?: string | null): string => plan || (EXPERIENCES[id] ?? MANUAL_EXPERIENCES[id] ?? id)
 export const SLOTS: Record<string, string> = { morning: 'Mañana', morning_0530: 'Mañana', morning_0630: 'Mañana', morning_0900: 'Mañana', morning_1100: 'Mañana', afternoon: 'Tarde', afternoon_1400: 'Tarde', afternoon_1600: 'Tarde', afternoon_1730: 'Tarde', sunset: 'Atardecer', night: 'Noche' }
 /** Horarios de la web por experiencia (id → hora). Iguales a src/config/experiences.ts y a la base (valid_slot, inventory_slot_time). */
 export const SLOT_TIME: Record<string, Record<string, string>> = {
@@ -101,7 +101,7 @@ export const slotOptions = (experienceId: string, current?: string | null): [str
 export const slotClock = (experienceId: string, slotId: string | null | undefined): string => (slotId ? (SLOT_TIME[experienceId]?.[slotId]?.split(' (')[0] ?? '') : '')
 /** «5:00 p. m.» para un horario de la web; para una venta manual, la hora «HH:MM» ya escrita. */
 export const slotText = (experienceId: string, slotId: string | null | undefined): string => (slotId ? (SLOT_TIME[experienceId]?.[slotId] ?? SLOTS[slotId] ?? slotId) : '')
-export const ROLES: Record<string, string> = { admin: 'Administrador', advisor: 'Asesor (vendedor)', provider: 'Proveedor (operación)', availability: 'Control de disponibilidad', driver: 'Conductor' }
+export const ROLES: Record<string, string> = { admin: 'Administrador', advisor: 'Asesor (vendedor)', provider: 'Proveedor (operación)', availability: 'Control de disponibilidad' }
 
 export const PAY_METHODS: Record<string, string> = { efectivo: 'Efectivo', transferencia: 'Transferencia', nequi: 'Nequi', datafono: 'Datáfono', otro: 'Otro', bold: 'Bold', wompi: 'Wompi' }
 
@@ -237,7 +237,6 @@ export const ERRORS: Record<string, string> = {
   comment_required: 'Escribe un comentario para rechazar.',
   period_closed: 'Ese mes está cerrado. Solo el administrador puede autorizar una corrección.',
   amount_exceeds_balance: 'El abono no puede superar el valor de la venta.',
-  invalid_kind: 'Elige si es un tour o un hotel.',
   invalid_channel: 'Elige si fue por WhatsApp o llamada.',
   invalid_name: 'Escribe el nombre y el apellido.',
   invalid_phone: 'El número de celular no es válido.',
@@ -328,8 +327,6 @@ export const ERRORS: Record<string, string> = {
   date_after_trip: 'El recontacto debe ser antes de la llegada del cliente.',
   opted_out: 'Este cliente pidió no recibir mensajes (lista «no contactar»).',
   no_recipient: 'Sin número de WhatsApp: agrega su celular en la ficha.',
-  invalid_check_out: 'La fecha de salida debe ser posterior a la de llegada.',
-  hotel_required: 'Escribe el nombre del hotel.',
   plan_required: 'Escribe el plan.',
   invalid_infants: 'El número de infantes no es válido (de 0 a 20; son los de 0 a 4 años).',
   invalid_document: 'Documento no válido: de 4 a 20 letras o números.',
@@ -458,13 +455,10 @@ export const ERRORS: Record<string, string> = {
   invalid_capacity: 'La capacidad no es válida (de 0 a 10.000).',
   invalid_status: 'Ese estado no es válido.',
   too_late: 'Esa actividad ya pasó: ya no se puede cambiar.',
-  invalid_lodging_name: 'Escribe el nombre del alojamiento (mínimo 2 letras).',
   invalid_location: 'La ubicación debe estar en Cartagena.',
-  lodging_exists: 'Ya hay un alojamiento con ese nombre.',
   invalid_plate: 'La placa no es válida (solo letras y números, sin espacios).',
   inventory_movement_immutable: 'Los reportes no se editan ni se borran: registra una corrección.',
   invalid_customer_name: 'El nombre debe tener entre 2 y 120 letras.',
-  invalid_lodging: 'El hotel debe tener entre 2 y 160 letras.',
   invalid_contact: 'WhatsApp no válido: un número o un usuario de 3 letras o más.',
   // Eliminar un cliente del directorio
   customer_has_sales: 'Este cliente tiene ventas reales: no se puede eliminar (son parte de la contabilidad).',

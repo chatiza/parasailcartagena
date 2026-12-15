@@ -18,25 +18,22 @@ const addDays = (iso: string, n: number): string => new Date(Date.parse(`${iso}T
 
 /** Tablero de cupos: `from`/`to` (por defecto hoy y los 6 días siguientes; máximo 62 días) y `experience` opcional. */
 export async function availabilityBoard(session: Session, p: URLSearchParams): Promise<Response> {
-  requireRole(session, 'admin', 'advisor', 'availability', 'driver')
+  requireRole(session, 'admin', 'advisor', 'availability')
   const today = todayInColombia()
   const from = isIsoDate(p.get('from')) ? p.get('from')! : today
   const to = isIsoDate(p.get('to')) ? p.get('to')! : addDays(from, 6)
   if (to < from || to > addDays(from, MAX_RANGE_DAYS)) throw new ApiError(400, 'invalid_range')
   const exp = p.get('experience')
-  // El conductor ve los cupos de sus productos (solo lectura) con su propia función.
-  const fn = session.me.role === 'driver' ? 'driver_board' : 'availability_board'
-  return json(await userRpc<unknown>(session.token, fn, { p_from: from, p_to: to, p_experience: exp && PRODUCTS.has(exp) ? exp : null }))
+  return json(await userRpc<unknown>(session.token, 'availability_board', { p_from: from, p_to: to, p_experience: exp && PRODUCTS.has(exp) ? exp : null }))
 }
 
 /**
  * Por salida, cuántos cupos NO se presentaron (reservas de Parasail Cartagena «no asistió» + ventas de aliados «no se presentó»): es lo que la
  * casilla de una salida que ya pasó muestra junto a lo vendido. Solo totales. Si la base aún no tiene la función (falta aplicar el SQL)
- * o quien llama es un conductor, responde vacío: la casilla se ve igual, sin ese dato.
+ * responde vacío: la casilla se ve igual, sin ese dato.
  */
 export async function availabilityNoShows(session: Session, p: URLSearchParams): Promise<Response> {
-  requireRole(session, 'admin', 'advisor', 'availability', 'driver')
-  if (session.me.role === 'driver') return json({ rows: [] })
+  requireRole(session, 'admin', 'advisor', 'availability')
   const today = todayInColombia()
   const from = isIsoDate(p.get('from')) ? p.get('from')! : today
   const to = isIsoDate(p.get('to')) ? p.get('to')! : from
@@ -76,16 +73,4 @@ export async function recipientProducts(session: Session): Promise<Response> {
     'whatsapp_recipient_products?select=recipient_id,experience_id,enabled&order=recipient_id.asc',
   )
   return json({ rows: data })
-}
-
-/** Perfil del conductor: nombre, correo, celular, vehículo, placa y productos autorizados con sus horarios. */
-export async function driverProfile(session: Session): Promise<Response> {
-  requireRole(session, 'driver')
-  return json(await userRpc<unknown>(session.token, 'driver_profile'))
-}
-
-/** Conductores con sus productos, sus datos y su última actividad en la ruta. Solo administrador. */
-export async function driverUsers(session: Session): Promise<Response> {
-  requireRole(session, 'admin')
-  return json({ rows: await userRpc<unknown[]>(session.token, 'admin_driver_users') })
 }

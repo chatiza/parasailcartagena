@@ -20,7 +20,6 @@ export interface BookingRow {
   sale_channel?: string
   start_time?: string | null
   plan_name?: string | null
-  hotel_name?: string | null
   pax: number
   adults: number
   children: number
@@ -88,7 +87,7 @@ export default function Bookings() {
     // Dos líneas: la experiencia arriba y el horario con las personas debajo (así la columna no se aprieta ni alarga la fila).
     { key: 'exp', header: 'Experiencia y proveedor', mobile: 'subtitle', wrap: true, render: (r) => (
       <span className="block min-w-[9rem] max-w-[14rem]">
-        <span className="block font-bold text-navy">{expLabel(r.experience_id, r.plan_name, r.hotel_name)}</span>
+        <span className="block font-bold text-navy">{expLabel(r.experience_id, r.plan_name)}</span>
         <span className="block text-xs font-semibold text-slate-500">{r.slot_id !== 'manual' && <>{SLOTS[r.slot_id] ?? r.slot_id} · </>}{r.pax} pax{(r.children > 0 || (r.infants ?? 0) > 0) && <> ({peopleText(r.adults, r.children, r.infants)})</>}</span>
         <span className={cx('block text-xs font-bold', r.provider_name ? 'text-navy/60' : 'text-amber-700')}>{r.provider_name ?? 'Sin proveedor'}</span>
       </span>

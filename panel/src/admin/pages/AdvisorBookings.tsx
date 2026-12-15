@@ -13,8 +13,8 @@ import { Button, Card, ChannelBadge, ClientCell, Col, DataTable, Empty, ErrorSta
 
 interface Row {
   id: string; date: string; slot_id: string; experience_id: string; pax: number; adults: number; children: number; infants?: number
-  start_time?: string | null; sale_channel?: string; plan_name?: string | null; hotel_name?: string | null; check_out?: string | null
-  holder_name: string; holder_phone: string | null; lodging: string | null; provider_name: string | null; advisor_name: string | null
+  start_time?: string | null; sale_channel?: string; plan_name?: string | null
+  holder_name: string; holder_phone: string | null; provider_name: string | null; advisor_name: string | null
   payable_cop: number | null; paid_cop: number | null; balance_due_cop: number | null; payment_status: string | null
   booking_status: string; attendance_status: string; notes: string | null; original_date: string | null; reschedule_count: number; created_at: string; pending_changes: number
 }
@@ -69,13 +69,11 @@ function OpsDetail({ id, onClose }: { id: string; onClose: () => void }) {
 
           <H>Actividad</H>
           <dl className="divide-y divide-slate-100">
-            <KV k="Experiencia" v={expLabel(b.experience_id, b.plan_name, b.hotel_name)} />
-            <KV k={b.hotel_name ? 'Llegada' : 'Fecha'} v={day(b.date)} />
-            {b.check_out && <KV k="Salida" v={day(b.check_out)} />}
+            <KV k="Experiencia" v={expLabel(b.experience_id, b.plan_name)} />
+            <KV k="Fecha" v={day(b.date)} />
             <KV k="Canal" v={<ChannelBadge value={b.sale_channel} />} />
             {b.slot_id !== 'manual' ? <KV k="Horario" v={`${SLOTS[b.slot_id] ?? b.slot_id} · ${SLOT_TIME[b.experience_id]?.[b.slot_id] ?? ''}`} /> : b.start_time ? <KV k="Horario" v={timeLabel(b.start_time)} /> : null}
             <KV k="Pasajeros" v={peopleText(b.adults, b.children, b.infants)} />
-            <KV k="Recogida" v={b.lodging ?? '—'} />
             <KV k="Proveedor" v={b.provider_name ?? 'Sin proveedor'} />
             <KV k="Asesor" v={b.advisor_name ?? 'Sin asignar'} />
             <KV k="Registrada" v={stamp(b.created_at)} />
@@ -85,7 +83,7 @@ function OpsDetail({ id, onClose }: { id: string; onClose: () => void }) {
           {me.role !== 'provider' && (
             <div className="mt-5">
               <FulfillmentSection bookingId={b.id} experience={b.experience_id} saleValue={b.payable_cop ?? 0} assignments={q.data.assignments ?? []} cancelled={b.booking_status === 'cancelled'} onChanged={q.reload}
-                trip={{ holder: b.holder_name, plan: expLabel(b.experience_id, b.plan_name, b.hotel_name), date: b.date, time: b.start_time ?? null, people: peopleText(b.adults, b.children, b.infants), lodging: b.lodging?.trim() || null }} />
+                trip={{ holder: b.holder_name, plan: expLabel(b.experience_id, b.plan_name), date: b.date, time: b.start_time ?? null, people: peopleText(b.adults, b.children, b.infants) }} />
             </div>
           )}
           {b.notes && <><H>Observaciones</H><p className="whitespace-pre-line rounded-2xl bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200">{b.notes}</p></>}
@@ -138,7 +136,7 @@ export default function AdvisorBookings() {
     { key: 'client', header: 'Cliente', sort: 'name', mobile: 'title', wrap: true, render: (r) => <span className="flex flex-wrap items-center gap-x-2 gap-y-1 md:block"><ClientCell name={r.holder_name} onOpen={customerOpener(me.role, { phone: r.holder_phone, name: r.holder_name })} /><span className="md:mt-1 md:block"><ChannelBadge value={r.sale_channel} /></span></span> },
     { key: 'exp', header: 'Experiencia y proveedor', mobile: 'subtitle', wrap: true, render: (r) => (
       <span className="block min-w-[9rem] max-w-[14rem]">
-        <span className="block font-bold text-navy">{expLabel(r.experience_id, r.plan_name, r.hotel_name)}</span>
+        <span className="block font-bold text-navy">{expLabel(r.experience_id, r.plan_name)}</span>
         <span className="block text-xs font-semibold text-slate-600">{r.slot_id !== 'manual' && <>{SLOTS[r.slot_id] ?? r.slot_id} · </>}{r.pax} pax</span>
         <span className={cx('block text-xs font-bold', r.provider_name ? 'text-navy/60' : 'text-amber-700')}>{r.provider_name ?? 'Sin proveedor'}</span>
       </span>

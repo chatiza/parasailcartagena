@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { LodgingPicker } from '../lodgings/LodgingsPage'
 import { DateField } from '../../components/DateField'
 import { AlertTriangle, CheckCircle2, FileText, MessageCircle, Phone } from 'lucide-react'
 import { api, type Page } from '../api'
@@ -24,7 +23,7 @@ type Channel = 'whatsapp' | 'call'
 
 export interface Product { id: string; name: string; price_cop: number; duration_min: number | null; times: string[]; experience_id: string | null; active: boolean; photo_url?: string | null; sort?: number }
 
-const empty = () => ({ first: '', last: '', phone: '', document: '', productId: '', plan: '', date: '', time: '', saleDate: todayIso(), hotel: '', adults: 1, children: 0, infants: 0, price: '', discount: '', deposit: '', method: 'transferencia', receivedBy: 'us' as Receiver, notes: '', stayUntil: '' })
+const empty = () => ({ first: '', last: '', phone: '', document: '', productId: '', plan: '', date: '', time: '', saleDate: todayIso(), adults: 1, children: 0, infants: 0, price: '', discount: '', deposit: '', method: 'transferencia', receivedBy: 'us' as Receiver, notes: '', stayUntil: '' })
 type Form = ReturnType<typeof empty>
 
 const digits = (s: string): number => Number(s.replace(/\D/g, '')) || 0
@@ -168,9 +167,9 @@ export default function NewSale() {
   )
 }
 
-/** «Parasail · 2 adultos · sáb, 21 nov 2026 · 5:30 a. m. · recogida en Hotel X»: lo mismo en «Revisa antes de guardar» y en «Venta registrada». */
-function saleLine(plan: string, f: Pick<Form, 'adults' | 'children' | 'infants' | 'date' | 'time' | 'hotel'>): string {
-  return `${plan} · ${peopleText(f.adults, f.children, f.infants)} · ${day(f.date)}${f.time ? ` · ${timeLabel(f.time)}` : ''}${f.hotel.trim() ? ` · recogida en ${f.hotel.trim()}` : ''}`
+/** «Parasail · 2 adultos · sáb, 21 nov 2026 · 9:00 a. m.»: lo mismo en «Revisa antes de guardar» y en «Venta registrada». */
+function saleLine(plan: string, f: Pick<Form, 'adults' | 'children' | 'infants' | 'date' | 'time'>): string {
+  return `${plan} · ${peopleText(f.adults, f.children, f.infants)} · ${day(f.date)}${f.time ? ` · ${timeLabel(f.time)}` : ''}`
 }
 
 /** Registrar una venta ya cerrada (el formulario de siempre). */
@@ -181,11 +180,11 @@ function SaleForm() {
   // Desde un potencial (Reservas → Potenciales → Vender → Registrar venta): sus datos llenan el formulario y la venta queda enlazada a él.
   const [pre] = useState(takeSalePrefill)
   const [prospect, setProspect] = useState(pre?.prospect ?? null)
-  const [f, setF] = useState<Form>(() => (pre ? { ...empty(), first: pre.first, last: pre.last, phone: pre.phone, productId: pre.productId, price: pre.price, time: pre.time, adults: pre.adults, hotel: pre.hotel ?? '', stayUntil: pre.stayUntil ?? '' } : empty()))
-  // Un cliente del directorio (buscador o «este celular ya es de…»): sus datos llenan el formulario; el hotel solo si no hay uno escrito.
+  const [f, setF] = useState<Form>(() => (pre ? { ...empty(), first: pre.first, last: pre.last, phone: pre.phone, productId: pre.productId, price: pre.price, time: pre.time, adults: pre.adults, stayUntil: pre.stayUntil ?? '' } : empty()))
+  // Un cliente del directorio (buscador o «este celular ya es de…»): sus datos llenan el formulario.
   const fillFromCustomer = (c: CustomerRow) => {
     const x = customerFill(c)
-    setF((prev) => ({ ...prev, first: x.first, last: x.last, phone: x.phone, hotel: prev.hotel.trim() ? prev.hotel : x.hotel, stayUntil: prev.stayUntil || x.stayUntil }))
+    setF((prev) => ({ ...prev, first: x.first, last: x.last, phone: x.phone, stayUntil: prev.stayUntil || x.stayUntil }))
   }
   const [done, setDone] = useState<Done | null>(null)
   const [priceTouched, setPriceTouched] = useState(false)
@@ -240,7 +239,8 @@ function SaleForm() {
       p_date: f.date,
       p_start_time: f.time || null,
       p_sale_date: f.saleDate || null,
-      p_hotel: f.hotel.trim() || null,
+      // Parasail no lleva hospedaje ni recogida: la base aún pide el parámetro, va vacío.
+      p_hotel: null,
       p_pax: pax,
       p_adults: f.adults,
       p_children: f.children,
@@ -403,9 +403,6 @@ function SaleForm() {
               <PeopleFields adults={f.adults} children={f.children} infants={f.infants} onChange={(next) => update(next)} />
             </div>
             <div className="sm:col-span-2">
-              <LodgingPicker label="Hotel o alojamiento del cliente" hint="Lugar de recogida (opcional). Si no está en la lista, agrégalo." value={f.hotel} onChange={(v) => update({ hotel: v })} />
-            </div>
-            <div className="sm:col-span-2">
               <StayUntilField value={f.stayUntil} min={f.date || todayIso()} onChange={(v) => setF({ ...f, stayUntil: v })} />
             </div>
           </div>
@@ -498,13 +495,13 @@ function SaleForm() {
   )
 }
 
-/** Planes y hoteles usados antes (de las ventas manuales), para sugerirlos al escribir. Si falla, el formulario sigue funcionando sin sugerencias. */
+/** Planes usados antes (de las ventas manuales), para sugerirlos al escribir. Si falla, el formulario sigue funcionando sin sugerencias. */
 function useSuggestions() {
-  const [data, setData] = useState<{ plans: string[]; hotels: string[] }>({ plans: [], hotels: [] })
+  const [data, setData] = useState<{ plans: string[] }>({ plans: [] })
   const [n, setN] = useState(0)
   useEffect(() => {
     let off = false
-    api.rpc<{ plans: string[]; hotels: string[] }>('sale_plan_names', {}).then((r) => { if (!off) setData({ plans: r.result?.plans ?? [], hotels: r.result?.hotels ?? [] }) }).catch(() => undefined)
+    api.rpc<{ plans: string[] }>('sale_plan_names', {}).then((r) => { if (!off) setData({ plans: r.result?.plans ?? [] }) }).catch(() => undefined)
     return () => { off = true }
   }, [n])
   return { ...data, reload: () => setN((x) => x + 1) }

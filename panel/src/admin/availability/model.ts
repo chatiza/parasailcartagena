@@ -1,6 +1,5 @@
 import type { Tone } from '../labels'
 import { timeLabel } from '../format'
-import { experienceById } from '../../config/experiences'
 
 /**
  * Control de disponibilidad (inventario centralizado): tipos y reglas de presentación compartidas por el panel de disponibilidad, la
@@ -93,15 +92,6 @@ export function bookingTurn(b: { experience_id: string; slot_id: string | null; 
 export function soldSeats(s: AdminSlot | OwnSlot): number {
   return Math.max(0, s.company + ('mine' in s ? s.mine + s.others : s.providers))
 }
-
-/** Hora de recogida de una salida, si la web la define (p. ej. sale 6:15 p. m., recoge 5:30 p. m.). Vacío si no hay recogida aparte. */
-export function pickupTime(experienceId: string, turn: string | null): string {
-  const slot = turn ? experienceById(experienceId as never)?.slots.find((s) => s.startTime === turn) : undefined
-  return slot?.pickupTime ? timeLabel(slot.pickupTime) : ''
-}
-
-/** Enlace a Google Maps para buscar el hotel de recogida (Cartagena). */
-export const mapsLink = (place: string): string => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${place}, Cartagena de Indias`)}`
 
 /** Primera letra en mayúscula («lun, 9 de nov» → «Lun, 9 de nov»); `capitalize` de CSS pondría «De» y «Nov». */
 export const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)

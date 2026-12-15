@@ -7,7 +7,7 @@ import {
   resolveIntegration, saveProvider, syncManualSales, settlementDetail, settlementPdf, sheetsImport, updateUser,
 } from './_lib/admin/handlers.js'
 import { LISTS } from './_lib/admin/lists.js'
-import { availabilityBoard, availabilityNoShows, availabilityProfile, availabilityUsers, driverProfile, driverUsers, inventoryConfig, recipientProducts } from './_lib/admin/availability.js'
+import { availabilityBoard, availabilityNoShows, availabilityProfile, availabilityUsers, inventoryConfig, recipientProducts } from './_lib/admin/availability.js'
 import { changelog, runChangelogSync } from './_lib/admin/changelog.js'
 import { saleDuplicates } from './_lib/admin/duplicates.js'
 import { metaAds, metaAdsDaily } from './_lib/admin/meta-ads.js'
@@ -179,8 +179,6 @@ export function GET(request: Request): Promise<Response> {
     if (a === 'availability-no-shows' && !b) return done(await availabilityNoShows(s, p))
     if (a === 'availability-profile' && !b) return done(await availabilityProfile(s))
     if (a === 'availability-users' && !b) return done(await availabilityUsers(s))
-    if (a === 'driver-profile' && !b) return done(await driverProfile(s))
-    if (a === 'driver-users' && !b) return done(await driverUsers(s))
     if (a === 'inventory-config' && !b) return done(await inventoryConfig(s))
     if (a === 'recipient-products' && !b) return done(await recipientProducts(s))
     if (a === 'ops-bookings' && b) return done(await opsDetail(s, b))

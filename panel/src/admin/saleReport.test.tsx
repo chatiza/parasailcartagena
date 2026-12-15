@@ -7,8 +7,8 @@ import { CopyReportButton } from './CopyReport'
 /** El reporte de la venta para el grupo de WhatsApp: corto y ordenado, y un botón que lo copia sin mostrarlo. */
 
 const B = (o: Partial<ReportBooking> = {}): ReportBooking => ({
-  id: 'b0000001-aaaa-4000-8000-000000000001', holder_name: 'Ana Pérez', holder_phone: '+573001234567', experience_id: 'parasail', plan_name: null, hotel_name: null,
-  lodging: 'Hotel Decameron', date: '2026-11-21', slot_id: 'manual', start_time: '17:00', adults: 2, children: 1, infants: 0, payable_cop: 390_000,
+  id: 'b0000001-aaaa-4000-8000-000000000001', holder_name: 'Ana Pérez', holder_phone: '+573001234567', experience_id: 'parasail', plan_name: null,
+  date: '2026-11-21', slot_id: 'manual', start_time: '17:00', adults: 2, children: 1, infants: 0, payable_cop: 390_000,
   advisor_name: 'Laura Vende', sale_channel: 'whatsapp', notes: 'Celebran aniversario', ...o,
 })
 const P = (o: Partial<ReportPayment> = {}): ReportPayment => ({ kind: 'manual', status: 'approved', amount_cop: 100_000, method: 'nequi', ...o })
@@ -24,7 +24,6 @@ describe('el reporte de la venta', () => {
       '👤 *Ana Pérez*',
       '📱 +57 300 123 4567',
       '🪪 1.020.304.050',
-      '🏨 Hotel Decameron',
       '',
       '🎯 *Parasail · 5:00 p. m.*',
       `📅 ${day}`,
@@ -38,7 +37,7 @@ describe('el reporte de la venta', () => {
       '📝 Celebran aniversario',
       '🔖 B0000001',
     ].join('\n').replace(/\$ /g, '$\u00a0'))
-    expect(t).not.toMatch(/Operador|Marine Parasail|recogida|por cobrar|Abonado|CON ABONO/)
+    expect(t).not.toMatch(/Operador|Marine Parasail|recogida|🏨|por cobrar|Abonado|CON ABONO/)
   })
 
   it('pago total: saldo en cero con ✅', () => {

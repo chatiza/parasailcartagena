@@ -7,7 +7,7 @@ import type { Item } from './home/model'
 /** Resumen (portada y agenda del asesor): el nombre del producto de una venta manual, no el id interno «otro». */
 
 const manual = (id: string, name: string, over: Partial<Item> = {}): Item => ({
-  id, holder_name: name, holder_phone: '+57 300 123 4567', experience_id: 'otro', plan_name: 'Tour Cabo de la Vela', hotel_name: null, slot_id: 'manual', start_time: '15:00',
+  id, holder_name: name, holder_phone: '+57 300 123 4567', experience_id: 'otro', plan_name: 'Tour Cabo de la Vela', slot_id: 'manual', start_time: '15:00',
   date: todayIso(), pax: 2, attendance_status: 'pending', provider_name: null, payment_status: 'partial', payable_cop: 400000, paid_cop: 100000, balance_due_cop: 300000, ...over,
 })
 const web = (id: string, name: string, over: Partial<Item> = {}): Item => ({

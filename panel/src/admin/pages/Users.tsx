@@ -9,7 +9,7 @@ import { useProviders } from '../Actions'
 import { Badge, Button, Card, Empty, ErrorState, Field, FilterBar, Loading, Modal, Notice, PageTitle, SearchInput, Segmented, Select, TextInput, cx } from '../ui'
 import { DeleteUserModal } from './UsersDelete'
 
-interface U { user_id: string; email: string; role: 'admin' | 'advisor' | 'provider' | 'availability' | 'driver'; full_name: string; provider_id: string | null; provider_name: string | null; active: boolean; created_at: string
+interface U { user_id: string; email: string; role: 'admin' | 'advisor' | 'provider' | 'availability'; full_name: string; provider_id: string | null; provider_name: string | null; active: boolean; created_at: string
   /** WhatsApp (E.164): ahí le llega «el cliente abrió tu cotización» (administrador y asesores). */
   whatsapp?: string | null }
 
@@ -31,7 +31,7 @@ function UserModal({ u, onClose, onDone, onDelete }: { u: U | null; onClose: () 
         <Field label="Nombre">{(id) => <TextInput id={id} value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} required minLength={2} />}</Field>
         <Field label="Correo" hint={u ? 'Si lo cambias, entra con el correo nuevo.' : undefined}>{(id) => <TextInput id={id} type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} required autoComplete="off" />}</Field>
         <Field label={u ? 'Nueva contraseña (opcional)' : 'Contraseña inicial'} hint={`${u ? 'Vacía = no cambia. ' : ''}Mínimo 10 caracteres; compártela por un canal seguro. Quien ya tenga la sesión abierta la conserva hasta que venza.`}>{(id) => <TextInput id={id} type="password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} required={!u} minLength={10} autoComplete="new-password" />}</Field>
-        <Field label="Rol" hint={f.role === 'driver' ? 'Ve su ruta de recogidas (cliente, celular, personas y hotel; sin dinero), marca a quién recogió, le escribe por WhatsApp y consulta los cupos. No vende. Sus productos: Configuración → Transporte.' : f.role === 'availability' ? 'Guía o proveedor: ve los cupos y las reservas de sus productos (sin cambiar dinero), marca asistencia y reporta lo vendido por fuera. Sus productos: Configuración → Disponibilidad.' : f.role === 'provider' ? 'La operación: ve TODAS las reservas con toda su información (cliente, celular, hotel, valor, abonos y saldo), marca asistencia, reporta novedades y registra abonos (quedan por verificar). No vende ni ve potenciales ni cotizaciones.' : f.role === 'advisor' ? 'Vendedor: vende y cotiza, y solo ve lo suyo (sus ventas, sus potenciales asignados, sus cotizaciones y sus clientes). No ve lo del administrador ni el de otros asesores.' : 'Control total.'}>
+        <Field label="Rol" hint={f.role === 'availability' ? 'Guía o proveedor: ve los cupos y las reservas de sus productos (sin cambiar dinero), marca asistencia y reporta lo vendido por fuera. Sus productos: Configuración → Disponibilidad.' : f.role === 'provider' ? 'La operación: ve TODAS las reservas con toda su información (cliente, celular, valor, abonos y saldo), marca asistencia, reporta novedades y registra abonos (quedan por verificar). No vende ni ve potenciales ni cotizaciones.' : f.role === 'advisor' ? 'Vendedor: vende y cotiza, y solo ve lo suyo (sus ventas, sus potenciales asignados, sus cotizaciones y sus clientes). No ve lo del administrador ni el de otros asesores.' : 'Control total.'}>
           {(id) => <Select id={id} value={f.role} onChange={(e) => setF({ ...f, role: e.target.value as U['role'] })}>{Object.entries(ROLES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select>}
         </Field>
         {sells && (
@@ -52,7 +52,7 @@ function UserModal({ u, onClose, onDone, onDelete }: { u: U | null; onClose: () 
 }
 
 /** Color del avatar según el rol: se reconoce de un vistazo quién es quién. */
-const ROLE_COLOR: Record<U['role'], string> = { admin: 'bg-navy text-cream', advisor: 'bg-lagoon text-navy', provider: 'bg-sand text-navy', availability: 'bg-palm text-navy', driver: 'bg-aguamarina text-navy' }
+const ROLE_COLOR: Record<U['role'], string> = { admin: 'bg-navy text-cream', advisor: 'bg-lagoon text-navy', provider: 'bg-sand text-navy', availability: 'bg-palm text-navy' }
 const initials = (name: string): string => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('')
 
 export default function Users() {

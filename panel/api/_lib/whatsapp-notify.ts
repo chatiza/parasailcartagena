@@ -102,19 +102,17 @@ export const shortDate = (iso: string) => {
 }
 const startHour = (b: BookingRow) => {
   const slot = experienceById(b.experience_id as never)?.slots.find((s) => s.id === b.slot_id)
-  const t = slot?.pickupTime ?? slot?.startTime
+  const t = slot?.startTime
   return t ? formatTime(t, 'es') : ''
 }
 
 /**
- * Los datos del cliente y de la reserva que completan un aviso al equipo (pago pendiente o venta): hotel, documento, correo, quién vendió
+ * Los datos del cliente y de la reserva que completan un aviso al equipo (pago pendiente o venta): documento, correo, quién vendió
  * y la nota. Lo que no hay, no sale. Las notas se recortan (la variable de la plantilla tiene un límite).
  */
-export function customerExtras(r: { lodging?: string | null; hotel_name?: string | null; holder_document?: string | null; holder_email?: string | null; notes?: string | null }, seller?: string | null): string[] {
-  const hotel = (r.lodging || r.hotel_name || '').trim()
+export function customerExtras(r: { holder_document?: string | null; holder_email?: string | null; notes?: string | null }, seller?: string | null): string[] {
   const notes = (r.notes ?? '').replace(/\s+/g, ' ').trim()
   return [
-    hotel ? `Hotel: ${hotel}` : '',
     r.holder_document?.trim() ? `Doc. ${r.holder_document.trim()}` : '',
     r.holder_email?.trim() ? `Correo: ${r.holder_email.trim()}` : '',
     seller?.trim() ? `Vendió: ${seller.trim()}` : '',
@@ -270,7 +268,6 @@ export function buildManualSaleMessages(
   const phone = manualPhoneE164(b.holder_phone)
   const customer = phone ?? (opts.customerChat && /^ch_[A-Za-z0-9]{1,64}$/.test(opts.customerChat) ? opts.customerChat : null)
   const channel = MANUAL_CHANNEL[b.sale_channel ?? ''] ?? 'Venta manual'
-  const lodging = items.map((r) => r.lodging).find(Boolean) ?? ''
   const rowsOf = (list: BookingRow[]) => list.map((r) => {
     const l = bookingLabels(r, 'es')
     return {
@@ -295,10 +292,10 @@ export function buildManualSaleMessages(
 
   /**
    * El aviso al equipo lleva TODO lo de los productos que le tocan a ese asesor: canal, qué, cuándo, personas, la plata (solo de esos
-   * productos) y los datos del cliente (hotel, documento, correo), quién vendió y la nota de esos productos.
+   * productos) y los datos del cliente (documento, correo), quién vendió y la nota de esos productos.
    */
   const advisorDetail = (mine: Row[]): string => {
-    const extras = customerExtras({ ...b, lodging, notes: [...new Set(mine.map((x) => x.r.notes?.trim()).filter(Boolean))].join(' · ') || null }, opts.seller)
+    const extras = customerExtras({ ...b, notes: [...new Set(mine.map((x) => x.r.notes?.trim()).filter(Boolean))].join(' · ') || null }, opts.seller)
     // Venta con operador alternativo (por fuera de la capacidad habitual): que el equipo sepa quién la opera.
     const alt = [...new Set(mine.filter((x) => x.r.fulfillment === 'alternative').map((x) => (x.r.operator_id && opts.operators?.[x.r.operator_id]) || 'por confirmar'))]
     if (alt.length) extras.unshift(`🔁 Operador alterno: ${alt.join(', ')}`)

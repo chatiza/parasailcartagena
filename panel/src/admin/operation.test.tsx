@@ -10,8 +10,8 @@ import { SLOT_TIME } from './labels'
 const TODAY = todayIso()
 const row = (over: Record<string, unknown> = {}) => ({
   id: 'r1', date: TODAY, slot_id: 'morning_0630', experience_id: 'parasail', pax: 2, adults: 2, children: 0, infants: 0, holder_name: 'Helena Santiago', holder_phone: '+57 3001234567',
-  lodging: 'Hotel Caribe', provider_name: 'Marine Parasail', payable_cop: 260_000, paid_cop: 260_000, balance_due_cop: 0, booking_status: 'confirmed', attendance_status: 'pending', notes: null,
-  original_date: null, reschedule_count: 0, pending_changes: 0, sale_channel: 'web', plan_name: null, hotel_name: null, start_time: null, ...over,
+  provider_name: 'Marine Parasail', payable_cop: 260_000, paid_cop: 260_000, balance_due_cop: 0, booking_status: 'confirmed', attendance_status: 'pending', notes: null,
+  original_date: null, reschedule_count: 0, pending_changes: 0, sale_channel: 'web', plan_name: null, start_time: null, ...over,
 })
 const ROWS = [
   row({ booking_status: 'completed', attendance_status: 'attended' }),
@@ -53,7 +53,8 @@ describe('Operación', () => {
     expect(hoy).toHaveTextContent('3 reservas · 7 pasajeros')
     expect(within(hoy).getAllByLabelText(/^Hora:/).map((n) => n.getAttribute('aria-label'))).toEqual(['Hora: 5:30 a. m.', 'Hora: 6:30 a. m.', 'Hora: 2:00 p. m.'])
     expect(await card('Helena Santiago')).toHaveTextContent('Parasail · Mañana')
-    expect(await card('Helena Santiago')).toHaveTextContent('Recogida: Hotel Caribe')
+    // Parasail no tiene hospedaje ni recogida: la ficha no habla de hotel.
+    expect(await card('Helena Santiago')).not.toHaveTextContent(/Recogida|hotel/i)
   })
 
   it('el resumen dice cuántas reservas y pasajeros hay, qué falta por marcar y cuánto falta por cobrar', async () => {

@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AlertCircle, ArrowDown, ArrowUp, Camera, CheckCircle2, ChevronDown, Clock, FileDown, ImageIcon, MessageCircle, Phone, Plus, StickyNote, Trash2 } from 'lucide-react'
 import { clock, itemGross, itemProblem, itemTotal, MAX_ITEMS, quoteTotal, whenLine } from '../../lib/quotes'
-import { PAY_PLAN_HINT, PAY_PLAN_LABEL, quoteWaValueMessage, type PayPlan } from '../../lib/payPlans'
+import { PAY_PLAN_HINT, PAY_PLAN_LABEL, activityWhen, quoteWaValueMessage, type PayPlan } from '../../lib/payPlans'
 import { ReferralField, referralDiscount, type ReferralInfo } from '../referrals/ReferralField'
 import { api, ApiFail, type Page } from '../api'
 import { useAdmin } from '../context'
 import { useAction, useQuery } from '../hooks'
 import { money, normalizeDocument, peopleText, relativeDay, todayIso } from '../format'
 import { ERRORS } from '../labels'
-import { LodgingPicker } from '../lodgings/LodgingsPage'
 import { PeopleFields } from '../PeopleFields'
 import { toJpeg } from '../photo'
 import { ProspectBanner } from '../prospectSale'
@@ -97,7 +96,7 @@ function Pair<T extends string>({ label, value, onChange, options }: { label: st
 }
 
 /**
- * Foto del producto en esta cotización. Un libre (hotel, traslado…) puede llevar la suya; uno del catálogo usa la del catálogo o, si el
+ * Foto del producto en esta cotización. Un producto libre puede llevar la suya; uno del catálogo usa la del catálogo o, si el
  * asesor sube otra, esa (solo en esta cotización). El navegador la achica y la convierte a JPG antes de subirla.
  */
 function ItemPhoto({ n, photo, catalogPhoto, onChange }: { n: number; photo: string; catalogPhoto: string | null; onChange: (photo: string) => void }) {
@@ -139,8 +138,8 @@ function ItemPhoto({ n, photo, catalogPhoto, onChange }: { n: number; photo: str
 }
 
 /**
- * Un producto de la cotización: del catálogo (toma nombre, precio y horarios) o LIBRE («Otro producto o servicio»: hotel, traslado,
- * paquete… cualquier cosa que se le venda al cliente). Precio por persona o fijo, descuento y su valor.
+ * Un producto de la cotización: del catálogo (toma nombre, precio y horarios) o LIBRE («Otro producto o servicio»: cualquier
+ * cosa que se le venda al cliente). Precio por persona o fijo, descuento y su valor.
  */
 function ItemEditor({ item, n, total, products, open, onToggle, onChange, onRemove, onMove }: {
   item: ItemDraft; n: number; total: number; products: Product[]; open: boolean; onToggle: () => void
@@ -205,7 +204,7 @@ function ItemEditor({ item, n, total, products, open, onToggle, onChange, onRemo
             {/* Libre (o ya no está en el catálogo): el nombre es obligatorio, va primero. */}
             {!product && (
               <div className="sm:col-span-2">
-                <Field label="Nombre en la cotización" hint="Ej. Hotel Decameron 3 noches, Traslado aeropuerto, Tour en lancha.">
+                <Field label="Nombre en la cotización" hint="El nombre que verá el cliente en la cotización.">
                   {(id) => <TextInput id={id} value={item.name} onChange={(e) => onChange({ name: e.target.value })} required minLength={2} maxLength={120} autoComplete="off" />}
                 </Field>
               </div>
@@ -254,7 +253,7 @@ function ItemEditor({ item, n, total, products, open, onToggle, onChange, onRemo
                   )}
                   <ItemPhoto n={n} photo={item.photo} catalogPhoto={product?.photo_url ?? null} onChange={(photo) => onChange({ photo })} />
                   <Field label="Qué incluye (opcional)" hint="Sale en el PDF y en el enlace del cliente.">
-                    {(id) => <TextArea id={id} value={item.description} onChange={(e) => onChange({ description: e.target.value })} maxLength={500} placeholder="Ej. Recogida en el hotel, guía y fotos" />}
+                    {(id) => <TextArea id={id} value={item.description} onChange={(e) => onChange({ description: e.target.value })} maxLength={500} placeholder="Ej. Lo que incluye" />}
                   </Field>
                 </div>
               )}
@@ -289,10 +288,10 @@ export function QuoteBuilder({ quoteId, initial, onSaved, onCancel, header }: {
     setByUser(on)
     if (on) set('phone', '')
   }
-  // Un cliente del directorio (buscador o «este celular ya es de…»): sus datos llenan la cotización; correo y hotel solo si están vacíos.
+  // Un cliente del directorio (buscador o «este celular ya es de…»): sus datos llenan la cotización; el correo solo si está vacío.
   const fillFromCustomer = (c: CustomerRow) => {
     const f = customerFill(c)
-    setD((x) => ({ ...x, first: f.first, last: f.last, phone: f.phone, email: x.email.trim() ? x.email : f.email, hotel: x.hotel.trim() ? x.hotel : f.hotel, stayUntil: x.stayUntil || f.stayUntil }))
+    setD((x) => ({ ...x, first: f.first, last: f.last, phone: f.phone, email: x.email.trim() ? x.email : f.email, stayUntil: x.stayUntil || f.stayUntil }))
   }
   // Referidos: el código que trae el cliente. Al aplicarlo, el descuento del programa se pone en cada producto (el asesor lo puede ajustar);
   // al quitarlo, se quita de los productos donde sigue igual. El código se guarda después de la cotización (set_quote_referral).
@@ -334,11 +333,15 @@ export function QuoteBuilder({ quoteId, initial, onSaved, onCancel, header }: {
   const onsiteBlocked = plan === 'onsite' && !!onsiteCheck && !onsiteCheck.ok
   const commissionAuto = plan === 'commission' && d.depositAuto !== false && !!commission && commission.commission_cop > 0
   const deposit = plan === 'onsite' ? 0 : commissionAuto ? Math.min(commission.commission_cop, total) : depositOf(plan === 'commission' ? { ...d, payMode: 'deposit', depositPct: null } : d, total)
-  const pickPlan = (v: PayPlan) => setD((x) => ({
-    ...x, payPlan: v,
-    ...(v === 'commission' ? { payMode: 'deposit' as const, depositAuto: true, depositPct: null }
-      : v === 'deposit' ? { depositAuto: undefined, ...(x.payPlan === 'commission' ? { payMode: 'deposit' as const, depositPct: DEFAULT_DEPOSIT_PCT } : {}) } : {}),
-  }))
+  // «Abono» arranca en el 20% si viene de «Solo comisión» o si todavía no hay abono (p. ej. Solo comisión → En la actividad → Abono).
+  const pickPlan = (v: PayPlan) => setD((x) => {
+    const noDeposit = x.payPlan === 'commission' || (x.payMode === 'deposit' && !x.depositPct && digits(x.deposit) <= 0)
+    return {
+      ...x, payPlan: v,
+      ...(v === 'commission' ? { payMode: 'deposit' as const, depositAuto: true, depositPct: null }
+        : v === 'deposit' ? { depositAuto: undefined, ...(noDeposit ? { payMode: 'deposit' as const, depositPct: DEFAULT_DEPOSIT_PCT } : {}) } : {}),
+    }
+  })
   const doc = normalizeDocument(d.document)
   const depositOk = plan === 'onsite' || (deposit >= 1 && deposit <= total)
   // Con el abono que paga hoy, ¿alcanza a cubrir lo de Parasail Cartagena? Si no, el guía del operador cobra plata de Parasail Cartagena y toca cobrársela en la
@@ -348,7 +351,7 @@ export function QuoteBuilder({ quoteId, initial, onSaved, onCancel, header }: {
   const payDetail = plan === 'onsite' ? `Todo en la actividad · ${money(total)} al guía`
     : deposit >= total ? `Paga todo · ${money(total)}`
       : `${PAY_PLAN_LABEL[plan]}${plan === 'deposit' && d.depositPct ? ` del ${d.depositPct}%` : ''} · ${money(deposit)} hoy, ${money(total - deposit)} al guía`
-  // Vigencia automática en una cotización nueva (3 días, o hasta la primera actividad si es antes) hasta que el asesor la elija.
+  // Vigencia automática en una cotización nueva (vence hoy, el día en que se envía) hasta que el asesor la elija.
   // Al editar una guardada se respeta la suya.
   const [validAuto, setValidAuto] = useState(() => !initial)
   const first = firstActivity(d.items, today)
@@ -462,9 +465,6 @@ export function QuoteBuilder({ quoteId, initial, onSaved, onCancel, header }: {
           <Field label="Correo (opcional)">{(id) => <TextInput id={id} type="email" inputMode="email" value={d.email} onChange={(e) => set('email', e.target.value)} maxLength={120} autoComplete="off" />}</Field>
           {!doc.valid && <p role="alert" className="sm:col-span-2 -mt-2 text-xs font-semibold text-red-700">{ERRORS.invalid_document}</p>}
           <div className="sm:col-span-2">
-            <LodgingPicker label="Hotel o alojamiento (opcional)" hint="Sale en la cotización y es el lugar de recogida al venderla." value={d.hotel} onChange={(v) => set('hotel', v)} />
-          </div>
-          <div className="sm:col-span-2">
             <StayUntilField value={d.stayUntil ?? ''} min={today} onChange={(v) => set('stayUntil', v)} />
           </div>
           <div className="sm:col-span-2">
@@ -548,7 +548,7 @@ export function QuoteBuilder({ quoteId, initial, onSaved, onCancel, header }: {
             {total > 0 && (
               <div className="rounded-xl bg-sea-50 px-3 py-2 text-xs font-semibold text-deep">
                 <p>El cliente recibe:</p>
-                <p className="mt-1 whitespace-pre-line font-medium">{quoteWaValueMessage(plan, deposit, total).replace(/\*/g, '')}</p>
+                <p className="mt-1 whitespace-pre-line font-medium">{quoteWaValueMessage(plan, deposit, total, activityWhen(d.items.map((it) => it.date), today)).replace(/\*/g, '')}</p>
                 {plan !== 'onsite' && <p className="mt-1 text-deep/75">Y después, los botones «En línea» y «Transferencia».</p>}
               </div>
             )}

@@ -7,7 +7,6 @@ export interface RescheduleInfo {
   holder_name: string
   experience_id: string
   plan_name?: string | null
-  hotel_name?: string | null
   date: string
   slot_id: string
   start_time?: string | null
@@ -25,7 +24,7 @@ export function rescheduleMessage(b: RescheduleInfo): string {
   const first = b.holder_name.trim().split(/\s+/)[0] || b.holder_name
   const when = formatLongDate(b.date, 'es').replace(',', '')
   const at = bookingTimeText(b)
-  const what = expLabel(b.experience_id, b.plan_name, b.hotel_name)
+  const what = expLabel(b.experience_id, b.plan_name)
   const detail = at ? `${when} a las ${at}` : when
   // «5:30 a. m.» ya termina en punto: no se agrega otro («a. m.. ¡Te esperamos!»).
   return `Hola ${first} 🪂 Te confirmo el cambio de tu reserva de ${what}: ahora es el ${detail}${detail.endsWith('.') ? '' : '.'} ¡Te esperamos!`

@@ -8,7 +8,7 @@ import { rest } from './store.js'
  * La consume el Apps Script `google-apps-script/RespaldoProveedor.gs`, que la pide cada 15 minutos (`GET /api/provider-sheet`).
  * Supabase sigue siendo la fuente de verdad: aquí solo se LEE.
  *
- * Mismos datos que ve el «admin del operador» en su panel: cliente, celular, personas, alojamiento, dinero y asistencia.
+ * Mismos datos que ve el «admin del operador» en su panel: cliente, celular, personas, dinero y asistencia.
  * NO salen el correo, el documento, las notas internas, las comisiones ni datos de pago de Bold.
  */
 
@@ -40,8 +40,6 @@ export interface SheetBooking {
   children: number
   infants: number
   pax: number
-  lodging: string
-  pickup_time: string
   channel: string
   payable_cop: number
   paid_cop: number
@@ -58,7 +56,6 @@ export interface SheetPartnerSale {
   time: string
   units: number
   customer: string
-  lodging: string
   contact: string
   seller: string
   note: string
@@ -79,16 +76,15 @@ export interface RawBooking {
   id: string; created_at: string; updated_at?: string | null; status: string; source?: string | null; sale_channel?: string | null
   date: string; original_date?: string | null; slot_id?: string | null; start_time?: string | null
   adults?: number | null; children?: number | null; infants?: number | null; total_cop?: number | null; discount_cop?: number | null
-  holder_name?: string | null; holder_phone?: string | null; lodging?: string | null; hotel_name?: string | null
+  holder_name?: string | null; holder_phone?: string | null
   booking_status?: string | null; attendance_status?: string | null
 }
 export interface RawFinance { booking_id: string; received_cop?: number | null; refunded_cop?: number | null }
-export interface RawPickup { booking_id: string; pickup_time?: string | null }
 export interface RawMovement {
   id: string; created_at: string; created_by?: string | null; activity_date: string; turn: string; units: number
   kind: string; corrects_id?: string | null; customer_name?: string | null; note?: string | null
 }
-export interface RawContact { movement_id: string; lodging?: string | null; contact?: string | null }
+export interface RawContact { movement_id: string; contact?: string | null }
 
 /** "05:30" → "5:30 a. m." (vacío si no es una hora). */
 export function hourLabel(hhmm: string | null | undefined): string {
@@ -138,7 +134,7 @@ const n = (v: number | null | undefined): number => (typeof v === 'number' && Nu
 export const isRealBooking = (b: Pick<RawBooking, 'source' | 'status'>): boolean =>
   b.source !== 'web' ? true : b.status === 'paid' || b.status === 'refunded'
 
-export function toSheetBooking(product: SheetProduct, b: RawBooking, fin?: RawFinance, pickup?: RawPickup): SheetBooking {
+export function toSheetBooking(product: SheetProduct, b: RawBooking, fin?: RawFinance): SheetBooking {
   const state = stateOf(b)
   const payable = Math.max(n(b.total_cop) - n(b.discount_cop), 0)
   const paid = Math.max(n(fin?.received_cop) - n(fin?.refunded_cop), 0)
@@ -155,8 +151,6 @@ export function toSheetBooking(product: SheetProduct, b: RawBooking, fin?: RawFi
     children: n(b.children),
     infants: n(b.infants),
     pax: n(b.adults) + n(b.children),
-    lodging: (b.lodging ?? '').trim() || (b.hotel_name ?? '').trim(),
-    pickup_time: hourLabel(pickup?.pickup_time),
     channel: channelOf(b),
     payable_cop: payable,
     paid_cop: paid,
@@ -188,7 +182,6 @@ export function toPartnerSales(movements: RawMovement[], contacts: RawContact[],
         time: hourLabel(m.turn),
         units,
         customer: (m.customer_name ?? '').trim(),
-        lodging: (c?.lodging ?? '').trim(),
         contact: (c?.contact ?? '').trim(),
         seller: (m.created_by && sellers.get(m.created_by)) || '',
         note: (m.note ?? '').trim(),
@@ -226,7 +219,7 @@ async function readByIds<T>(table: string, select: string, col: string, ids: str
 }
 
 const BOOKING_COLS =
-  'id,created_at,updated_at,status,source,sale_channel,date,original_date,slot_id,start_time,adults,children,infants,total_cop,discount_cop,holder_name,holder_phone,lodging,hotel_name,booking_status,attendance_status'
+  'id,created_at,updated_at,status,source,sale_channel,date,original_date,slot_id,start_time,adults,children,infants,total_cop,discount_cop,holder_name,holder_phone,booking_status,attendance_status'
 
 export async function buildProviderSnapshot(product: SheetProduct, now = new Date()): Promise<ProviderSnapshot> {
   const [raw, alternative] = await Promise.all([
@@ -237,9 +230,8 @@ export async function buildProviderSnapshot(product: SheetProduct, now = new Dat
   const skip = new Set(alternative.map((b) => b.id))
   const bookings = raw.filter((b) => isRealBooking(b) && !skip.has(b.id))
   const ids = bookings.map((b) => b.id)
-  const [finance, pickups, movements] = await Promise.all([
+  const [finance, movements] = await Promise.all([
     readByIds<RawFinance>('booking_finance_def', 'booking_id,received_cop,refunded_cop', 'booking_id', ids),
-    readByIds<RawPickup>('booking_pickups', 'booking_id,pickup_time', 'booking_id', ids).catch(() => [] as RawPickup[]), // tabla opcional (rol conductor)
     readAll<RawMovement>(
       `inventory_movements?select=id,created_at,created_by,activity_date,turn,units,kind,corrects_id,customer_name,note&experience_id=eq.${product}&order=created_at.asc`,
     ),
@@ -247,17 +239,16 @@ export async function buildProviderSnapshot(product: SheetProduct, now = new Dat
   const saleIds = movements.filter((m) => m.kind === 'sale').map((m) => m.id)
   const sellerIds = [...new Set(movements.map((m) => m.created_by).filter((v): v is string => !!v))]
   const [contacts, staff] = await Promise.all([
-    readByIds<RawContact>('inventory_sale_contacts', 'movement_id,lodging,contact', 'movement_id', saleIds).catch(() => [] as RawContact[]),
+    readByIds<RawContact>('inventory_sale_contacts', 'movement_id,contact', 'movement_id', saleIds).catch(() => [] as RawContact[]),
     readByIds<{ user_id: string; full_name: string | null }>('staff', 'user_id,full_name', 'user_id', sellerIds),
   ])
   const finOf = new Map(finance.map((f) => [f.booking_id, f]))
-  const pickOf = new Map(pickups.map((p) => [p.booking_id, p]))
   const sellers = new Map(staff.map((s) => [s.user_id, (s.full_name ?? '').trim()]))
   return {
     product,
     product_name: PRODUCT_NAMES[product],
     generated_at: now.toISOString(),
-    bookings: bookings.map((b) => toSheetBooking(product, b, finOf.get(b.id), pickOf.get(b.id))).sort(byDateDesc),
+    bookings: bookings.map((b) => toSheetBooking(product, b, finOf.get(b.id))).sort(byDateDesc),
     partner_sales: toPartnerSales(movements, contacts, sellers).sort(byDateDesc),
   }
 }

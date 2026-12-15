@@ -99,7 +99,7 @@ export async function payPlanFor(id: string): Promise<PayPlan> {
 export function publicView(q: QuoteForClient): PublicQuote & { can_pay: boolean; can_confirm: boolean } {
   const plan = payPlanOf(q.pay_plan)
   const view: PublicQuote = {
-    slug: q.slug, code: q.code, created_at: q.created_at, valid_until: q.valid_until, state: q.state, first_name: q.first_name, last_name: q.last_name, hotel: q.hotel,
+    slug: q.slug, code: q.code, created_at: q.created_at, valid_until: q.valid_until, state: q.state, first_name: q.first_name, last_name: q.last_name,
     message: q.message, total_cop: q.total_cop, deposit_cop: q.deposit_cop, paid_cop: q.paid_cop, balance_cop: q.balance_cop, seller: q.seller, items: q.items,
     pay_plan: plan,
     ...(q.renew_requested ? { renew_requested: true } : {}),

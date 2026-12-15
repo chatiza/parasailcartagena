@@ -11,11 +11,11 @@ const today = todayIso()
 const ANA_ID = 'aaaaaaaa-1111-4111-8111-111111111111'
 const EVA_ID = 'eeeeeeee-2222-4222-8222-222222222222'
 const ANA = {
-  id: ANA_ID, name: 'Ana María Pérez', phone: '+573001112233', phone_key: '3001112233', email: 'ana@correo.co', hotel: 'Hotel Sol',
+  id: ANA_ID, name: 'Ana María Pérez', phone: '+573001112233', phone_key: '3001112233', email: 'ana@correo.co',
   first_seen_at: '2026-10-01T15:00:00Z', last_seen_at: '2026-11-10T15:00:00Z', purchases: 2, spent_cop: 380000, last_purchase_date: addDays(today, 5),
   last_plan_name: 'Cabalgata', last_experience_id: 'cabalgata', open_quotes: 1, open_prospects: 0,
 }
-const EVA = { ...ANA, id: EVA_ID, name: 'Eva Ruiz', phone: '3209998877', phone_key: '3209998877', email: null, hotel: null, purchases: 0, spent_cop: null, last_purchase_date: null, last_plan_name: null, last_experience_id: null, open_quotes: 0, open_prospects: 1 }
+const EVA = { ...ANA, id: EVA_ID, name: 'Eva Ruiz', phone: '3209998877', phone_key: '3209998877', email: null, purchases: 0, spent_cop: null, last_purchase_date: null, last_plan_name: null, last_experience_id: null, open_quotes: 0, open_prospects: 1 }
 const DETAIL = {
   customer: ANA,
   bookings: [
@@ -54,7 +54,7 @@ beforeEach(() => {
     }
     if (u.includes('/quotes?')) return page([{ id: 'q9', number: 9, status: 'open', channel: 'whatsapp', first_name: 'Ana María', last_name: 'Pérez', phone: '300 111 2233', valid_until: addDays(today, 3), total_cop: 260000, deposit_cop: 0, created_by: 'u1', created_by_name: 'Asesor Uno', created_at: '2026-11-19T15:00:00Z', sent_at: null, items: [] }])
     if (u.includes('/sale-products')) return page([{ id: 'prod-cab', name: 'Cabalgata', price_cop: 130000, duration_min: 60, times: ['05:00', '17:00'], experience_id: 'cabalgata', active: true }])
-    if (u.endsWith('rpc/sale_plan_names')) return ok({ ok: true, result: { plans: [], hotels: [] } })
+    if (u.endsWith('rpc/sale_plan_names')) return ok({ ok: true, result: { plans: [] } })
     if (u.includes('/rpc/')) return ok({ ok: true, result: null })
     return page([])
   })
@@ -62,7 +62,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('buscar un cliente al vender', () => {
-  it('«Buscar cliente» llena nombre, apellido, celular y hotel', async () => {
+  it('«Buscar cliente» llena nombre, apellido y celular (sin hotel: no hay alojamiento)', async () => {
     window.location.hash = '#/admin/nueva-venta'
     const user = userEvent.setup()
     render(<AdminApp />)
@@ -73,7 +73,7 @@ describe('buscar un cliente al vender', () => {
     expect(screen.getByLabelText('Nombre')).toHaveValue('Ana')
     expect(screen.getByLabelText('Apellido')).toHaveValue('María Pérez')
     expect(screen.getByLabelText(/Número de celular/)).toHaveValue('3001112233')
-    expect(screen.getByLabelText('Hotel o alojamiento del cliente')).toHaveValue('Hotel Sol')
+    expect(screen.queryByLabelText(/Hotel o alojamiento/)).not.toBeInTheDocument()
     // Con el celular de un cliente que ya existe, lo dice (y no ofrece reemplazar: es el mismo nombre).
     expect(await screen.findByRole('status', { name: 'Cliente registrado' })).toHaveTextContent('Cliente que vuelve · 2 compras')
   })
@@ -135,7 +135,6 @@ describe('pantalla Clientes', () => {
     await waitFor(() => expect(window.location.hash).toBe('#/admin/nueva-venta'))
     expect(await screen.findByLabelText('Nombre')).toHaveValue('Ana')
     expect(screen.getByLabelText(/Número de celular/)).toHaveValue('3001112233')
-    expect(screen.getByLabelText('Hotel o alojamiento del cliente')).toHaveValue('Hotel Sol')
   })
 
   it('«Cotizar» desde la ficha llena la cotización', async () => {
@@ -168,8 +167,8 @@ describe('búsqueda rápida (Ctrl K)', () => {
 
 describe('datos de la ficha → formulario', () => {
   it('separa el nombre y deja el celular colombiano sin +57', () => {
-    expect(customerFill(ANA)).toEqual({ first: 'Ana', last: 'María Pérez', phone: '3001112233', email: 'ana@correo.co', hotel: 'Hotel Sol', stayUntil: '' })
-    expect(customerFill({ name: '', phone: '+15551234567', email: null, hotel: null })).toEqual({ first: '', last: '', phone: '+15551234567', email: '', hotel: '', stayUntil: '' })
+    expect(customerFill(ANA)).toEqual({ first: 'Ana', last: 'María Pérez', phone: '3001112233', email: 'ana@correo.co', stayUntil: '' })
+    expect(customerFill({ name: '', phone: '+15551234567', email: null })).toEqual({ first: '', last: '', phone: '+15551234567', email: '', stayUntil: '' })
   })
 })
 

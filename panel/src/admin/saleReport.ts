@@ -12,8 +12,6 @@ export interface ReportBooking {
   holder_phone: string | null
   experience_id: string
   plan_name?: string | null
-  hotel_name?: string | null
-  lodging: string | null
   date: string
   slot_id: string
   start_time?: string | null
@@ -81,11 +79,9 @@ export function buildSaleReport(input: { bookings: ReportBooking[]; payments: Re
   const payable = list.reduce((n, b) => n + (b.payable_cop ?? 0), 0)
   const { total: paid } = paidSoFar(input.payments)
   const balance = Math.max(payable - paid, 0)
-  const hotel = first.lodging?.trim() || first.hotel_name?.trim() || ''
   const out: string[] = ['🪂 *NUEVA RESERVA*', '', `👤 *${first.holder_name}*`]
   if (first.holder_phone) out.push(`📱 ${phoneText(first.holder_phone)}`)
   if (input.document) out.push(`🪪 ${documentText(input.document)}`)
-  if (hotel) out.push(`🏨 ${hotel}`)
 
   list.forEach((b, i) => {
     const when = timeOf(b)

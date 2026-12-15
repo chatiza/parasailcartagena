@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { CheckCircle2, FileText, Mail, MapPin, Megaphone, MessageCircle, Phone, Trash2 } from 'lucide-react'
+import { CheckCircle2, FileText, Mail, Megaphone, MessageCircle, Phone, Trash2 } from 'lucide-react'
 import { api } from '../api'
 import { ModalFooter } from '../Actions'
 import { ChatLink } from '../ChatLink'
@@ -82,10 +82,10 @@ export function CustomerCard({ id, onClose, onDeleted }: { id: string; onClose: 
     if (!c) return
     const f = customerFill(c)
     if (kind === 'sale') {
-      setSalePrefill({ first: f.first, last: f.last, phone: f.phone, hotel: f.hotel, stayUntil: f.stayUntil, productId: '', price: '', time: '', adults: 1 })
+      setSalePrefill({ first: f.first, last: f.last, phone: f.phone, stayUntil: f.stayUntil, productId: '', price: '', time: '', adults: 1 })
       go('nueva-venta')
     } else {
-      setQuotePrefill({ first: f.first, last: f.last, phone: f.phone, email: f.email, hotel: f.hotel, stayUntil: f.stayUntil })
+      setQuotePrefill({ first: f.first, last: f.last, phone: f.phone, email: f.email, stayUntil: f.stayUntil })
       go('nueva-venta', 'cotizar')
     }
   }
@@ -99,7 +99,6 @@ export function CustomerCard({ id, onClose, onDeleted }: { id: string; onClose: 
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold text-slate-700">
             <span className="inline-flex items-center gap-1.5"><Phone className="size-4 text-navy/60" aria-hidden /> {c.phone}</span>
             {c.email && <span className="inline-flex items-center gap-1.5"><Mail className="size-4 text-navy/60" aria-hidden /> {c.email}</span>}
-            {c.hotel && <span className="inline-flex items-center gap-1.5"><MapPin className="size-4 text-navy/60" aria-hidden /> {c.hotel}</span>}
           </div>
           <p className="text-xs text-slate-600">Cliente desde {day(c.first_seen_at.slice(0, 10))} · último contacto {stamp(c.last_seen_at)}</p>
           <StayEditor key={`${c.stay_from}|${c.stay_until}`} phone={c.phone} from={c.stay_from ?? null} until={c.stay_until ?? null} onSaved={res.reload} />
@@ -124,7 +123,7 @@ export function CustomerCard({ id, onClose, onDeleted }: { id: string; onClose: 
             {/* Escribirle sin buscarlo en el celular: abre su conversación (Superchat o WhatsApp). */}
             <ChatLink phone={c.phone} name={c.name} label={`Escribirle a ${c.name}`} className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-emerald-50 px-4 text-sm font-extrabold text-emerald-800 ring-2 ring-inset ring-emerald-200 hover:bg-emerald-100 sm:col-span-1"><MessageCircle className="size-4" aria-hidden /> WhatsApp</ChatLink>
           </div>
-          <p className="-mt-2 text-xs text-slate-600">Se abren con sus datos ya llenos (nombre, celular{c.email ? ', correo' : ''}{c.hotel ? ' y hotel' : ''}).</p>
+          <p className="-mt-2 text-xs text-slate-600">Se abren con sus datos ya llenos (nombre, celular{c.email ? ' y correo' : ''}).</p>
           <CustomerReferral phone={c.phone} name={c.name} />
 
           <Section title="Reservas" n={d.bookings.length}>

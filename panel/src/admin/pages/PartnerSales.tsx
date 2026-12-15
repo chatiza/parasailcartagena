@@ -1,20 +1,20 @@
 import { useMemo, useState } from 'react'
-import { CalendarClock, History, MapPin, Sun, Sunrise, Ticket, Users } from 'lucide-react'
+import { CalendarClock, History, Sun, Sunrise, Ticket, Users } from 'lucide-react'
 import type { Page } from '../api'
 import { useDebounced, useQuery } from '../hooks'
 import { addDays, day, stamp, todayIso, waLink } from '../format'
 import { Badge, Card, Empty, ErrorState, FilterBar, Kpi, Loading, Notice, PageTitle, SearchInput, Segmented, Select } from '../ui'
-import { PRODUCTS, cap, mapsLink, productLabel, turnLabel } from '../availability/model'
+import { PRODUCTS, cap, productLabel, turnLabel } from '../availability/model'
 import { levelLabel } from './AvailabilityUsers'
 
 /**
  * Operación → Ventas de aliados (solo administrador): TODO lo que registran los usuarios de disponibilidad (vendedores, guías y
- * admins del operador) con su detalle: cliente, cupos, fecha, salida, hotel, contacto y quién lo vendió. La base lo entrega solo al
+ * admins del operador) con su detalle: cliente, cupos, fecha, salida, contacto y quién lo vendió. La base lo entrega solo al
  * administrador (y a guías / operadores, de sus productos, en su propio panel).
  */
 interface Sale {
   id: string; created_at: string; experience_id: string; activity_date: string; turn: string; units: number
-  customer_name: string | null; lodging: string | null; contact: string | null; note: string | null; seller: string | null; seller_level: string
+  customer_name: string | null; contact: string | null; note: string | null; seller: string | null; seller_level: string
 }
 const RANGES = [
   { id: 'upcoming', label: 'Próximas', icon: CalendarClock, from: 0, to: 365 },
@@ -67,7 +67,7 @@ export default function PartnerSales() {
             <Select aria-label="Fechas" value={range} onChange={(e) => setRange(e.target.value as typeof range)}>{RANGES.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</Select>
             <Select aria-label="Producto" value={product} onChange={(e) => setProduct(e.target.value)}>{productOptions.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</Select>
           </div>
-          <SearchInput label="Buscar por cliente, vendedor, hotel o contacto" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar cliente, vendedor, hotel o contacto" />
+          <SearchInput label="Buscar por cliente, vendedor o contacto" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar cliente, vendedor o contacto" />
         </FilterBar>
         {list.loading && <Loading />}
         {list.error && !list.data && <ErrorState message={list.error.message} onRetry={list.reload} />}
@@ -105,7 +105,6 @@ export default function PartnerSales() {
                         <b className="block font-extrabold text-navy">{s.customer_name ?? 'Sin nombre'}</b>
                         <span className="block text-sm text-slate-700">{productLabel(s.experience_id)} · <b>{s.units}</b> {s.units === 1 ? 'cupo' : 'cupos'}{s.note ? ` · ${s.note}` : ''}</span>
                         <span className="mt-0.5 flex flex-wrap gap-x-3 text-sm">
-                          {s.lodging && <a className="inline-flex items-center gap-1 font-bold text-deep underline" href={mapsLink(s.lodging)} target="_blank" rel="noreferrer"><MapPin className="size-3.5" aria-hidden />{s.lodging}</a>}
                           {s.contact && (wa ? <a className="font-bold text-emerald-700 underline" href={wa} target="_blank" rel="noreferrer">{s.contact}</a> : <span className="font-bold text-sky-800">{s.contact}</span>)}
                         </span>
                       </span>

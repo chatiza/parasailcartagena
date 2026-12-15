@@ -14,7 +14,7 @@ import { Switch } from './AlertRecipients'
  */
 
 type Level = 'seller' | 'guide' | 'operator'
-interface AvUser { user_id: string; email: string | null; full_name: string; active: boolean; created_at: string; products: string[]; last_update: string | null; vehicle?: string | null; plate?: string | null; level?: Level }
+interface AvUser { user_id: string; email: string | null; full_name: string; active: boolean; created_at: string; products: string[]; last_update: string | null; level?: Level }
 
 /** Niveles de un usuario de disponibilidad: qué ve y qué puede hacer (la base lo hace cumplir). */
 export const LEVELS: { id: Level; label: string; hint: string }[] = [
@@ -40,20 +40,14 @@ function LevelPicker({ value, onChange, name }: { value: Level; onChange: (v: Le
   )
 }
 
-/** La misma pantalla administra a los usuarios de disponibilidad y a los conductores (mismos productos autorizados, otro panel). */
-type Kind = 'availability' | 'driver'
+/** Usuarios del panel de disponibilidad (aliados): vendedores, guías y operadores. */
+type Kind = 'availability'
 const TEXT = {
   availability: {
     title: 'Usuarios de disponibilidad', sub: 'Vendedores, guías y operadores que registran ventas y operan cada producto', path: 'availability-users',
     newTitle: 'Nuevo usuario de disponibilidad', emptyTitle: 'Todavía no hay usuarios de disponibilidad', lastLabel: 'Última actualización de disponibilidad',
     access: 'Entra a /admin con su correo y ve solo su panel: el vendedor, lo suyo; el guía y el admin del operador, todo lo de sus productos.',
     notice: 'Registran sus ventas en su propio panel y descuentan del mismo inventario: nadie puede sobrevender. Tú ves todas sus ventas en Operación → Ventas de aliados.',
-  },
-  driver: {
-    title: 'Transporte', sub: 'Conductores: ruta de recogidas, aviso por WhatsApp y cupos (solo lectura)', path: 'driver-users',
-    newTitle: 'Nuevo conductor', emptyTitle: 'Todavía no hay conductores', lastLabel: 'Última actividad en la ruta',
-    access: 'Entra a /admin con su correo y ve su ruta: cliente, celular, personas y hotel de recogida (sin dinero). Marca a quién recogió y le escribe por WhatsApp. Sin productos marcados ve TODAS las reservas; márcalos solo si debe ver únicamente esos.',
-    notice: 'El conductor no vende: no crea reservas, no registra clientes ni pagos, no ve valores ni saldos y no cambia los cupos (solo los consulta). Sin productos marcados ve todas las reservas; si le marcas productos, solo las de esos.',
   },
 } as const
 
@@ -135,12 +129,10 @@ function UserRow({ kind, u, onDone, onEdit }: { kind: Kind; u: AvUser; onDone: (
         <Button small onClick={onEdit}><Pencil className="size-4" aria-hidden /> Editar</Button>
       </div>
       <div className="space-y-0.5 text-sm text-slate-700">
-        {kind === 'driver' && <p>Vehículo: <b className="text-navy">{[u.vehicle, u.plate].filter(Boolean).join(' · ') || 'sin registrar'}</b></p>}
         <p>{TEXT[kind].lastLabel}: <b className="text-navy">{u.last_update ? stamp(u.last_update) : 'nunca'}</b></p>
       </div>
       <div className="rounded-2xl bg-sea-50/60 p-3 ring-1 ring-sea/20">
         <p className="text-xs font-bold uppercase tracking-wide text-navy/60">Productos</p>
-        {kind === 'driver' && <p className="mt-0.5 text-xs font-semibold text-slate-600">{u.products.length === 0 ? 'Ve todas las reservas (sin productos marcados).' : 'Ve solo las reservas de los productos marcados.'}</p>}
         <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2" role="group" aria-label={`Productos de ${u.full_name}`}>
           {PRODUCTS.map((p) => {
             const on = u.products.includes(p)
@@ -166,7 +158,7 @@ export default function AvailabilityUsers({ kind = 'availability' }: { kind?: Ki
   const t = TEXT[kind]
   const q = useQuery<{ rows: AvUser[] }>(t.path)
   const [edit, setEdit] = useState<AvUser | 'new' | null>(null)
-  const label = kind === 'driver' ? 'Nuevo conductor' : 'Nuevo usuario'
+  const label = 'Nuevo usuario'
   return (
     <>
       <PageTitle title={t.title} sub={t.sub} actions={<Button small variant="primary" onClick={() => setEdit('new')}><Plus className="size-4" aria-hidden /> {label}</Button>} />
@@ -195,7 +187,6 @@ export default function AvailabilityUsers({ kind = 'availability' }: { kind?: Ki
             {q.data.rows.map((u) => <UserRow key={u.user_id} kind={kind} u={u} onDone={q.reload} onEdit={() => setEdit(u)} />)}
           </ul>
         )}
-        {kind === 'driver' && <p className="text-center text-xs font-medium text-slate-600">Los mensajes de WhatsApp de transporte se editan en <a href="#/admin/avisos/conductores" className="font-bold text-deep underline">Comunicación → WhatsApp → Transporte</a>.</p>}
       </div>
       {edit && <UserModal kind={kind} u={edit === 'new' ? null : edit} onClose={() => setEdit(null)} onDone={q.reload} />}
     </>

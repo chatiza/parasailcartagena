@@ -4,7 +4,7 @@ import { useAction } from '../hooks'
 import { ROLES } from '../labels'
 import { Button, Modal, Notice } from '../ui'
 
-interface Target { user_id: string; full_name: string; email: string; role: 'admin' | 'advisor' | 'provider' | 'reception' | 'availability' | 'driver' }
+interface Target { user_id: string; full_name: string; email: string; role: 'admin' | 'advisor' | 'provider' | 'reception' | 'availability' }
 
 /** Confirmación para eliminar a una persona del equipo (pierde el acceso de inmediato). */
 export function DeleteUserModal({ u, onClose, onDone }: { u: Target; onClose: () => void; onDone: () => void }) {

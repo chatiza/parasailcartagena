@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { AtSign, CalendarDays, CheckCircle2, ChevronRight, ClipboardList, History as HistoryIcon, Inbox, LogOut, MapPin, MessageCircle, Minus, Pencil, Phone, Plus, Settings2, SlidersHorizontal, Sun, Trash2, UserX, Wallet } from 'lucide-react'
+import { AtSign, CalendarDays, CheckCircle2, ChevronRight, ClipboardList, History as HistoryIcon, Inbox, LogOut, MessageCircle, Minus, Pencil, Phone, Plus, Settings2, SlidersHorizontal, Sun, Trash2, UserX, Wallet } from 'lucide-react'
 import { api, type Page } from '../api'
 import { useAdmin } from '../context'
 import { useAction, useDebounced, useQuery } from '../hooks'
@@ -11,9 +11,9 @@ import { Count, useNow } from '../home/motion'
 import { Mascot } from '../../components/brand/Mascot'
 import { DateField } from '../../components/DateField'
 import { CapacityModal } from '../pages/Availability'
-import { cap, mapsLink, shortName, turnClosed, pickupTime, productLabel, seatText, seatTone, sortProducts, turnLabel, type Board, type OwnSlot } from './model'
+import { cap, shortName, turnClosed, productLabel, seatText, seatTone, sortProducts, turnLabel, type Board, type OwnSlot } from './model'
 import { AvailabilityPaymentModal, usePendingPayments } from './PaymentModal'
-import { HotelChoice, WhatsAppField, contactToWa, emptyWa, useHotelNames, waToContact, waValid, type WaValue } from './ContactFields'
+import { WhatsAppField, contactToWa, emptyWa, waToContact, waValid, type WaValue } from './ContactFields'
 import { ProductTabs, SeatCell, SeatsGrid, SeatsLegend, SlotSheet, WeekPager, capacityText, slotKey, useNoShows, useSeatsWeek } from './SeatsBoard'
 
 /* Secciones del panel «Control de disponibilidad». Todo se lee con el JWT del usuario: la base solo entrega sus productos autorizados. */
@@ -33,13 +33,11 @@ interface Bk {
   id: string; date: string; experience_id: string; slot_id: string; start_time: string | null; turn: string | null; plan_name: string | null
   holder_name: string; holder_phone: string; adults: number; children: number; infants: number; pax: number
   booking_status: string; attendance_status: string; payable_cop: number; paid_cop: number; balance_cop: number; created_at: string
-  /** Hotel o alojamiento de recogida (null si no se indicó). */
-  lodging: string | null
 }
 interface Mv {
   id: string; created_at: string; experience_id: string; activity_date: string; turn: string; units: number; kind: 'sale' | 'adjustment'; corrects_id: string | null; note: string | null; net_units: number | null; customer_name: string | null
-  /** Hotel y contacto (WhatsApp o usuario) que el proveedor anotó; vienen de otra tabla (se pueden editar). */
-  lodging?: string | null; contact?: string | null
+  /** Contacto (WhatsApp o usuario) que el proveedor anotó; viene de otra tabla (se puede editar). */
+  contact?: string | null
   /** Solo en ventas de OTROS vendedores (las ven el guía y el admin del operador): quién la vendió. */
   seller?: string | null
   /** ¿El cliente salió o no se presentó? (viene de otra tabla; sin marcar = null). */
@@ -64,18 +62,18 @@ function useSaleAttendance(sales: Mv[]) {
 }
 /** ¿Ve todo lo de sus productos (reservas de Parasail Cartagena y ventas de todos)? Guía y admin del operador; el vendedor no. */
 const seesAll = (p: Profile | null | undefined): boolean => !!p && (p.level ?? 'guide') !== 'seller'
-interface PartnerSale { id: string; created_at: string; experience_id: string; activity_date: string; turn: string; units: number; customer_name: string | null; lodging: string | null; contact: string | null; note: string | null; seller: string | null; mine: boolean }
+interface PartnerSale { id: string; created_at: string; experience_id: string; activity_date: string; turn: string; units: number; customer_name: string | null; contact: string | null; note: string | null; seller: string | null; mine: boolean }
 /** Ventas de los DEMÁS vendedores de sus productos (guía y admin del operador), con la forma de una venta propia (solo lectura). */
 function usePartnerSales(enabled: boolean, from: string, to: string, product?: string, q?: string): Mv[] {
   const r = useQuery<Page<PartnerSale>>(enabled ? 'partner-sales' : null, { from, to, others: 1, experience: product || undefined, q: q || undefined, size: 100 }, { refreshMs: REFRESH })
-  return (r.data?.rows ?? []).map((x) => ({ id: x.id, created_at: x.created_at, experience_id: x.experience_id, activity_date: x.activity_date, turn: x.turn, units: x.units, kind: 'sale' as const, corrects_id: null, note: x.note, net_units: x.units, customer_name: x.customer_name, lodging: x.lodging, contact: x.contact, seller: x.seller ?? 'otro vendedor' }))
+  return (r.data?.rows ?? []).map((x) => ({ id: x.id, created_at: x.created_at, experience_id: x.experience_id, activity_date: x.activity_date, turn: x.turn, units: x.units, kind: 'sale' as const, corrects_id: null, note: x.note, net_units: x.units, customer_name: x.customer_name, contact: x.contact, seller: x.seller ?? 'otro vendedor' }))
 }
 const saleBadge = (m: Mv): string => (m.seller ? `Venta de ${shortName(m.seller).split(' ')[0]}` : 'Tu venta')
-interface SaleContact { movement_id: string; lodging: string | null; contact: string | null }
+interface SaleContact { movement_id: string; contact: string | null }
 
 /**
- * Agrega a cada venta el hotel y el contacto que el proveedor anotó (otra consulta, por los ids de las ventas que se ven).
- * Si esa consulta falla, las ventas se ven igual, sin esos dos datos.
+ * Agrega a cada venta el contacto que el proveedor anotó (otra consulta, por los ids de las ventas que se ven).
+ * Si esa consulta falla, las ventas se ven igual, sin ese dato.
  */
 function useWithContacts(q: ReturnType<typeof useQuery<Page<Mv>>>) {
   const ids = (q.data?.rows ?? []).filter((m) => m.kind === 'sale').map((m) => m.id).join(',')
@@ -83,7 +81,7 @@ function useWithContacts(q: ReturnType<typeof useQuery<Page<Mv>>>) {
   const data = useMemo(() => {
     if (!q.data) return q.data
     const by = new Map((c.data?.rows ?? []).map((x) => [x.movement_id, x]))
-    return { ...q.data, rows: q.data.rows.map((m) => ({ ...m, lodging: by.get(m.id)?.lodging ?? null, contact: by.get(m.id)?.contact ?? null })) }
+    return { ...q.data, rows: q.data.rows.map((m) => ({ ...m, contact: by.get(m.id)?.contact ?? null })) }
   }, [q.data, c.data])
   return { ...q, data, reload: () => { q.reload(); c.reload() } }
 }
@@ -170,13 +168,6 @@ function OwnSaleCard({ m, onEdit, onDelete, onMarked }: { m: Mv; onEdit?: (m: Mv
           {m.attendance && <StatusBadge dict={SALE_ATTENDANCE} value={m.attendance} />}
         </span>
       </div>
-      {m.lodging && (
-        <p className="flex items-center gap-1.5 rounded-xl bg-sand/60 px-2.5 py-1.5 text-sm">
-          <MapPin className="size-4 shrink-0 text-coral-strong" aria-hidden />
-          <span className="min-w-0 flex-1 truncate"><span className="text-[11px] font-bold uppercase text-slate-500">Hotel </span><b className="text-ink">{m.lodging}</b></span>
-          <a href={mapsLink(m.lodging)} target="_blank" rel="noreferrer" className="shrink-0 text-xs font-extrabold text-deep underline">Mapa</a>
-        </p>
-      )}
       {m.contact && <div><ContactLine contact={m.contact} /></div>}
       {(canMark || canDelete || canEdit) && (
         <div className="mt-auto space-y-2">
@@ -368,7 +359,6 @@ export function Home({ name }: { name: string }) {
                       <span className="min-w-0 flex-1">
                         <b className="block truncate text-sm" title={e.b.holder_name}>{shortName(e.b.holder_name)}</b>
                         <span className="text-xs text-slate-500">{productLabel(e.b.experience_id)} · {e.b.pax} {e.b.pax === 1 ? 'persona' : 'personas'}</span>
-                        {e.b.lodging && <span className="block truncate text-xs font-semibold text-navy">Recogida: {e.b.lodging}{pickupTime(e.b.experience_id, e.b.turn) ? ` · ${pickupTime(e.b.experience_id, e.b.turn)}` : ''}</span>}
                       </span>
                       <StatusBadge dict={ATTENDANCE_DICT} value={e.b.attendance_status} />
                     </button>
@@ -380,7 +370,6 @@ export function Home({ name }: { name: string }) {
                       <span className="min-w-0 flex-1">
                         <b className="block truncate text-sm" title={e.m.customer_name ?? undefined}>{e.m.customer_name ? shortName(e.m.customer_name) : 'Sin nombre'}</b>
                         <span className="text-xs text-slate-500">{productLabel(e.m.experience_id)} · {e.m.net_units} {e.m.net_units === 1 ? 'cupo' : 'cupos'}</span>
-                        {e.m.lodging && <span className="block truncate text-xs font-semibold text-navy">Hotel: {e.m.lodging}</span>}
                       </span>
                       <span className="flex shrink-0 flex-col items-end gap-1">
                         <Badge tone={e.m.seller ? 'info' : 'warning'}>{saleBadge(e.m)}</Badge>
@@ -563,7 +552,6 @@ const iconBtn = 'grid size-9 shrink-0 place-items-center rounded-full ring-1 rin
 /** Reserva de Parasail Cartagena, compacta: quién, qué, cuándo, dónde recoger, contacto, valores (solo consulta), pago del saldo y asistencia. */
 function BookingCard({ b, onDone, pending = 0 }: { b: Bk; onDone: () => void; pending?: number }) {
   const wa = waLink(b.holder_phone)
-  const pick = pickupTime(b.experience_id, b.turn)
   const [paying, setPaying] = useState(false)
   // Lo que falta, descontando los pagos que ya se registraron y esperan la aprobación del administrador.
   const due = Math.max(b.balance_cop - pending, 0)
@@ -579,16 +567,6 @@ function BookingCard({ b, onDone, pending = 0 }: { b: Bk; onDone: () => void; pe
         <a href={`tel:${b.holder_phone.replace(/[^\d+]/g, '')}`} aria-label={`Llamar a ${b.holder_name}: ${b.holder_phone}`} title={b.holder_phone} className={cx(iconBtn, 'bg-sea-50 text-deep ring-deep/15')}><Phone className="size-4" aria-hidden /></a>
         {wa && <a href={wa} target="_blank" rel="noreferrer" aria-label={`WhatsApp a ${b.holder_name}`} className={cx(iconBtn, 'bg-emerald-50 text-emerald-700 ring-emerald-200')}><MessageCircle className="size-4" aria-hidden /></a>}
       </div>
-      {/* Dónde recoger al cliente: el hotel que dejó en la web o que escribió el asesor en la venta manual. */}
-      <p className="flex items-center gap-1.5 rounded-xl bg-sand/60 px-2.5 py-1.5 text-sm" aria-label="Recogida">
-        <MapPin className="size-4 shrink-0 text-coral-strong" aria-hidden />
-        <span className="min-w-0 flex-1 truncate">
-          {/* La etiqueta en versalitas; la hora de recogida, normal («5:30 p. m.», no «P. M.»). */}
-          <span className="text-[11px] font-bold text-slate-500"><span className="uppercase">Recogida</span>{pick ? ` · ${pick}` : ''} </span>
-          <b className="text-ink">{b.lodging ?? 'Sin hotel registrado'}</b>
-        </span>
-        {b.lodging && <a href={mapsLink(b.lodging)} target="_blank" rel="noreferrer" className="shrink-0 text-xs font-extrabold text-deep underline">Mapa</a>}
-      </p>
       {/* Los 3 valores en casillas iguales: se leen igual en todas las tarjetas, sin importar el largo de la cifra. */}
       <dl className="grid grid-cols-3 gap-1.5 text-center" aria-label="Valores (solo consulta)">
         <div className="rounded-xl bg-slate-50 px-1 py-1.5"><dt className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Valor</dt><dd className="text-sm font-extrabold tabular-nums text-ink">{money(b.payable_cop)}</dd></div>
@@ -696,7 +674,7 @@ export function Bookings() {
         </ChipRow>
         {products.length > 1 && <span aria-hidden className="hidden h-7 w-0.5 rounded-full bg-navy/10 sm:block" />}
         <ProductChips products={products} value={product} onChange={setProduct} />
-        <SearchInput label="Buscar por nombre, teléfono u hotel" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar cliente u hotel" />
+        <SearchInput label="Buscar por nombre o teléfono" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar cliente o teléfono" />
       </FilterBar>
       {list.loading && <Loading />}
       {list.error && !list.data && <ErrorState message={list.error.message} onRetry={list.reload} />}
@@ -752,10 +730,9 @@ export function Register() {
   // Desde el detalle de una salida (Inicio o Disponibilidad) llega ya elegida: producto, fecha y hora.
   const [f, setF] = useState(() => {
     const pre = parseRegisterKey(route.id)
-    return { product: pre?.product ?? '', date: pre && pre.date >= today ? pre.date : today, turn: pre?.turn ?? '', units: 1, customer: '', lodging: '', note: '' }
+    return { product: pre?.product ?? '', date: pre && pre.date >= today ? pre.date : today, turn: pre?.turn ?? '', units: 1, customer: '', note: '' }
   })
   const [wa, setWa] = useState<WaValue>(emptyWa)
-  const hotels = useHotelNames()
   const product = f.product || (products.length === 1 ? products[0]! : '')
   const turns = profile.data?.products.find((p) => p.experience_id === product)?.turns ?? []
   // Si TODAS las salidas de hoy ya cerraron (30 min después de su hora), el formulario pasa solo a mañana: sin avisos.
@@ -774,18 +751,18 @@ export function Register() {
     const r = await api.rpc<{ id: string; turn: string; available: number | null }>('record_inventory_units', {
       p_experience: product, p_date: date, p_turn: turn || null, p_units: f.units, p_note: f.note.trim() || null, p_customer: f.customer.trim() || null,
     })
-    // Hotel y contacto del cliente (opcionales): van aparte. Si fallan, la venta ya quedó; se completan desde el Historial.
+    // El contacto del cliente (opcional) va aparte. Si falla, la venta ya quedó; se completa desde el Historial.
     let contactError: string | null = null
     const contact = waToContact(wa)
-    if (f.lodging.trim() || contact) {
+    if (contact) {
       try {
-        await api.rpc('set_sale_contact', { p_id: r.result.id, p_lodging: f.lodging.trim() || null, p_contact: contact })
+        await api.rpc('set_sale_contact', { p_id: r.result.id, p_contact: contact })
       } catch (e) {
         contactError = e instanceof Error ? e.message : 'No se pudo guardar.'
       }
     }
     setDone({ units: f.units, product, date, turn: r.result.turn, available: r.result.available, customer: f.customer.trim(), contactError })
-    setF({ ...f, units: 1, customer: '', lodging: '', note: '' })
+    setF({ ...f, units: 1, customer: '', note: '' })
     setWa({ ...emptyWa(), country: wa.country })
     board.reload()
   })
@@ -800,7 +777,7 @@ export function Register() {
           {done.customer && <p className="text-sm font-bold text-emerald-900">Cliente: {done.customer}</p>}
           {done.available !== null && <p className="mt-2 text-sm font-bold text-emerald-900">Quedan {done.available} cupos en ese horario.</p>}
         </div>
-        {done.contactError && <Notice tone="warning">La venta quedó registrada, pero no se guardaron el hotel ni el contacto ({done.contactError}). Agrégalos en el Historial.</Notice>}
+        {done.contactError && <Notice tone="warning">La venta quedó registrada, pero no se guardó el contacto ({done.contactError}). Agrégalo en el Historial.</Notice>}
         <div className="grid gap-2 sm:grid-cols-2">
           <Button variant="primary" className="min-h-12" onClick={() => setDone(null)}><Plus className="size-4" aria-hidden /> Registrar otra</Button>
           <Button className="min-h-12" onClick={() => go('historial')}><HistoryIcon className="size-4" aria-hidden /> Ver historial</Button>
@@ -863,7 +840,6 @@ export function Register() {
             <Field label="Nombre del cliente" hint="Solo tú lo ves: ni Parasail Cartagena ni otros proveedores.">
               {(id) => <TextInput id={id} value={f.customer} onChange={(e) => setF({ ...f, customer: e.target.value })} required minLength={2} maxLength={120} autoComplete="off" autoCapitalize="words" placeholder="Ej.: María Gómez" />}
             </Field>
-            <HotelChoice value={f.lodging} onChange={(v) => setF({ ...f, lodging: v })} hotels={hotels} />
             <WhatsAppField value={wa} onChange={setWa} />
             <fieldset>
               <legend className="mb-1 text-xs font-extrabold text-navy">Cupos</legend>
@@ -956,7 +932,7 @@ function CorrectModal({ m, onClose, onDone }: { m: Mv; onClose: () => void; onDo
 
 /**
  * Eliminar una venta propia (p. ej. registrada dos veces). La base no borra el registro: la deja en 0 con un ajuste trazable
- * (correct_inventory_movement), así el cupo se libera al instante y la venta deja de salir en Reservas y en la ruta del conductor.
+ * (correct_inventory_movement), así el cupo se libera al instante y la venta deja de salir en Reservas.
  */
 const DELETE_REASONS = ['Venta registrada dos veces', 'El cliente canceló', 'Me equivoqué al registrarla'] as const
 function DeleteSaleModal({ m, onClose, onDone }: { m: Mv; onClose: () => void; onDone: () => void }) {
@@ -971,7 +947,7 @@ function DeleteSaleModal({ m, onClose, onDone }: { m: Mv; onClose: () => void; o
     <Modal title="Eliminar venta" onClose={onClose}>
       <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void act.run() }}>
         <SaleLine m={m} units={n} />
-        <Notice tone="warning">Se liberan {n === 1 ? 'el cupo' : `los ${n} cupos`} y la venta sale de tus reservas y de la ruta del conductor. Queda en tu historial con el motivo.</Notice>
+        <Notice tone="warning">Se liberan {n === 1 ? 'el cupo' : `los ${n} cupos`} y la venta sale de tus reservas. Queda en tu historial con el motivo.</Notice>
         {/* Motivos frecuentes: un toque (los mismos chips pequeños de «Eliminar cotización»). */}
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Motivos frecuentes">
           {DELETE_REASONS.map((r) => (
@@ -989,24 +965,21 @@ function DeleteSaleModal({ m, onClose, onDone }: { m: Mv; onClose: () => void; o
   )
 }
 
-/** Hotel y contacto de una venta propia: se pueden agregar o cambiar después (la venta en sí no cambia). */
+/** Contacto de una venta propia: se puede agregar o cambiar después (la venta en sí no cambia). */
 function ContactModal({ m, onClose, onDone }: { m: Mv; onClose: () => void; onDone: () => void }) {
-  const [lodging, setLodging] = useState(m.lodging ?? '')
   const [wa, setWa] = useState<WaValue>(() => contactToWa(m.contact))
-  const hotels = useHotelNames()
   const act = useAction(async () => {
-    await api.rpc('set_sale_contact', { p_id: m.id, p_lodging: lodging.trim() || null, p_contact: waToContact(wa) })
+    await api.rpc('set_sale_contact', { p_id: m.id, p_contact: waToContact(wa) })
     onDone()
     onClose()
   })
   return (
-    <Modal title="Hotel y contacto" onClose={onClose}>
+    <Modal title="Contacto del cliente" onClose={onClose}>
       <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void act.run() }}>
         <div className="space-y-1">
           <SaleLine m={m} />
           <p className="px-1 text-xs font-medium text-slate-500">Solo tú ves estos datos.</p>
         </div>
-        <HotelChoice value={lodging} onChange={setLodging} hotels={hotels} label="Hotel del cliente" />
         <WhatsAppField value={wa} onChange={setWa} label="WhatsApp del cliente" />
         {act.error && <Notice tone="danger">{act.error}</Notice>}
         <ModalActions>
@@ -1053,7 +1026,7 @@ export function History() {
           const editable = profile.data?.products.some((p) => p.experience_id === m.experience_id)
           const deleted = (m.net_units ?? 0) <= 0
           const dup = !deleted && (liveCount.get(dupKey(m)) ?? 0) > 1
-          const hasContact = !!(m.lodging || m.contact)
+          const hasContact = !!m.contact
           return (
             <li key={m.id} className={cx('flex flex-col gap-2.5 rounded-2xl bg-white p-4 shadow-card ring-1', deleted ? 'ring-slate-200' : 'ring-sea/15')}>
               <div className="min-w-0">
@@ -1063,12 +1036,11 @@ export function History() {
                 <p className="text-xs text-slate-500">Registrado {stamp(m.created_at)}{m.note ? ` · ${m.note}` : ''}</p>
                 {dup && <p className="mt-1.5"><Badge tone="warning">¿Repetida? Hay otra igual</Badge></p>}
               </div>
-              {/* Hotel y contacto, con su botón al lado: se ve qué se edita. */}
+              {/* El contacto, con su botón al lado: se ve qué se edita. */}
               <div className="flex flex-wrap items-center gap-2 text-sm">
-                {m.lodging && <span className="inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-full bg-sand/70 px-3 font-bold text-ink"><MapPin className="size-4 shrink-0 text-coral-strong" aria-hidden /><span className="truncate">{m.lodging}</span></span>}
                 {m.contact && <ContactLine contact={m.contact} />}
                 <button type="button" onClick={() => setEdit(m)} className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-2.5 text-sm font-extrabold text-deep transition hover:bg-sea-50">
-                  {hasContact ? <Pencil className="size-4" aria-hidden /> : <Plus className="size-4" aria-hidden />} {hasContact ? 'Editar' : 'Agregar hotel y contacto'}
+                  {hasContact ? <Pencil className="size-4" aria-hidden /> : <Plus className="size-4" aria-hidden />} {hasContact ? 'Editar' : 'Agregar contacto'}
                 </button>
               </div>
               {adj.length > 0 && (

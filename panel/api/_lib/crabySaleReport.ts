@@ -21,7 +21,7 @@ import { sendText, waConfig, WhatsappError } from './whatsapp/cloud.js'
  */
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const REPORT_COLS = 'id,date,slot_id,experience_id,adults,children,infants,holder_name,holder_phone,lodging,hotel_name,payable_cop,advisor_name,sale_channel,notes,plan_name,start_time'
+const REPORT_COLS = 'id,date,slot_id,experience_id,adults,children,infants,holder_name,holder_phone,payable_cop,advisor_name,sale_channel,notes,plan_name,start_time'
 
 interface SaleRow { id: string; group_id: string | null; advisor_id: string | null; holder_document: string | null; holder_name: string | null }
 interface Recipient { user_id: string; email: string; name: string; role: string; tg_chat: number | null; wa_id: string | null; wa_window: boolean }

@@ -40,12 +40,11 @@ let matrixTable: 'ok' | 'missing'
 
 const ADMIN = { id: 'a1', role: 'admin', full_name: 'Jaider', provider_id: null, provider_name: null }
 const AVAIL = { id: 'v1', role: 'availability', full_name: 'Oscar', provider_id: null, provider_name: null }
-const DRIVER = { id: 'd1', role: 'driver', full_name: 'Juan', provider_id: null, provider_name: null }
 const ADVISOR = { id: 'a2', role: 'advisor', full_name: 'Asesor', provider_id: null, provider_name: null }
 
 const tarde = { experienceId: 'parasail', date: '2099-01-15', slotId: 'afternoon_1730', durationId: 'vuelo', adults: 2, children: 1 }
 const manana = { experienceId: 'parasail', date: '2099-01-16', slotId: 'morning_0530', durationId: 'vuelo', adults: 1, children: 0 }
-const holder = { fullName: 'Ana Pérez', email: 'ana@correo.com', phoneCountry: 'CO', phone: '3001234567', lodging: 'Hotel Sol' }
+const holder = { fullName: 'Ana Pérez', email: 'ana@correo.com', phoneCountry: 'CO', phone: '3001234567' }
 const checkoutRequest = (body: unknown) =>
   new Request('https://parasailcartagena.com/api/checkout', { method: 'POST', headers: { origin: 'https://parasailcartagena.com', 'x-real-ip': '203.0.113.10' }, body: JSON.stringify(body) })
 const headers = { cookie: 'mc_at=tok', 'x-requested-with': 'parasail-admin', origin: 'https://parasailcartagena.com' }
@@ -56,7 +55,7 @@ const superchat = () => calls.filter((c) => c.url === 'https://api.superchat.com
 const booking = (over: Partial<BookingRow> = {}): BookingRow => ({
   id: randomUUID(), created_at: '2026-11-09T10:00:00Z', status: 'paid', experience_id: 'parasail', date: '2099-01-15', slot_id: 'afternoon_1730', duration_id: 'vuelo',
   adults: 2, children: 0, total_cop: 260000, amount_due_cop: 52000, lang: 'es', holder_name: 'Ana Pérez', holder_email: 'a@x.co', holder_phone: '+57 3001234567',
-  lodging: 'Hotel Sol', bold_link_id: 'LNK_1', bold_payment_url: null, bold_payment_id: null, paid_at: null, ...over,
+  lodging: '', bold_link_id: 'LNK_1', bold_payment_url: null, bold_payment_id: null, paid_at: null, ...over,
 })
 
 beforeEach(() => {
@@ -221,61 +220,6 @@ describe('avisos de WhatsApp por persona y producto (P10)', () => {
   })
 })
 
-describe('panel: rol «Conductor» (la API es la primera barrera; la base, la definitiva)', () => {
-  it('ve su ruta, los cupos (con su propia función) y su perfil; marca recogidas, la hora y el aviso', async () => {
-    me = DRIVER
-    expect((await get('driver-bookings?from=2099-01-15&to=2099-01-15')).status).toBe(200)
-    expect((await get('driver-profile')).status).toBe(200)
-    expect((await get('availability-board?from=2099-01-15&to=2099-01-21')).status).toBe(200)
-    expect(calls.some((c) => c.url.endsWith('/rpc/driver_board'))).toBe(true)
-    expect(calls.some((c) => c.url.endsWith('/rpc/availability_board'))).toBe(false)
-    expect((await post('rpc/driver_set_pickup', { p_id: randomUUID(), p_status: 'picked_up' })).status).toBe(200)
-    expect((await post('rpc/driver_set_pickup_time', { p_id: randomUUID(), p_time: '05:00' })).status).toBe(200)
-    expect((await post('rpc/driver_mark_messaged', { p_id: randomUUID(), p_kind: 'onway' })).status).toBe(200)
-    expect((await post('rpc/driver_save_profile', { p_phone: '3001112233', p_vehicle: 'Van', p_plate: 'ABC123' })).status).toBe(200)
-  })
-  it('NO vende, no registra unidades, no ve dinero ni entra a otros paneles', async () => {
-    me = DRIVER
-    const forbidden = [
-      post('rpc/create_manual_sale', { p_channel: 'whatsapp', p_first_name: 'A', p_last_name: 'B', p_phone: '300', p_date: '2099-01-15', p_pax: 1, p_total: 1, p_discount: 0, p_deposit: 0 }),
-      post('rpc/record_inventory_units', { p_experience: 'parasail', p_date: '2099-01-15', p_units: 1 }),
-      post('rpc/availability_set_attendance', { p_id: randomUUID(), p_status: 'attended' }),
-      post('rpc/report_manual_payment', { p_booking: randomUUID(), p_amount: 1000, p_method: 'efectivo' }),
-      post('rpc/admin_save_inventory_turn', { p_experience: 'parasail', p_turn: '17:30', p_capacity: 20, p_active: true }),
-      get('availability-bookings'), get('availability-profile'), get('my-movements'), get('dashboard'), get('ops-summary'), get('bookings'), get('payments'), get('users'), get('driver-users'),
-    ]
-    for (const res of await Promise.all(forbidden)) expect(res.status).toBe(403)
-  })
-  it('solo el administrador lista conductores y les asigna productos; otros roles no ven la ruta', async () => {
-    me = ADMIN
-    expect((await get('driver-users')).status).toBe(200)
-    expect((await post('rpc/admin_set_staff_products', { p_user: randomUUID(), p_products: ['parasail'] })).status).toBe(200)
-    expect((await get('driver-bookings')).status).toBe(403)
-    me = AVAIL
-    expect((await get('driver-bookings')).status).toBe(403)
-    expect((await post('rpc/driver_set_pickup', { p_id: randomUUID(), p_status: 'picked_up' })).status).toBe(403)
-  })
-})
-
-describe('catálogo de alojamientos (API)', () => {
-  it('todo el equipo busca y agrega; solo el administrador corrige', async () => {
-    for (const who of [ADMIN, ADVISOR, AVAIL, DRIVER]) {
-      me = who
-      expect((await post('rpc/search_lodgings', { p_q: 'sol', p_limit: 20 })).status).toBe(200)
-      expect((await post('rpc/add_lodging', { p_name: 'Posada Nueva', p_kind: 'posada', p_lat: 10.42, p_lng: -75.55 })).status).toBe(200)
-      expect((await post('rpc/lodgings_by_names', { p_names: ['Hotel Sol'] })).status).toBe(200)
-    }
-    me = DRIVER
-    const upd = { p_id: randomUUID(), p_name: 'X Y', p_kind: 'hotel', p_sector: null, p_address: null, p_lat: null, p_lng: null, p_phone: null, p_active: false }
-    expect((await post('rpc/admin_update_lodging', upd)).status).toBe(403)
-    me = ADMIN
-    expect((await post('rpc/admin_update_lodging', upd)).status).toBe(200)
-    // Validación de la API: coordenadas numéricas y lista de nombres acotada.
-    expect((await post('rpc/add_lodging', { p_name: 'Hotel', p_lat: '10.4', p_lng: -75.5 })).status).toBe(400)
-    expect((await post('rpc/lodgings_by_names', { p_names: Array.from({ length: 101 }, () => 'x') })).status).toBe(400)
-  })
-})
-
 describe('panel: rol «Control de disponibilidad» (la API es la primera barrera; la base, la definitiva)', () => {
   it('puede reportar unidades, corregir y marcar asistencia de sus productos', async () => {
     me = AVAIL
@@ -332,7 +276,7 @@ describe('panel: rol «Control de disponibilidad» (la API es la primera barrera
     expect((await post('rpc/admin_set_staff_products', { p_user: randomUUID(), p_products: ['parasail'] })).status).toBe(200)
     expect((await post('rpc/admin_set_staff_products', { p_user: randomUUID(), p_products: ['parasail; drop'] })).status).toBe(400)
   })
-  it('«no se presentaron» por salida: lo pide con el JWT de quien llama; el conductor recibe vacío y sin el SQL aplicado no rompe', async () => {
+  it('«no se presentaron» por salida: lo pide con el JWT de quien llama y sin el SQL aplicado no rompe', async () => {
     me = AVAIL
     const res = await get('availability-no-shows?from=2099-01-15&to=2099-01-15')
     expect(res.status).toBe(200)
@@ -340,11 +284,6 @@ describe('panel: rol «Control de disponibilidad» (la API es la primera barrera
     expect(rpc.body).toEqual({ p_from: '2099-01-15', p_to: '2099-01-15' })
     expect(rpc.headers.authorization).toBe('Bearer tok')
     expect((await get('availability-no-shows?from=2099-01-01&to=2099-06-01')).status).toBe(400)
-    // El conductor ve los cupos pero no este dato: vacío, sin consultar la base.
-    me = DRIVER
-    calls = []
-    expect(await (await get('availability-no-shows')).json()).toEqual({ rows: [] })
-    expect(calls.some((c) => c.url.includes('availability_no_shows'))).toBe(false)
     // Sin la función en la base (falta aplicar el SQL): vacío, la casilla se ve igual.
     me = ADMIN
     vi.stubGlobal('fetch', async (url: string) => {
@@ -362,10 +301,8 @@ describe('panel: rol «Control de disponibilidad» (la API es la primera barrera
     expect(calls.find((c) => c.url.endsWith('/rpc/availability_set_sale_attendance'))!.body).toEqual({ p_id: id, p_status: 'no_show' })
     expect((await post('rpc/availability_set_sale_attendance', { p_id: 'no-es-un-id', p_status: 'no_show' })).status).toBe(400)
     expect((await post('rpc/availability_set_sale_attendance', { p_id: id })).status).toBe(400)
-    for (const who of [ADVISOR, DRIVER]) {
-      me = who
-      expect((await post('rpc/availability_set_sale_attendance', { p_id: id, p_status: 'no_show' })).status).toBe(403)
-    }
+    me = ADVISOR
+    expect((await post('rpc/availability_set_sale_attendance', { p_id: id, p_status: 'no_show' })).status).toBe(403)
   })
   it('las marcas se piden por los ids de las ventas que se ven (sin ids no devuelve ninguna)', async () => {
     me = AVAIL

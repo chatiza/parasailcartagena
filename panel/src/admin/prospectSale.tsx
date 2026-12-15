@@ -121,8 +121,6 @@ export function ProspectBanner({ prospect, kind }: { prospect: ProspectRef; kind
 export interface SalePrefill {
   /** Desde un potencial: la venta queda enlazada a él. Sin esto (p. ej. desde la ficha de un cliente) solo se llenan los datos. */
   prospect?: ProspectRef
-  /** Hotel o alojamiento (desde la ficha de un cliente). */
-  hotel?: string
   /** Se va de Cartagena (desde la ficha de un cliente). */
   stayUntil?: string
   first: string
