@@ -7,8 +7,8 @@ import { site } from "@/config/site";
 
 /**
  * Vista previa para WhatsApp (y Facebook, Instagram DM, X, LinkedIn, Telegram).
- * La v2 (diciembre de 2026) trae el logo nuevo y la foto nueva; cambió de URL
- * (/og/parasail-v2.jpg) para que las redes no sigan mostrando la copia vieja.
+ * La v3 (15-dic-2026) dice «Ya estamos volando» (la v2 traía el logo nuevo y la foto nueva); cambió de URL
+ * (/og/parasail-v3.jpg) para que las redes no sigan mostrando la copia vieja.
  * 1200 × 630, JPEG liviano (WhatsApp descarta imágenes pesadas).
  * Se genera en cada despliegue: si existe la foto oficial
  * /public/media/fotos/vuelo-pareja-skyline-v2.jpg, aparece a la derecha fundida
@@ -88,15 +88,17 @@ export async function GET() {
           <img src={logoSrc} width={Math.round(logoH * ratio)} height={logoH} alt="" />
           <div style={{ display: "flex", alignItems: "center", marginTop: 26, fontFamily: "Plex Mono", fontSize: 17, letterSpacing: 2.4, color: "#F7C304", textTransform: "uppercase" }}>
             <div style={{ width: 22, height: 11, borderRadius: "11px 11px 0 0", background: "#F7C304", marginRight: 12, display: "flex" }} />
-            Muy pronto · Cartagena de Indias
+            Ya volamos · Cartagena de Indias
           </div>
           <div style={{ display: "flex", flexDirection: "column", marginTop: 18 }}>
             <div style={headline}>Cartagena</div>
-            <div style={headline}>está a punto</div>
-            <div style={headline}>de verse</div>
+            <div style={headline}>ya se ve</div>
             <div style={{ ...headline, color: "#6FC2A9" }}>diferente.</div>
           </div>
-          <div style={{ display: "flex", marginTop: 26, fontFamily: "Plex Mono", fontSize: 17, letterSpacing: 2, color: "rgba(255,255,255,.7)", textTransform: "uppercase" }}>
+          <div style={{ display: "flex", marginTop: 26, fontFamily: "Plex Mono", fontSize: 17, letterSpacing: 2, color: "#FFFFFF", textTransform: "uppercase" }}>
+            Reserva ya por WhatsApp
+          </div>
+          <div style={{ display: "flex", marginTop: 8, fontFamily: "Plex Mono", fontSize: 15, letterSpacing: 2, color: "rgba(255,255,255,.7)", textTransform: "uppercase" }}>
             {site.domain}
           </div>
         </div>

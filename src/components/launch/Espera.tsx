@@ -3,11 +3,11 @@ import { Logo } from "@/components/brand/Logo";
 import { MediaFrame } from "@/components/media/MediaFrame";
 import { WhatsAppButton, buttonClass } from "@/components/ui/Button";
 import { IconInstagram } from "@/components/ui/icons";
-import { lanzamiento } from "@/config/content";
 import { site } from "@/config/site";
 
 /**
- * Página de espera (pre-lanzamiento). Una sola pantalla, sin scroll.
+ * Página de inicio mientras la web completa está en construcción. Una sola pantalla, sin scroll.
+ * Ya estamos operando (15-dic-2026): dice que la web está en construcción y que ya se reserva por WhatsApp.
  *
  * Composición dividida para que la foto oficial (pareja volando con Bocagrande
  * y el Centro Histórico) se vea limpia, sin texto encima:
@@ -52,27 +52,27 @@ export function Espera() {
             <Logo variant="negativo" height={132} priority className="h-[clamp(40px,7svh,64px)]! w-auto! md:landscape:h-[clamp(56px,13svh,132px)]!" />
           </div>
 
-          <Coordinate className="mt-[clamp(.5rem,2.2svh,2rem)] text-sol">Muy pronto · Cartagena de Indias</Coordinate>
+          <Coordinate className="mt-[clamp(.5rem,2.2svh,2rem)] text-sol">Ya volamos · Cartagena de Indias</Coordinate>
 
           <h1
             id="espera-titulo"
             className="display display-black mt-[clamp(.4rem,1.6svh,1.25rem)] text-[clamp(1.6rem,min(8.6vw,5.4svh),2.6rem)] leading-[0.95] md:landscape:text-[clamp(1.5rem,min(3.7vw,7.4svh),4.6rem)]"
           >
             <span className="block animate-[aparecer_1s_var(--ease-vuelo)_.4s_both]">Cartagena</span>
-            <span className="block animate-[aparecer_1s_var(--ease-vuelo)_.55s_both]">está a punto</span>
-            <span className="block animate-[aparecer_1s_var(--ease-vuelo)_.7s_both]">de verse</span>
-            <span className="block animate-[aparecer_1s_var(--ease-vuelo)_.85s_both]">
+            <span className="block animate-[aparecer_1s_var(--ease-vuelo)_.55s_both]">ya se ve</span>
+            <span className="block animate-[aparecer_1s_var(--ease-vuelo)_.7s_both]">
               <span className="text-gradient-caribe">diferente.</span>
             </span>
           </h1>
 
-          <p className="mt-[clamp(.75rem,2.6svh,2rem)] hidden max-w-md text-[clamp(.95rem,2.1svh,1.125rem)] leading-relaxed text-espuma/80 animate-[aparecer_1s_var(--ease-vuelo)_1s_both] md:landscape:block [@media(max-height:680px)]:hidden!">
-            {lanzamiento.subtitle}
+          {/* Visible en todas las pantallas: es lo que el cliente tiene que saber. */}
+          <p className="mt-[clamp(.6rem,2.4svh,2rem)] max-w-md text-[clamp(.875rem,2svh,1.125rem)] leading-snug text-espuma/85 animate-[aparecer_1s_var(--ease-vuelo)_1s_both]">
+            <strong className="font-semibold text-espuma">Ya estamos operando.</strong> Nuestra web está en construcción, pero ya puedes reservar tu vuelo por WhatsApp.
           </p>
 
           <div className="mt-[clamp(.75rem,3svh,2.5rem)] flex flex-wrap items-center gap-x-5 gap-y-2 animate-[aparecer_1s_var(--ease-vuelo)_1.15s_both]">
-            <WhatsAppButton placement="espera" context="espera" className="min-h-11 px-6 max-sm:w-full">
-              Quiero ser de los primeros
+            <WhatsAppButton placement="espera" context="espera" className="min-h-11 whitespace-nowrap px-6 max-sm:w-full max-[360px]:gap-2 max-[360px]:px-4 max-[360px]:tracking-[0.06em]">
+              Reservar por WhatsApp
             </WhatsAppButton>
             {ig && (
               <a href={ig.url} target="_blank" rel="noopener noreferrer" className={buttonClass("claro", "min-h-11 px-6")}>
