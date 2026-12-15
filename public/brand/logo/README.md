@@ -22,3 +22,12 @@ Cuando tengas los originales vectoriales, guárdalos aquí con **el mismo nombre
 `parasail-cartagena-paracaidas.png` — solo el paracaídas del símbolo oficial (sin letras ni sol),
 colores sólidos de marca y fondo transparente, 1600 px. Es la fuente del favicon y los íconos
 de la app (`npm run brand:icons`).
+
+## Logo nuevo (diciembre de 2026)
+Logo nuevo de la marca: «Parasail» sin «Cartagena», trazado limpio.
+
+| Archivo | Uso |
+|---|---|
+| `parasail-v2-negativo.png` | Color sobre fondos oscuros. Lo usa la vista previa al compartir el link (`/og/parasail-v2.jpg`). |
+| `parasail-v2-positivo.png` | Color sobre fondos claros. |
+| `parasail-app-icon.png` / `.svg` | Ícono de app (1024 px): solo el isotipo sobre azul noche, sin letras. De aquí sale `src/app/apple-icon.png` (`npm run brand:icons`) y los íconos del panel. |

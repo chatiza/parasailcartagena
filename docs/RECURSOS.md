@@ -13,7 +13,7 @@ El sitio busca cada archivo en la ruta exacta de la tabla. Si existe, lo muestra
 
 Estas dos ya existen en el material de la marca; solo hay que exportarlas y guardarlas con su nombre:
 
-1. `vuelo-pareja-skyline.jpg`: la pareja volando con Bocagrande y el Centro Histórico al fondo. **Es la foto de la página de espera.** **Retocar** el texto duplicado que aparece junto a "CARTAGENA" en la vela antes de usarla en gran formato.
+1. `vuelo-pareja-skyline-v2.jpg`: la pareja volando con Bocagrande y el Centro Histórico al fondo. **Es la foto de la página de espera** y de la vista previa al compartir el link. La v2 (diciembre de 2026) ya trae la vela con el **logo nuevo**; lleva otro nombre para que el optimizador de imágenes de Vercel no siga sirviendo la anterior.
 2. `vuelo-pareja-mar.jpg`: la pareja volando sobre mar abierto (vertical).
 
 ## Lista completa
@@ -21,7 +21,7 @@ Estas dos ya existen en el material de la marca; solo hay que exportarlas y guar
 | Archivo | Tipo | Dónde se usa | Qué capturar | Luz |
 |---|---|---|---|---|
 | `public/media/video/hero.mp4` | Video | `heroVideo` | Plano dron lateral, 8–12 s en loop: el parasail oficial sube y se estabiliza con Bocagrande al fondo. | Mañana limpia o última hora de la tarde. Cielo azul con nubes altas. |
-| `public/media/fotos/vuelo-pareja-skyline.jpg` | Foto | `hero` | Pareja en vuelo, brazos arriba, parasail oficial completo en cuadro, Bocagrande a la izquierda y Centro Histórico a la derecha. | Sol alto de mañana, cielo azul intenso. |
+| `public/media/fotos/vuelo-pareja-skyline-v2.jpg` | Foto | `hero` | Pareja en vuelo, brazos arriba, parasail oficial completo en cuadro, Bocagrande a la izquierda y Centro Histórico a la derecha. | Sol alto de mañana, cielo azul intenso. |
 | `public/media/fotos/vuelo-pareja-mar.jpg` | Foto | `experiencia` | Vuelo en pareja sobre mar abierto, estela de la lancha visible abajo, parasail completo arriba. | Sol de mañana, nubes de algodón. |
 | `public/media/fotos/pov-desde-arriba.jpg` | Foto | `perspectiva` | POV desde el arnés: pies al aire, lancha y estela abajo, horizonte de la ciudad. | Mediodía (agua más turquesa). |
 | `public/media/fotos/bocagrande-aerea.jpg` | Foto | `bocagrande` | Aérea del frente de playa de Bocagrande, torres y línea de costa. | Tarde dorada, sombras largas. |

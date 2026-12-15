@@ -7,9 +7,11 @@ import { site } from "@/config/site";
 
 /**
  * Vista previa para WhatsApp (y Facebook, Instagram DM, X, LinkedIn, Telegram).
+ * La v2 (diciembre de 2026) trae el logo nuevo y la foto nueva; cambió de URL
+ * (/og/parasail-v2.jpg) para que las redes no sigan mostrando la copia vieja.
  * 1200 × 630, JPEG liviano (WhatsApp descarta imágenes pesadas).
  * Se genera en cada despliegue: si existe la foto oficial
- * /public/media/fotos/vuelo-pareja-skyline.jpg, aparece a la derecha fundida
+ * /public/media/fotos/vuelo-pareja-skyline-v2.jpg, aparece a la derecha fundida
  * sobre el fondo Horizonte; si no, se usa el fondo gráfico de marca.
  */
 export const dynamic = "force-static";
@@ -23,7 +25,7 @@ const PHOTO_W = W - PHOTO_X;
 
 /** Fondo Horizonte (Azul → Azul Profundo → Noche) + foto oficial fundida con máscara suave. */
 async function backgroundDataUrl(root: string) {
-  const file = join(root, "public/media/fotos/vuelo-pareja-skyline.jpg");
+  const file = join(root, "public/media/fotos/vuelo-pareja-skyline-v2.jpg");
   if (!existsSync(file)) return null;
   const meta = await sharp(file).metadata();
   if (!meta.width || !meta.height) return null;
@@ -63,14 +65,14 @@ async function backgroundDataUrl(root: string) {
 export async function GET() {
   const root = process.cwd();
   const [logo, display, mono, background] = await Promise.all([
-    readFile(join(root, "public/brand/logo/parasail-cartagena-negativo.png")),
+    readFile(join(root, "public/brand/logo/parasail-v2-negativo.png")),
     readFile(join(root, "src/app/_fonts/archivo-expanded-800.ttf")),
     readFile(join(root, "src/app/_fonts/ibm-plex-mono-500.ttf")),
     backgroundDataUrl(root),
   ]);
   const logoSrc = `data:image/png;base64,${logo.toString("base64")}`;
   const ratio = logo.readUInt32BE(16) / logo.readUInt32BE(20);
-  const logoH = 92;
+  const logoH = 128;
   const headline = { fontFamily: "Archivo", fontSize: 50, lineHeight: 0.98, textTransform: "uppercase" as const };
 
   const png = new ImageResponse(
@@ -84,7 +86,7 @@ export async function GET() {
         <div style={{ width: PANEL, height: H, display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 56px", color: "#FFFFFF" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={logoSrc} width={Math.round(logoH * ratio)} height={logoH} alt="" />
-          <div style={{ display: "flex", alignItems: "center", marginTop: 30, fontFamily: "Plex Mono", fontSize: 17, letterSpacing: 2.4, color: "#F7C304", textTransform: "uppercase" }}>
+          <div style={{ display: "flex", alignItems: "center", marginTop: 26, fontFamily: "Plex Mono", fontSize: 17, letterSpacing: 2.4, color: "#F7C304", textTransform: "uppercase" }}>
             <div style={{ width: 22, height: 11, borderRadius: "11px 11px 0 0", background: "#F7C304", marginRight: 12, display: "flex" }} />
             Muy pronto · Cartagena de Indias
           </div>

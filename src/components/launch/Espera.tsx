@@ -14,7 +14,7 @@ import { site } from "@/config/site";
  * - Celular / vertical: foto arriba, bloque de texto en Azul Profundo abajo.
  * - Computador / horizontal: texto a la izquierda, foto a la derecha.
  * Todos los tamaños dependen de la altura de la pantalla (svh) para que siempre quepa.
- * La foto se toma de /public/media/fotos/vuelo-pareja-skyline.jpg (slot "hero");
+ * La foto se toma de /public/media/fotos/vuelo-pareja-skyline-v2.jpg (slot "hero");
  * mientras no exista, se muestra la ilustración de marca.
  */
 export function Espera() {
