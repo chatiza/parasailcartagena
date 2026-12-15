@@ -112,7 +112,7 @@ export const whatsappMessages = {
   final: "Hola, quiero volar con Parasail Cartagena. ¿Me cuentan cómo reservar?",
   floating: "Hola Parasail Cartagena, tengo una pregunta sobre la experiencia de vuelo.",
   launch: "Hola, vi el lanzamiento de Parasail Cartagena y quiero ser de los primeros en volar. ¿Cómo reservo?",
-  espera: "Hola Parasail Cartagena, vi que muy pronto empiezan los vuelos. Quiero que me avisen cuando abran las reservas.",
+  espera: "Hola Parasail Cartagena, quiero reservar mi vuelo. ¿Qué disponibilidad tienen?",
   group: "Hola Parasail Cartagena, queremos volar en grupo. ¿Nos ayudan con la reserva?",
   location: "Hola Parasail Cartagena, ¿me comparten la ubicación exacta del punto de encuentro?",
 } as const;

@@ -13,7 +13,7 @@ export function organizationLd() {
     url: site.url,
     telephone: site.contact.phoneE164,
     email: site.contact.email,
-    image: `${site.url}/og/parasail-v2.jpg`,
+    image: `${site.url}/og/parasail-v3.jpg`,
     areaServed: { "@type": "City", name: "Cartagena de Indias" },
     address: {
       "@type": "PostalAddress",
