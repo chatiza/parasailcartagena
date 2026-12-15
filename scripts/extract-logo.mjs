@@ -14,6 +14,14 @@ import sharp from "sharp";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 
+// Desde diciembre de 2026 la marca usa un logo nuevo («Parasail», sin «Cartagena»): los archivos de
+// public/brand/logo/ ya no salen de la hoja vieja. Este script la volvería a recortar y pisaría el
+// logo nuevo, así que solo corre si se pide a propósito.
+if (!process.argv.includes("--hoja-vieja")) {
+  console.error("public/brand/logo/ tiene el logo nuevo. Para recortar la hoja vieja de todos modos: node scripts/extract-logo.mjs --hoja-vieja");
+  process.exit(1);
+}
+
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const SRC = path.join(ROOT, "public/brand/referencias/logo-hoja-oficial.jpg");
 const OUT = path.join(ROOT, "public/brand/logo");

@@ -14,6 +14,7 @@ import { site } from "@/config/site";
  * - Celular / vertical: foto arriba, bloque de texto en Azul Profundo abajo.
  * - Computador / horizontal: texto a la izquierda, foto a la derecha.
  * Todos los tamaños dependen de la altura de la pantalla (svh) para que siempre quepa.
+ * En celulares bajos (iPhone SE, alto ≤ 700 px) la foto cede espacio al texto para que no se corte.
  * La foto se toma de /public/media/fotos/vuelo-pareja-skyline-v2.jpg (slot "hero");
  * mientras no exista, se muestra la ilustración de marca.
  */
@@ -22,7 +23,7 @@ export function Espera() {
   return (
     <main
       id="contenido"
-      className="grid h-svh grid-rows-[minmax(0,54fr)_minmax(0,46fr)] overflow-hidden bg-profundo bg-[linear-gradient(180deg,#00456F_55%,#00365A)] text-espuma md:landscape:grid-cols-[minmax(400px,46fr)_54fr] md:landscape:grid-rows-1 md:landscape:bg-gradient-horizonte"
+      className="grid h-svh grid-rows-[minmax(0,54fr)_minmax(0,46fr)] max-md:[@media(max-height:700px)]:grid-rows-[minmax(0,43fr)_minmax(0,57fr)] overflow-hidden bg-profundo bg-[linear-gradient(180deg,#00456F_55%,#00365A)] text-espuma md:landscape:grid-cols-[minmax(400px,46fr)_54fr] md:landscape:grid-rows-1 md:landscape:bg-gradient-horizonte"
     >
       {/* ---------- Foto ---------- */}
       {/* La foto se disuelve (máscara con curva suave) sobre el fondo Horizonte:
@@ -48,7 +49,7 @@ export function Espera() {
 
         <div className="flex min-h-0 flex-1 flex-col justify-center">
           <div className="animate-[aparecer_1s_var(--ease-vuelo)_.2s_both]">
-            <Logo variant="negativo" height={112} priority className="h-[clamp(40px,7svh,64px)]! w-auto! md:landscape:h-[clamp(48px,11svh,112px)]!" />
+            <Logo variant="negativo" height={132} priority className="h-[clamp(40px,7svh,64px)]! w-auto! md:landscape:h-[clamp(56px,13svh,132px)]!" />
           </div>
 
           <Coordinate className="mt-[clamp(.5rem,2.2svh,2rem)] text-sol">Muy pronto · Cartagena de Indias</Coordinate>

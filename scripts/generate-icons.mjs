@@ -11,7 +11,7 @@
  *
  *   node scripts/generate-icons.mjs
  *
- * Fuente: public/brand/logo/parasail-cartagena-paracaidas.png (PNG transparente,
+ * Fuente: public/brand/logo/parasail-paracaidas.png (PNG transparente,
  * extraído del símbolo oficial). Si llega el original vectorial, reemplazar ese
  * archivo y volver a ejecutar.
  */
@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const source = join(root, "public/brand/logo/parasail-cartagena-paracaidas.png");
+const source = join(root, "public/brand/logo/parasail-paracaidas.png");
 const CLEAR = { r: 0, g: 0, b: 0, alpha: 0 };
 
 /** PNG cuadrado con el paracaídas centrado. `pad` = margen por lado (fracción). */

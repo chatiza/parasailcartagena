@@ -32,13 +32,13 @@ export function getMedia(id: MediaId): ResolvedMedia {
 export type LogoVariant = "positivo" | "negativo" | "mono-blanco" | "mono-negro" | "mono-gris" | "simbolo" | "simbolo-negativo";
 
 const LOGO_BASENAME: Record<LogoVariant, string> = {
-  positivo: "parasail-cartagena-positivo",
-  negativo: "parasail-cartagena-negativo",
-  "mono-blanco": "parasail-cartagena-mono-blanco",
-  "mono-negro": "parasail-cartagena-mono-negro",
-  "mono-gris": "parasail-cartagena-mono-gris",
-  simbolo: "parasail-cartagena-simbolo",
-  "simbolo-negativo": "parasail-cartagena-simbolo-negativo",
+  positivo: "parasail-positivo",
+  negativo: "parasail-negativo",
+  "mono-blanco": "parasail-mono-blanco",
+  "mono-negro": "parasail-mono-negro",
+  "mono-gris": "parasail-mono-gris",
+  simbolo: "parasail-simbolo",
+  "simbolo-negativo": "parasail-simbolo-negativo",
 };
 
 const FALLBACK: Partial<Record<LogoVariant, LogoVariant>> = {

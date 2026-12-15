@@ -65,7 +65,7 @@ async function backgroundDataUrl(root: string) {
 export async function GET() {
   const root = process.cwd();
   const [logo, display, mono, background] = await Promise.all([
-    readFile(join(root, "public/brand/logo/parasail-v2-negativo.png")),
+    readFile(join(root, "public/brand/logo/parasail-negativo.png")),
     readFile(join(root, "src/app/_fonts/archivo-expanded-800.ttf")),
     readFile(join(root, "src/app/_fonts/ibm-plex-mono-500.ttf")),
     backgroundDataUrl(root),

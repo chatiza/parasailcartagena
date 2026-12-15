@@ -240,7 +240,7 @@ export function SecLogo() {
             <LogoSchematic className="mt-4 w-full" />
           )}
           <figcaption className="mt-8 text-sm text-tinta/60">
-            Archivo: <code>public/brand/logo/parasail-cartagena-positivo</code>. El logo no se redibuja: siempre se usa el archivo oficial.
+            Archivo: <code>public/brand/logo/parasail-positivo</code>. El logo no se redibuja: siempre se usa el archivo oficial.
           </figcaption>
         </figure>
         <ol className="space-y-4">
@@ -270,15 +270,15 @@ export function SecVersiones() {
   const tiles: Array<{ bg: string; variant: LogoVariant; name: string; scene?: boolean; official?: boolean }> = [
     { bg: "#FFFFFF", variant: "positivo", name: "Color · fondo blanco", official: true },
     { bg: "#00456F", variant: "negativo", name: "Color · Azul Profundo", official: true },
-    { bg: "#1D1D1B", variant: "mono-blanco", name: "Blanco · Negro oficial", official: true },
-    { bg: "linear-gradient(120deg, #EBE916 0%, #9DCE3C 45%, #51CBC0 100%)", variant: "mono-blanco", name: "Blanco · Gradiente Brisa", official: true },
-    { bg: "#FFFFFF", variant: "mono-negro", name: "Negro · fondo blanco", official: true },
-    { bg: "#FFFFFF", variant: "mono-gris", name: "Gris · fondo blanco", official: true },
+    { bg: "#1D1D1B", variant: "mono-blanco", name: "Blanco · Negro oficial" },
+    { bg: "linear-gradient(120deg, #EBE916 0%, #9DCE3C 45%, #51CBC0 100%)", variant: "mono-blanco", name: "Blanco · Gradiente Brisa" },
+    { bg: "#FFFFFF", variant: "mono-negro", name: "Negro · fondo blanco" },
+    { bg: "#FFFFFF", variant: "mono-gris", name: "Gris · fondo blanco" },
     { bg: "#F5F0E6", variant: "positivo", name: "Color · Arena" },
     { bg: "", variant: "negativo", name: "Color · sobre fotografía", scene: true },
   ];
   return (
-    <BookSection id="versiones" n="09" title="Versiones sobre fondos claros y oscuros" lead="Las versiones y fondos de la hoja oficial son la referencia. El logo a color vive sobre blanco y sobre Azul Profundo; la versión blanca sobre negro o sobre el Gradiente Brisa; las monocromas negra y gris para grabados, sellos y aplicaciones de una tinta.">
+    <BookSection id="versiones" n="09" title="Versiones sobre fondos claros y oscuros" lead="El logo nuevo llegó en dos versiones: color sobre blanco y color sobre azul oscuro. La versión blanca vive sobre negro o sobre el Gradiente Brisa; las monocromas negra y gris, en grabados, sellos y aplicaciones de una tinta. Todas usan exactamente la misma forma.">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {tiles.map((t) => (
           <figure key={t.name} className="overflow-hidden rounded-[24px] ring-1 ring-marino/10">
@@ -290,15 +290,15 @@ export function SecVersiones() {
             </div>
             <figcaption className="flex items-center justify-between gap-2 bg-espuma px-4 py-3">
               <span className="label text-marino">{t.name}</span>
-              {t.official && <span className="label rounded-full bg-lima/30 px-2 py-0.5 text-[9px] text-marino">Hoja oficial</span>}
+              {t.official && <span className="label rounded-full bg-lima/30 px-2 py-0.5 text-[9px] text-marino">Oficial</span>}
             </figcaption>
           </figure>
         ))}
       </div>
       <figure className="mt-10 overflow-hidden rounded-[24px] bg-espuma ring-1 ring-marino/10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/referencias/logo-hoja-oficial.jpg" alt="Hoja oficial de versiones del logo Parasail Cartagena" width={1600} height={997} className="block h-auto w-full" />
-        <figcaption className="p-5 text-sm text-tinta/70">Hoja oficial de versiones entregada por la marca. Los PNG de <code>public/brand/logo/</code> se extraen de esta hoja (<code>npm run brand:logo</code>); para impresión se reemplazan por los vectoriales originales.</figcaption>
+        <img src="/brand/referencias/logo-nuevo-2026.jpg" alt="Logo nuevo de Parasail entregado por la marca: versión sobre azul oscuro y versión sobre blanco" width={2160} height={1080} className="block h-auto w-full" />
+        <figcaption className="p-5 text-sm text-tinta/70">Logo nuevo entregado por la marca (diciembre de 2026), sobre azul oscuro y sobre blanco. Los PNG de <code>public/brand/logo/</code> salen de estas dos imágenes; para impresión se reemplazan por los vectoriales originales.</figcaption>
       </figure>
       <div className="mt-8 grid gap-4 md:grid-cols-3">
         <Spec k="Versión principal" v="Color (símbolo + logotipo). Es la firma de la marca en el parasail, la web y la embarcación." />
@@ -314,21 +314,21 @@ export function SecSeguridad() {
     <BookSection id="seguridad" n="10" title="Área de seguridad y tamaño mínimo" lead="El logo necesita aire para volar. La unidad X es la altura visible del sol del símbolo. Ningún texto, borde o elemento gráfico puede entrar en el área de protección de 1X alrededor del logo.">
       <div className="grid gap-10 lg:grid-cols-[1.2fr_.8fr]">
         <div className="grid place-items-center rounded-[28px] bg-espuma p-10">
-          <div className="relative p-[30px]">
+          <div className="relative p-[50px]">
             <div className="absolute inset-0 rounded-md border-2 border-dashed border-azul/50" />
-            <div className="absolute inset-[30px] rounded-sm bg-cielo/40" />
-            {["left-0 top-1/2 -translate-y-1/2 h-[30px] w-[30px]", "right-0 top-1/2 -translate-y-1/2 h-[30px] w-[30px]", "top-0 left-1/2 -translate-x-1/2 h-[30px] w-[30px]", "bottom-0 left-1/2 -translate-x-1/2 h-[30px] w-[30px]"].map((c) => (
+            <div className="absolute inset-[50px] rounded-sm bg-cielo/40" />
+            {["left-0 top-1/2 -translate-y-1/2 h-[50px] w-[50px]", "right-0 top-1/2 -translate-y-1/2 h-[50px] w-[50px]", "top-0 left-1/2 -translate-x-1/2 h-[50px] w-[50px]", "bottom-0 left-1/2 -translate-x-1/2 h-[50px] w-[50px]"].map((c) => (
               <span key={c} className={`label absolute grid place-items-center text-azul ${c}`}>X</span>
             ))}
             <div className="relative">
-              <Logo variant="positivo" height={200} />
+              <Logo variant="positivo" height={150} />
             </div>
           </div>
         </div>
         <div className="space-y-6">
-          <Spec k="Unidad X" v="Altura visible del sol amarillo del símbolo (≈ 15% de la altura total del logo)." />
+          <Spec k="Unidad X" v="Altura visible del sol amarillo del símbolo (≈ un tercio de la altura total del logo)." />
           <Spec k="Área de protección" v="1X en los cuatro lados. En el parasail y la embarcación, 2X." />
-          <Spec k="Tamaño mínimo digital" v="Logo completo: 140 px de ancho (para que “CARTAGENA” siga legible). Símbolo solo: 32 px." />
+          <Spec k="Tamaño mínimo digital" v="Logo completo: 140 px de ancho (para que “Parasail” y los cabos se lean). Símbolo solo: 32 px." />
           <Spec k="Tamaño mínimo impreso" v="Logo completo: 35 mm de ancho. Símbolo solo: 10 mm. Bordado: 50 mm (en bordado pequeño, usar solo el símbolo)." />
         </div>
       </div>

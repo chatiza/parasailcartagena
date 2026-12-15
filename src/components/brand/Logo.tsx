@@ -3,7 +3,7 @@ import { getLogoAsset, getLogoFile, type LogoVariant } from "@/lib/assets";
 
 /**
  * Logo oficial de Parasail Cartagena.
- * Usa SIEMPRE los archivos oficiales de /public/brand/logo/ (hoja oficial de versiones).
+ * Usa SIEMPRE los archivos oficiales de /public/brand/logo/ (logo nuevo, diciembre de 2026).
  * Si un archivo faltara, muestra el nombre de la marca en texto
  * (no es un logo alternativo: es un marcador temporal).
  */
