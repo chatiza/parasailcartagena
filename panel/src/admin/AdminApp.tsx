@@ -6,6 +6,7 @@ import { Shell, NAV } from './Shell'
 import { Button, Field, Loading, Notice, TextInput } from './ui'
 import { lazyPage, PageBoundary, preloadPages, type LazyPage } from './lazyPage'
 import { CrabyLauncher } from './craby/CrabyLauncher'
+import { LoginSky } from './LoginSky'
 
 // Cada página se descarga al abrirla (y las del rol, después, con el navegador libre): el panel entra mucho más rápido.
 const Dashboard = lazyPage(() => import('./pages/Dashboard'))
@@ -84,12 +85,9 @@ function Login({ onIn }: { onIn: (me: Me) => void }) {
   return (
     // Fijo a la pantalla (no se arrastra ni rebota) y centrado también en el celular: el recuadro usa `m-auto`, así se centra
     // cuando cabe y, si no cabe (teléfono horizontal o teclado abierto), se desplaza en vez de cortarse por arriba.
-    // Fondo: la foto oficial del vuelo sobre Cartagena con el degradado «profundo» de la marca encima, para que el recuadro se lea.
+    // Fondo: el logo hecho formas (ala arriba, sol abajo a la derecha); el recuadro queda donde va la persona que vuela.
     <div className="fixed inset-0 flex overflow-y-auto overscroll-none bg-noche p-4">
-      <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
-        <img src="/photos/parasail.webp" alt="" className="absolute inset-0 size-full object-cover" />
-        <span className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_31_53/0.62)_0%,rgb(0_54_90/0.42)_45%,rgb(0_69_111/0.88)_100%)]" />
-      </div>
+      <LoginSky />
       <form onSubmit={submit} className="relative m-auto w-full max-w-sm space-y-4 rounded-[2rem] bg-white px-5 pb-6 pt-6 shadow-2xl ring-1 ring-black/5 sm:px-7 sm:pb-7">
         <div className="flex flex-col items-center text-center">
           <img src="/brand/parasail-cartagena-positivo.webp" alt="Parasail Cartagena" width={640} height={539} className="h-24 w-auto sm:h-28" />

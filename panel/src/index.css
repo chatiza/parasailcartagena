@@ -285,11 +285,27 @@
     transform: rotate(calc(var(--r, 0deg) + 3deg));
   }
 }
+/* El ala del login: sube un poco y se inclina, como planeando. Gira desde donde cuelga la persona (abajo al centro). */
+@utility vuelo {
+  animation: vuelo 9s ease-in-out infinite alternate;
+  transform-origin: 50% 96%;
+}
+@keyframes vuelo {
+  from {
+    transform: translateY(0) rotate(0deg);
+  }
+  to {
+    transform: translateY(-1.2%) rotate(-1.2deg);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .bob,
   .sway {
     animation: none;
     transform: rotate(var(--r, 0deg));
+  }
+  .vuelo {
+    animation: none;
   }
 }
 
