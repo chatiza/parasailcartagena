@@ -336,7 +336,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <aside className={cx('fixed inset-y-0 left-0 z-20 hidden flex-col border-r border-white/10 bg-navy text-white transition-[width] duration-200 lg:flex', collapsed ? 'w-[4.5rem] px-2 py-3' : 'w-64 p-3')}>
         {/* Marca y el botón para contraer o expandir el menú. */}
         <div className={cx('flex shrink-0 items-center pb-3 [@media(max-height:700px)]:pb-2', collapsed ? 'flex-col gap-2' : 'gap-2.5 px-1')}>
-          <img src="/brand/parasail-paracaidas-96.webp" alt="Parasail Cartagena" width={96} height={69} className="size-9 shrink-0 rounded-xl bg-white object-contain p-1" />
+          <img src="/brand/parasail-paracaidas-96.webp" alt="Parasail Cartagena" width={96} height={72} className="size-9 shrink-0 rounded-xl bg-white object-contain p-1" />
           {!collapsed && (
             <div className="min-w-0 flex-1 leading-tight">
               <p className="truncate text-[13px] font-bold tracking-tight text-white">Parasail Cartagena</p>
@@ -407,7 +407,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <button type="button" onClick={() => setMenu(true)} aria-label="Abrir menú" className="grid size-10 shrink-0 place-items-center rounded-full text-navy hover:bg-navy/10 lg:hidden">
               <Menu className="size-5" />
             </button>
-            <img src="/brand/parasail-cartagena-positivo.webp" alt="" width={640} height={388} className="h-9 w-auto max-[359px]:hidden lg:hidden" />
+            <img src="/brand/parasail-cartagena-positivo.webp" alt="" width={640} height={539} className="h-10 w-auto max-[359px]:hidden lg:hidden" />
             <span className="hidden font-brand text-lg text-navy lg:inline">{entries.find((e) => e.id === current.group)?.label ?? current.label}</span>
             <span className="ml-1 hidden items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3 py-1 text-xs font-extrabold text-deep ring-2 ring-navy/15 lg:inline-flex">
               <Sun className="size-3.5 shrink-0 text-crab" aria-hidden /> Hoy · {day(todayIso(), false)}
@@ -484,7 +484,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="flex h-full w-72 max-w-[85vw] flex-col bg-navy p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-white shadow-xl" role="dialog" aria-modal="true" aria-label="Menú">
             <div className="flex shrink-0 items-center justify-between px-2 pb-2 pt-1">
               <div className="flex items-center gap-2.5">
-                <img src="/brand/parasail-paracaidas-96.webp" alt="Parasail Cartagena" width={96} height={69} className="size-9 shrink-0 rounded-xl bg-white object-contain p-1" />
+                <img src="/brand/parasail-paracaidas-96.webp" alt="Parasail Cartagena" width={96} height={72} className="size-9 shrink-0 rounded-xl bg-white object-contain p-1" />
                 <div className="min-w-0 text-xs">
                   <p className="truncate text-sm font-semibold text-white">{me.full_name}</p>
                   <p className="font-medium text-white/55">{ROLES[me.role]}</p>

@@ -33,7 +33,7 @@ export const media = {
   heroVideo: slot({
     id: "hero-video",
     src: "/media/video/hero.mp4",
-    poster: "/media/fotos/vuelo-pareja-skyline.jpg",
+    poster: "/media/fotos/vuelo-pareja-skyline-v2.jpg",
     kind: "video",
     alt: "Parasail Cartagena volando sobre el mar Caribe frente a la ciudad",
     brief: {
@@ -45,7 +45,7 @@ export const media = {
   }),
   hero: slot({
     id: "hero",
-    src: "/media/fotos/vuelo-pareja-skyline.jpg",
+    src: "/media/fotos/vuelo-pareja-skyline-v2.jpg",
     kind: "photo",
     alt: "Pareja volando en el parasail de Parasail Cartagena con el skyline de Bocagrande y la ciudad amurallada al fondo",
     focal: "66% 40%",
@@ -266,7 +266,7 @@ export const media = {
   launchVideo: slot({
     id: "lanzamiento-video",
     src: "/media/video/lanzamiento.mp4",
-    poster: "/media/fotos/vuelo-pareja-skyline.jpg",
+    poster: "/media/fotos/vuelo-pareja-skyline-v2.jpg",
     kind: "video",
     alt: "Video de lanzamiento de Parasail Cartagena",
     brief: {

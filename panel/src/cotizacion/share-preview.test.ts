@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = join(__dirname, '..', '..')
-const IMAGE = join(ROOT, 'public', 'og-parasail-cotizacion-v1.jpg')
+const IMAGE = join(ROOT, 'public', 'og-parasail-cotizacion-v2.jpg')
 
 /** Ancho y alto de un JPEG, leídos de su marcador SOF. */
 function jpegInfo(bytes: Uint8Array): { width: number; height: number } | null {

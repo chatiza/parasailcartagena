@@ -1,8 +1,8 @@
 import { site } from "@/config/site";
 
-/** Imagen de vista previa para WhatsApp y redes (ver src/app/og/whatsapp.jpg/route.tsx). */
+/** Imagen de vista previa para WhatsApp y redes (ver src/app/og/parasail-v2.jpg/route.tsx). */
 export const ogImage = {
-  url: "/og/whatsapp.jpg",
+  url: "/og/parasail-v2.jpg",
   width: 1200,
   height: 630,
   type: "image/jpeg",

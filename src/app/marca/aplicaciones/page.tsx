@@ -208,7 +208,7 @@ export default function AplicacionesPage() {
               <div>
                 <p className="display text-2xl text-marino">Foto real del parasail</p>
                 <p className="mx-auto mt-3 max-w-md text-tinta/70">
-                  Este espacio muestra solo fotografía real del parasail oficial. Agrega <code>vuelo-pareja-skyline.jpg</code> o <code>vuelo-pareja-mar.jpg</code> en{" "}
+                  Este espacio muestra solo fotografía real del parasail oficial. Agrega <code>vuelo-pareja-skyline-v2.jpg</code> o <code>vuelo-pareja-mar.jpg</code> en{" "}
                   <code>public/media/fotos/</code>.
                 </p>
               </div>

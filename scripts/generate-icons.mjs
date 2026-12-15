@@ -3,12 +3,15 @@
  * con colores sólidos de marca y fondo transparente:
  *   - src/app/favicon.ico    16, 32 y 48 px (pestaña del navegador, transparente)
  *   - src/app/icon.png       512 px (navegadores modernos, Android, Google; transparente)
- *   - src/app/apple-icon.png 180 px (iPhone/iPad; fondo blanco porque iOS pinta de
- *                            negro cualquier transparencia en la pantalla de inicio)
+ *   - src/app/apple-icon.png 180 px (iPhone/iPad): el ícono de app, solo el isotipo
+ *                            (ala, persona y sol) sobre azul noche, sin letras. Sale de
+ *                            public/brand/logo/parasail-app-icon.png (1024 px, opaco: iOS
+ *                            pinta de negro cualquier transparencia; la versión vectorial
+ *                            está al lado en .svg). iOS redondea las esquinas solo.
  *
  *   node scripts/generate-icons.mjs
  *
- * Fuente: public/brand/logo/parasail-cartagena-paracaidas.png (PNG transparente,
+ * Fuente: public/brand/logo/parasail-paracaidas.png (PNG transparente,
  * extraído del símbolo oficial). Si llega el original vectorial, reemplazar ese
  * archivo y volver a ejecutar.
  */
@@ -18,7 +21,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const source = join(root, "public/brand/logo/parasail-cartagena-paracaidas.png");
+const source = join(root, "public/brand/logo/parasail-paracaidas.png");
 const CLEAR = { r: 0, g: 0, b: 0, alpha: 0 };
 
 /** PNG cuadrado con el paracaídas centrado. `pad` = margen por lado (fracción). */
@@ -69,5 +72,6 @@ console.log("✓ src/app/favicon.ico");
 await writeFile(out("src/app/icon.png"), await square(512, 0.06));
 console.log("✓ src/app/icon.png");
 
-await writeFile(out("src/app/apple-icon.png"), await square(180, 0.14, "#FFFFFF"));
+const appIcon = join(root, "public/brand/logo/parasail-app-icon.png");
+await writeFile(out("src/app/apple-icon.png"), await sharp(appIcon).resize(180, 180, { kernel: "lanczos3" }).png({ compressionLevel: 9 }).toBuffer());
 console.log("✓ src/app/apple-icon.png");

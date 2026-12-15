@@ -1,5 +1,7 @@
 # 01 · Auditoría y análisis del logo oficial
 
+> **Logo anterior.** Este análisis es del logo «Parasail Cartagena». Desde diciembre de 2026 la marca usa un logo nuevo que dice solo «Parasail»; sus archivos están en `public/brand/logo/` con nombres `parasail-*` (ver el README de esa carpeta).
+
 Fuente: hoja oficial entregada por la marca (`public/brand/referencias/logo-hoja-oficial.jpg`). El logo **no se rediseña ni se reinterpreta**: todo el sistema se construye alrededor de él.
 
 ## Anatomía

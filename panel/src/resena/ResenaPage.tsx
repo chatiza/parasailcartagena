@@ -17,7 +17,7 @@ export default function ResenaPage() {
     <div className="min-h-dvh bg-arena font-sans text-ink">
       <header className="waves waves-navy relative overflow-hidden bg-[linear-gradient(180deg,#001f35_0%,#00365a_55%,#00456f_100%)] px-4 pb-12 pt-6 text-center text-white sm:pt-10">
         <div className="relative mx-auto max-w-xl">
-          <img src="/brand/parasail-cartagena-negativo.webp" alt="Parasail Cartagena" width={640} height={376} fetchPriority="high" className="mx-auto h-auto w-36 sm:w-48" />
+          <img src="/brand/parasail-cartagena-negativo.webp" alt="Parasail Cartagena" width={640} height={539} fetchPriority="high" className="mx-auto h-auto w-36 sm:w-48" />
           <h1 className="mt-4 text-balance font-brand text-[2rem] uppercase leading-[0.95] text-white sm:text-[2.8rem]">¿Cómo te fue en Cartagena?</h1>
           <p className="ribbon mt-4">Cuéntales a otros viajeros</p>
         </div>

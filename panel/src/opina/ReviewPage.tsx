@@ -200,7 +200,7 @@ export default function ReviewPage() {
     <div className="waves waves-ocean min-h-dvh bg-ocean pb-10 text-ink">
       <header className="waves waves-navy relative overflow-hidden bg-navy px-4 pb-8 pt-5 text-cream">
         <div className="mx-auto flex max-w-xl items-start gap-3">
-          <img src="/brand/parasail-cartagena-negativo.webp" alt="Parasail Cartagena" width={640} height={376} className="h-14 w-auto shrink-0 sm:h-16" />
+          <img src="/brand/parasail-cartagena-negativo.webp" alt="Parasail Cartagena" width={640} height={539} className="h-16 w-auto shrink-0 sm:h-20" />
           <div className="min-w-0 flex-1 pr-16">
             <span className="ribbon ribbon-sun !px-5 !py-0.5 !text-xs">Tu opinión</span>
             <h1 className="mt-1.5 font-brand text-2xl leading-tight text-white sm:text-3xl">¿Cómo te fue?</h1>

@@ -40,7 +40,8 @@ const color = (c: Omit<BrandColor, "rgb" | "cmyk">): BrandColor => ({ ...c, rgb:
 /**
  * Colores del logo oficial (no se modifican).
  * Valores medidos sobre la hoja oficial de logos (public/brand/referencias/logo-hoja-oficial.jpg)
- * con `npm run brand:colors`. Validar contra el archivo vectorial original y las guías Pantone del proveedor.
+ * con `npm run brand:colors`. El logo nuevo (diciembre de 2026) usa exactamente los mismos colores
+ * del ala, el sol y el logotipo. Validar contra el archivo vectorial original y las guías Pantone del proveedor.
  */
 export const logoColors: BrandColor[] = [
   color({ token: "marino", name: "Azul Marino Logotipo", hex: "#2E3257", role: "Color del logotipo “Parasail”. Institucional: textos de autoridad, botones secundarios, fondos de marca.", source: "logo", pantone: "≈ 2758 C (validar)" }),

@@ -50,7 +50,7 @@ export default function AvailabilityApp() {
     <div className="panel-legible min-h-dvh overflow-x-clip bg-sand/60 text-ink [touch-action:manipulation]">
       <header className="sticky top-0 z-30 border-b-[3px] border-navy bg-navy text-cream">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 md:py-3 lg:px-6">
-          <img src="/brand/parasail-paracaidas-96.webp" alt="Parasail Cartagena" width={96} height={69} className="size-9 shrink-0 rounded-xl bg-white object-contain p-1 md:size-11" />
+          <img src="/brand/parasail-paracaidas-96.webp" alt="Parasail Cartagena" width={96} height={72} className="size-9 shrink-0 rounded-xl bg-white object-contain p-1 md:size-11" />
           <div className="min-w-0 flex-1 leading-tight">
             <p className="truncate text-sm font-extrabold text-white md:text-base">
               {/* En el celular, la sección (con un nombre corto para que no se corte); en el computador, el nombre del panel. */}

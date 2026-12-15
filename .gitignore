@@ -21,6 +21,7 @@ next-env.d.ts
 /public/apple-touch-icon.png
 /public/favicon.png
 /public/favicon-96x96.png
+/public/favicon-32x32.png
 /public/icon-192.png
 /public/icon-512.png
 /public/og-parasail-*.jpg
