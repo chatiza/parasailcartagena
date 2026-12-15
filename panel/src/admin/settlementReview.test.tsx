@@ -73,7 +73,7 @@ const wrap = (props: Partial<Parameters<typeof SettlementReview>[0]> = {}) =>
   render(<AdminProvider me={ADMIN} signOut={() => undefined}><SettlementReview providers={providers} onBack={() => {}} onCreated={() => {}} onLegacy={() => {}} {...props} /></AdminProvider>)
 
 const closingBooking: ClosingBooking = {
-  id: V1, holder_name: 'Vera Uno', holder_phone: '3003000001', holder_document: null, experience_id: 'parasail', plan_name: null, hotel_name: null, lodging: 'Hotel Caribe',
+  id: V1, holder_name: 'Vera Uno', holder_phone: '3003000001', holder_document: null, experience_id: 'parasail', plan_name: null,
   date: '2026-11-20', slot_id: 'manual', start_time: '09:00', adults: 2, children: 0, infants: 0, payable_cop: 400000, advisor_name: 'Ana', sale_channel: 'whatsapp', notes: null,
   attendance_status: 'attended', provider_name: 'Marine Parasail', commission_cop: 200000, commission_status: 'in_settlement', provider_collected_cop: 150000,
 }
@@ -300,7 +300,7 @@ describe('el cierre para el grupo', () => {
     const text = buildClosingReport({ booking: closingBooking, payments: pays, today: TODAY })
     expect(text.split('\n')[0]).toBe('🪂 *RESERVA EN LIQUIDACIÓN*')
     expect(text).toContain('👤 *Vera Uno*')
-    expect(text).toContain('🏨 Hotel Caribe')
+    expect(text).not.toContain('🏨') // Parasail no tiene hospedaje
     expect(text).toContain('✅ Asistió')
     expect(text).toContain('💰 *Pagos del cliente*')
     expect(text).toMatch(/Valor de la reserva: \$\s?400\.000/)

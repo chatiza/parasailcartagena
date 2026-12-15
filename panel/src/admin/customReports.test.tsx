@@ -85,7 +85,7 @@ describe('«Reportes a la medida»: dónde está y quién lo ve', () => {
     render(<AdminApp />)
     expect(await screen.findByRole('heading', { name: 'Reportes a la medida por WhatsApp', level: 1 })).toBeInTheDocument()
     const nav = screen.getByRole('navigation', { name: 'Secciones de WhatsApp' })
-    expect(within(nav).getAllByRole('link').map((l) => l.querySelector('b')?.textContent)).toEqual(['Avisos de ventas', 'Avisos por producto', 'Reporte diario', 'Reportes a la medida', 'Transporte', 'Plantillas'])
+    expect(within(nav).getAllByRole('link').map((l) => l.querySelector('b')?.textContent)).toEqual(['Avisos de ventas', 'Avisos por producto', 'Reporte diario', 'Reportes a la medida', 'Plantillas'])
     expect(within(nav).getByRole('link', { name: /Reportes a la medida/ })).toHaveAttribute('aria-current', 'page')
   })
 

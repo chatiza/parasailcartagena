@@ -1062,7 +1062,7 @@ describe('Anuncios', () => {
       await waitFor(() => expect(window.location.hash).toBe('#/admin/avisos/reporte'))
       expect(await screen.findByRole('heading', { name: 'Reporte diario por WhatsApp', level: 1 })).toBeInTheDocument()
       const nav = screen.getByRole('navigation', { name: 'Secciones de WhatsApp' })
-      expect(within(nav).getAllByRole('link').map((l) => l.getAttribute('href'))).toEqual(['#/admin/avisos', '#/admin/avisos/productos', '#/admin/avisos/reporte', '#/admin/avisos/reportes', '#/admin/avisos/conductores', '#/admin/avisos/plantillas'])
+      expect(within(nav).getAllByRole('link').map((l) => l.getAttribute('href'))).toEqual(['#/admin/avisos', '#/admin/avisos/productos', '#/admin/avisos/reporte', '#/admin/avisos/reportes', '#/admin/avisos/plantillas'])
       expect(within(nav).getByRole('link', { name: /Reporte diario/ })).toHaveAttribute('aria-current', 'page')
       expect(screen.queryByRole('navigation', { name: 'Secciones de Anuncios' })).not.toBeInTheDocument()
     })

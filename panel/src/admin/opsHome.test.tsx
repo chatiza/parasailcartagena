@@ -35,14 +35,11 @@ describe('Resumen del asesor: la agenda y lo que falta por cobrar son cosas dist
       const u = String(url)
       if (init.method === 'POST') {
         calls.push({ url: u, body: init.body ? (JSON.parse(init.body) as Record<string, unknown>) : null })
-        if (u.endsWith('rpc/search_lodgings')) return new Response(JSON.stringify({ ok: true, result: [] }), { status: 200 })
-        if (u.endsWith('rpc/booking_lodging_siblings')) return new Response(JSON.stringify({ ok: true, result: [] }), { status: 200 })
-        if (u.endsWith('rpc/set_booking_lodging')) return new Response(JSON.stringify({ ok: true, result: ['a1'] }), { status: 200 })
         return new Response(JSON.stringify({ ok: true, result: 'p1' }), { status: 200 })
       }
       if (u.endsWith('auth/me')) return new Response(JSON.stringify({ me: { id: 'x', role, full_name: 'Marcela Perez', provider_id: null, provider_name: null } }), { status: 200 })
       if (u.includes('ops-summary')) return new Response(JSON.stringify(summary), { status: 200 })
-      if (u.includes('ops-bookings/')) return new Response(JSON.stringify({ booking: { id: u.split('/').pop(), lodging: 'Hotel Sol Caribe' }, payments: [], changes: [] }), { status: 200 })
+      if (u.includes('ops-bookings/')) return new Response(JSON.stringify({ booking: { id: u.split('/').pop() }, payments: [], changes: [] }), { status: 200 })
       if (u.includes('ops-bookings')) { listCalls.push(u); return new Response(JSON.stringify(later), { status: 200 }) }
       return new Response('{}', { status: 200 })
     })
@@ -113,24 +110,8 @@ describe('Resumen del asesor: la agenda y lo que falta por cobrar son cosas dist
     }
     expect(within(hoja).queryByRole('button', { name: 'Asistió' })).not.toBeInTheDocument()
     expect(hoja).toHaveTextContent('La asistencia se marca desde el día de la actividad.')
-  })
-
-  it('la hoja muestra el hotel y deja cambiarlo ahí mismo', async () => {
-    const user = userEvent.setup()
-    render(<AdminApp />)
-    await user.click(within((await screen.findByRole('heading', { name: 'Agenda' })).closest('section')!).getByRole('button', { name: /Alvaro Rodriguez/ }))
-    const hoja = await screen.findByRole('dialog', { name: 'Alvaro Rodriguez' })
-    expect(await within(hoja).findByText('Recogida: Hotel Sol Caribe')).toBeInTheDocument()
-    await user.click(within(hoja).getByRole('button', { name: /Cambiar/ }))
-    const form = await screen.findByRole('dialog', { name: /Cambiar hotel · Alvaro Rodriguez/ })
-    const input = within(form).getByLabelText('Hotel o alojamiento del cliente')
-    expect(input).toHaveValue('Hotel Sol Caribe')
-    await waitFor(() => expect(calls.some((c) => c.url.endsWith('rpc/booking_lodging_siblings'))).toBe(true))
-    await user.clear(input)
-    await user.type(input, 'Hotel Decameron')
-    await user.click(within(form).getByRole('button', { name: 'Guardar hotel' }))
-    await waitFor(() => expect(calls.filter((c) => c.url.endsWith('rpc/set_booking_lodging')).map((c) => c.body)).toEqual([{ p_booking: 'a1', p_lodging: 'Hotel Decameron', p_others: false }]))
-    expect(await screen.findByText(/la recogida ahora es en/)).toBeInTheDocument()
+    // Parasail no tiene hospedaje ni recogida: la hoja no habla de hotel.
+    expect(hoja).not.toHaveTextContent(/Recogida|hotel/i)
   })
 
   it('una actividad de hoy deja marcar asistencia con botones grandes y lo guarda', async () => {

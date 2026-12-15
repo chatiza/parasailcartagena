@@ -13,8 +13,8 @@ const series = (n: number, from = addDays(TODAY, -(n - 1))) => Array.from({ leng
 const DASH = {
   commercial: { bookings_total: 42, bookings_new: 38, confirmed: 31, pending: 6, cancelled: 3, abandoned: 2, rescheduled: 4, passengers: 96, gross_sales_cop: 8_796_000, discounts_cop: 240_000, net_sales_cop: 8_556_000 },
   financial: { received_in_range_cop: 6_443_000, refunds_in_range_cop: 120_000, collected_on_these_bookings_cop: 6_417_000, balance_pending_cop: 1_368_000, unverified_n: 2, unverified_cop: 520_000, commission_generated_cop: 5_989_000, commission_paid_cop: 3_422_000, commission_in_settlement_cop: 855_000, commission_pending_cop: 1_711_000, expenses_cop: null, operating_result_cop: null, note: '' },
-  // Un solo producto de la web (Parasail) y ventas manuales fuera del catálogo (hotel, otros planes), que no son filtro.
-  by_experience: [{ experience_id: 'hotel', bookings: 13, passengers: 31, sales_cop: 2_566_000 }, { experience_id: 'parasail', bookings: 18, passengers: 40, sales_cop: 4_705_000 }, { experience_id: 'otro', bookings: 2, passengers: 4, sales_cop: 300_000 }],
+  // Un solo producto de la web (Parasail) y ventas manuales fuera del catálogo (otros planes), que no son filtro. Llegan en otro orden: la lista las ordena.
+  by_experience: [{ experience_id: 'otro', bookings: 2, passengers: 4, sales_cop: 300_000 }, { experience_id: 'parasail', bookings: 18, passengers: 40, sales_cop: 4_705_000 }],
   by_provider: [{ provider_id: 'p1', provider_name: 'Marine Parasail', bookings: 24, passengers: 60, sales_cop: 5_304_000, commission_cop: 3_850_000 }, { provider_id: null, provider_name: 'Sin proveedor', bookings: 2, passengers: 4, sales_cop: 684_000, commission_cop: 0 }],
   by_advisor: [{ advisor_id: 'a1', advisor_name: 'Jaider Sánchez', bookings: 11, sales_cop: 3_422_000 }],
   by_origin: [{ origin: 'facebook', bookings: 20, sales_cop: 5_133_000 }],
@@ -120,8 +120,8 @@ describe('Resumen del administrador', () => {
     const user = userEvent.setup()
     await open()
     const porExp = within(screen.getByRole('heading', { name: 'Ventas por experiencia' }).closest('section')!)
-    expect(porExp.getAllByRole('img').map((n) => n.getAttribute('aria-label'))).toEqual([expect.stringMatching(/^Parasail: .*62 % del total$/), expect.stringMatching(/^Hotel: .*34 % del total$/), expect.stringMatching(/^Otros planes \(venta manual\): .*4 % del total$/)])
-    expect(porExp.getAllByRole('button')).toHaveLength(1) // las ventas manuales («hotel», «otro») no son un filtro de la lista
+    expect(porExp.getAllByRole('img').map((n) => n.getAttribute('aria-label'))).toEqual([expect.stringMatching(/^Parasail: .*94 % del total$/), expect.stringMatching(/^Otros planes \(venta manual\): .*6 % del total$/)])
+    expect(porExp.getAllByRole('button')).toHaveLength(1) // las ventas manuales («otro») no son un filtro de la lista
     expect(porExp.getByRole('button', { name: /Parasail/ })).toBeInTheDocument()
     const porProv = within(screen.getByRole('heading', { name: 'Ventas por proveedor' }).closest('section')!)
     expect(porProv.getAllByRole('button')).toHaveLength(1) // «Sin proveedor» no se puede filtrar

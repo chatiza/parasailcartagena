@@ -7,7 +7,6 @@ const EARLY: SlotOption = { id: 'morning', startTime: '05:30', closesHoursBefore
 const EARLY_0630: SlotOption = { id: 'morning', startTime: '06:30', closesHoursBefore: 10.5 }
 const AFTERNOON_1600: SlotOption = { id: 'afternoon', startTime: '16:00', closesHoursBefore: 3 }
 const AFTERNOON_1730: SlotOption = { id: 'afternoon', startTime: '17:30', closesHoursBefore: 3 }
-const WITH_PICKUP: SlotOption = { id: 'night', startTime: '19:00', pickupTime: '17:30', closesHoursBefore: 3 }
 const iso = (ms: number | null) => (ms === null ? null : new Date(ms).toISOString())
 
 describe('cierre de reservas por horario (hora de Colombia, UTC−5)', () => {
@@ -18,9 +17,6 @@ describe('cierre de reservas por horario (hora de Colombia, UTC−5)', () => {
   it('horarios de la tarde: cierran 3 horas antes (4:00 p. m. → 1:00 p. m.; 5:30 p. m. → 2:30 p. m.)', () => {
     expect(iso(slotCutoffMs('2026-10-30', AFTERNOON_1600))).toBe('2026-10-30T18:00:00.000Z') // 13:00 del 30
     expect(iso(slotCutoffMs('2026-10-30', AFTERNOON_1730))).toBe('2026-10-30T19:30:00.000Z') // 14:30 del 30
-  })
-  it('con recogida: se cuenta desde la recogida (5:30 p. m.) → cierra 2:30 p. m.', () => {
-    expect(iso(slotCutoffMs('2026-10-30', WITH_PICKUP))).toBe('2026-10-30T19:30:00.000Z')
   })
   it('el instante exacto del cierre ya no admite reservas; un segundo antes sí', () => {
     const cutoff = slotCutoffMs('2026-10-30', EARLY)!
