@@ -5,7 +5,6 @@ import { AdminProvider, useAdmin } from './context'
 import { Shell, NAV } from './Shell'
 import { Button, Field, Loading, Notice, TextInput } from './ui'
 import { lazyPage, PageBoundary, preloadPages, type LazyPage } from './lazyPage'
-import { CrabyLauncher } from './craby/CrabyLauncher'
 import { LoginSky } from './LoginSky'
 
 // Cada página se descarga al abrirla (y las del rol, después, con el navegador libre): el panel entra mucho más rápido.
@@ -235,7 +234,6 @@ export default function AdminApp() {
       ) : NAV.some((n) => n.roles.includes(state.me.role)) ? (
         <Shell>
           <Pages />
-          <CrabyLauncher />
         </Shell>
       ) : (
         // Un rol sin pantallas en este panel (p. ej. una cuenta antigua de Recepción): se dice claro en vez de dejar la pantalla en blanco.
