@@ -5,7 +5,7 @@ import type { CSSProperties } from 'react'
  * Son adorno: se pintan como fondo CSS y quedan fuera del árbol de accesibilidad (no son imágenes de contenido).
  */
 const ART = {
-  paracaidas: { image: 'url(/brand/parasail-cartagena-paracaidas.webp)', ratio: '1600 / 1149' },
+  paracaidas: { image: 'url(/brand/parasail-cartagena-paracaidas.webp)', ratio: '320 / 239' },
   sol: { image: 'radial-gradient(circle at 50% 100%, #f7c304 0 69%, transparent 70%)', ratio: '2 / 1' },
 } as const
 

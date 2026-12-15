@@ -52,9 +52,10 @@ encabezados y la pista hacia la meta; en las tarjetas claras va solo el paracaí
 
 `api/_lib/report-assets.ts` es generado, todo en base64: Instrument Sans 400/600/700 latin en WOFF (`@fontsource/instrument-sans`
 5.3.1; IBM Plex Mono no va porque `@pdf-lib/fontkit` no la puede leer), Archivo Expanded 800 (el TTF de la web:
-`src/app/_fonts/archivo-expanded-800.ttf`) y cuatro PNG reducidos de `public/brand/logo/` de la web: el logo negativo
-(bandas oscuras), el positivo (pie de página), el símbolo negativo y el paracaídas. Para cambiarlos, genera de nuevo esas
-cadenas con los archivos nuevos.
+`src/app/_fonts/archivo-expanded-800.ttf`) y cuatro PNG reducidos del logo del panel (`public/brand/`, el logo nuevo de
+diciembre de 2026): el logo negativo (bandas oscuras), el positivo (pie de página), el símbolo negativo y el paracaídas. Para
+cambiarlos, genera de nuevo esas cadenas con los archivos nuevos (PNG con paleta, 320 px de ancho los logos y 220 px el símbolo
+y el paracaídas).
 
 `api/_lib/report-art.ts` solo nombra los adornos (`simbolo`, `paracaidas`, `sol`); el lienzo (`report-canvas.ts`) dibuja los
 dos primeros como imagen y el medio sol como vector.

@@ -7,9 +7,9 @@ import tailwindcss from '@tailwindcss/vite'
  * Vista previa al compartir un enlace por WhatsApp. Al cambiar una imagen, subir el número del archivo (WhatsApp guarda la vista previa).
  * La cotización va CUADRADA (600×600) y sin texto: WhatsApp muestra la vista previa de los mensajes enviados por la API como un cuadro pequeño.
  */
-const OG_ADMIN_IMAGE = '/og-parasail-admin-v1.jpg'
-const OG_COTIZACION_IMAGE = '/og-parasail-cotizacion-v1.jpg'
-const OG_RESENA_IMAGE = '/og-parasail-resena-v1.jpg'
+const OG_ADMIN_IMAGE = '/og-parasail-admin-v2.jpg'
+const OG_COTIZACION_IMAGE = '/og-parasail-cotizacion-v2.jpg'
+const OG_RESENA_IMAGE = '/og-parasail-resena-v2.jpg'
 
 /**
  * El panel de Parasail Cartagena no es la web pública (esa es el sitio Next.js de la raíz del repositorio): ninguna página se indexa.

@@ -32,7 +32,7 @@ export default function DriverApp() {
     <div className="panel-legible min-h-dvh bg-sand/60 text-ink">
       <header className="sticky top-0 z-30 border-b-[3px] border-navy bg-navy text-cream">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-2.5 md:py-3.5">
-          <img src="/brand/parasail-paracaidas-96.webp" alt="Parasail Cartagena" width={96} height={69} className="size-9 shrink-0 rounded-xl bg-white object-contain p-1 md:size-11" />
+          <img src="/brand/parasail-paracaidas-96.webp" alt="Parasail Cartagena" width={96} height={72} className="size-9 shrink-0 rounded-xl bg-white object-contain p-1 md:size-11" />
           <div className="min-w-0 flex-1 leading-tight">
             <p className="truncate text-sm font-extrabold text-white md:text-lg">{current.label}</p>
             <p className="truncate text-xs font-bold text-sea md:text-sm"><span className="hidden sm:inline">Conductor · </span>{cap(day(todayIso(), false))}</p>

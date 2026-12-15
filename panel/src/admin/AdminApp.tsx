@@ -50,7 +50,7 @@ function NoAccess({ name, onSignOut }: { name: string; onSignOut: () => void }) 
   return (
     <main className="panel-bg grid min-h-dvh place-items-center p-4">
       <div className="w-full max-w-sm space-y-4 rounded-3xl bg-white p-6 text-center shadow-card">
-        <img src="/brand/parasail-cartagena-positivo.webp" alt="Parasail Cartagena" width={640} height={388} className="mx-auto h-14 w-auto" />
+        <img src="/brand/parasail-cartagena-positivo.webp" alt="Parasail Cartagena" width={640} height={539} className="mx-auto h-14 w-auto" />
         <h1 className="font-brand text-xl uppercase text-navy">Sin pantallas para tu usuario</h1>
         <p className="text-sm text-slate-600">
           {name ? `${name.split(' ')[0]}, tu` : 'Tu'} usuario no tiene un rol con acceso a este panel. Pídele al administrador que te asigne uno en Usuarios.
@@ -92,7 +92,7 @@ function Login({ onIn }: { onIn: (me: Me) => void }) {
       </div>
       <form onSubmit={submit} className="relative m-auto w-full max-w-sm space-y-4 rounded-[2rem] bg-white px-5 pb-6 pt-6 shadow-2xl ring-1 ring-black/5 sm:px-7 sm:pb-7">
         <div className="flex flex-col items-center text-center">
-          <img src="/brand/parasail-cartagena-positivo.webp" alt="Parasail Cartagena" width={640} height={388} className="h-24 w-auto sm:h-28" />
+          <img src="/brand/parasail-cartagena-positivo.webp" alt="Parasail Cartagena" width={640} height={539} className="h-24 w-auto sm:h-28" />
           <p className="mt-4 font-mono text-[0.72rem] font-medium uppercase tracking-[0.14em] text-azul">Panel de reservas</p>
           <h1 className="mt-1 font-brand text-[1.55rem] uppercase leading-tight text-navy">¡Hola, equipo!</h1>
         </div>
