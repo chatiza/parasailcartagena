@@ -13,6 +13,19 @@ solo el isotipo (ala + piloto + sol) y la palabra **Parasail**, sin "CARTAGENA" 
 El logo está centrado y dimensionado para el recorte circular de Instagram, Facebook, WhatsApp y TikTok:
 ningún punto del logo pasa del 90 % del radio del círculo.
 
+## Portada de Facebook
+
+| Archivo | Uso |
+|---|---|
+| `parasail-portada-facebook.png` | Principal. Claim "Cartagena se vive desde el cielo." + "Reserva directa por WhatsApp" a la izquierda, logo a la derecha. |
+| `parasail-portada-facebook-solo-logo.png` | Alternativa limpia: solo el logo centrado. |
+
+Tamaño 1640×720 (el doble de 820×360). Facebook recorta arriba y abajo en computador (se ve 820×312) y los lados
+en celular (se ve 640×360): todo el contenido está dentro de la zona que se ve en ambos. La esquina inferior
+izquierda queda libre porque ahí se superpone la foto de perfil. Subir como PNG para que el texto no se pixele.
+
+Tipografías: Archivo Expanded 800 (claim) e IBM Plex Mono 500 (etiqueta), las del sistema de marca.
+
 Colores: Azul Vela `#015CA2`, Turquesa `#4DB7CD`, Lima `#9DCE3C`, Sol `#F7C304`, piloto `#C8C9CB` (sobre azul) o
 Gris Cabo `#B4B4B4` (sobre blanco).
 
