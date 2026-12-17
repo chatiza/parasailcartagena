@@ -58,10 +58,13 @@ export const site = {
     city: "Cartagena de Indias",
     region: "Bolívar",
     country: "CO",
-    meetingPointName: null as string | null,
+    /** Muelle de salida (lo confirmó la operación el 17-dic-2026). */
+    meetingPointName: "Muelle de los Pegasos" as string | null,
+    /** Dónde se vuela (lo confirmó la operación el 17-dic-2026). */
+    flightArea: "Frente a las playas de Castillogrande" as string | null,
     address: null as string | null,
     /** Enlace de Google Maps del punto exacto */
-    mapsUrl: null as string | null,
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Muelle%20de%20los%20Pegasos%2C%20Cartagena" as string | null,
     /** Coordenadas del punto de encuentro (activan el mapa embebido) */
     lat: null as number | null,
     lng: null as number | null,
@@ -83,14 +86,34 @@ export const site = {
   /** Condiciones de operación. Se publican solo cuando están confirmadas. */
   operation: {
     schedule: "Salidas a las 9:00 a. m., 11:00 a. m., 2:00 p. m. y 4:00 p. m." as string | null,
-    flightDuration: null as string | null,
-    totalDuration: null as string | null,
+    /** Las mismas salidas, una por una (chips de /agencias). Deben coincidir con `schedule` y con el panel. */
+    departures: ["9:00 a. m.", "11:00 a. m.", "2:00 p. m.", "4:00 p. m."] as string[],
+    flightDuration: "10 a 13 minutos en el aire" as string | null,
+    totalDuration: "2 horas navegando en lancha por la bahía" as string | null,
     minAge: null as string | null,
     weightLimits: null as string | null,
-    flyersPerFlight: null as string | null,
+    flyersPerFlight: "Hasta 3 personas por vuelo" as string | null,
     priceFrom: null as string | null,
-    includes: [] as string[],
+    /** Confirmado el 16-dic-2026. No incluye hospedaje ni transporte. */
+    includes: [
+      "2 horas navegando en lancha por la bahía",
+      "10 a 13 minutos en el aire",
+      "Hasta 3 personas por vuelo",
+      "Arnés y chaleco salvavidas",
+    ] as string[],
+    notIncluded: ["Hospedaje", "Transporte"] as string[],
     weatherPolicy: null as string | null,
+  },
+
+  /**
+   * Agencias aliadas (página /agencias, 17-dic-2026).
+   * La agencia paga la tarifa neta y vende al precio público; la diferencia es su ganancia.
+   */
+  agencies: {
+    netPriceCop: 220000,
+    salePriceCop: 250000,
+    /** Llave Bre-B para abonos y pagos de agencias. */
+    breB: { key: "0094077303", holder: "Parasail Cartagena" },
   },
 
   /** Opiniones verificadas: enlaces a perfiles públicos. */
@@ -115,6 +138,7 @@ export const whatsappMessages = {
   espera: "Hola Parasail Cartagena, quiero reservar mi vuelo. ¿Qué disponibilidad tienen?",
   group: "Hola Parasail Cartagena, queremos volar en grupo. ¿Nos ayudan con la reserva?",
   location: "Hola Parasail Cartagena, ¿me comparten la ubicación exacta del punto de encuentro?",
+  agencias: "Hola Parasail Cartagena, soy de una agencia y quiero reservar para mis clientes.",
 } as const;
 
 export type WhatsAppContext = keyof typeof whatsappMessages;

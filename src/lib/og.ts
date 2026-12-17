@@ -20,3 +20,12 @@ export const shareText =
         title: "Parasail Cartagena — Cartagena se vive desde el cielo",
         description: site.description,
       };
+
+/** Vista previa del link de /agencias (ver src/app/og/agencias-v1.jpg/route.tsx). */
+export const agenciasOgImage = {
+  url: "/og/agencias-v1.jpg",
+  width: 1200,
+  height: 630,
+  type: "image/jpeg",
+  alt: "Parasail Cartagena para agencias aliadas: tarifa neta, precio de venta, horarios y punto de salida",
+};
