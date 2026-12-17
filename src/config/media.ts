@@ -33,13 +33,15 @@ export const media = {
   heroVideo: slot({
     id: "hero-video",
     src: "/media/video/hero.mp4",
-    poster: "/media/fotos/vuelo-pareja-skyline-v2.jpg",
+    // Primer cuadro del clip: se ve mientras carga, así no salta de una foto a otra.
+    poster: "/media/fotos/hero-video-poster.jpg",
     kind: "video",
-    alt: "Parasail Cartagena volando sobre el mar Caribe frente a la ciudad",
+    alt: "Pareja volando en el parasail de Parasail Cartagena sobre el mar, con la ciudad al fondo",
     brief: {
       shot: "Plano dron lateral, 8–12 s en loop: el parasail oficial sube y se estabiliza con Bocagrande al fondo.",
       light: "Mañana limpia o última hora de la tarde. Cielo azul con nubes altas.",
       lens: "Dron 24 mm equivalente, 4K 25 fps, sin música, máx. 6 MB (H.264 + WebM).",
+      note: "Clip entregado por la marca (17-dic-2026): 7,6 s, 1920 × 1010, sin audio, ~2,3 MB. Trae a la izquierda una franja azul sin nada; el parasail y la pareja están a la derecha.",
     },
     scene: { time: "day", skyline: "both", canopy: "hero", wake: true },
   }),

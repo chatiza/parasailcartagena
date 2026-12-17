@@ -9,14 +9,14 @@ import { site } from "@/config/site";
  * Página de inicio mientras la web completa está en construcción. Una sola pantalla, sin scroll.
  * Ya estamos operando (15-dic-2026): dice que la web está en construcción y que ya se reserva por WhatsApp.
  *
- * Composición dividida para que la foto oficial (pareja volando con Bocagrande
- * y el Centro Histórico) se vea limpia, sin texto encima:
- * - Celular / vertical: foto arriba, bloque de texto en Azul Profundo abajo.
- * - Computador / horizontal: texto a la izquierda, foto a la derecha.
+ * Composición dividida para que el clip del inicio (pareja volando en el parasail
+ * con la ciudad al fondo) se vea limpio, sin texto encima:
+ * - Celular / vertical: clip arriba, bloque de texto en Azul Profundo abajo.
+ * - Computador / horizontal: texto a la izquierda, clip a la derecha.
  * Todos los tamaños dependen de la altura de la pantalla (svh) para que siempre quepa.
- * En celulares bajos (iPhone SE, alto ≤ 700 px) la foto cede espacio al texto para que no se corte.
- * La foto se toma de /public/media/fotos/vuelo-pareja-skyline-v2.jpg (slot "hero");
- * mientras no exista, se muestra la ilustración de marca.
+ * En celulares bajos (iPhone SE, alto ≤ 700 px) el clip cede espacio al texto para que no se corte.
+ * El clip es /public/media/video/hero.mp4 (slot "heroVideo"), encuadrado a la derecha porque ahí están el parasail y
+ * la pareja (a la izquierda trae una franja azul vacía). Mientras no exista, se muestra su póster o la ilustración de marca.
  */
 export function Espera() {
   const ig = site.social.instagram;
@@ -32,9 +32,9 @@ export function Espera() {
       <div className="relative z-0 min-h-0 overflow-hidden fundido-abajo [--fundido:30%] md:landscape:order-2 md:landscape:-ml-[13vw] md:landscape:fundido-izquierda md:landscape:[--fundido:26vw]">
         <div className="absolute inset-0 animate-[colorear_2.6s_var(--ease-vuelo)_.6s_both]">
           <MediaFrame
-            id="hero"
+            id="heroVideo"
             priority
-            className="absolute! inset-0 h-full w-full bg-transparent! [&_img]:object-[71%_50%]! md:landscape:[&_img]:object-[58%_50%]!"
+            className="absolute! inset-0 h-full w-full bg-transparent! [&_:is(img,video)]:object-[94%_50%]! md:landscape:[&_:is(img,video)]:object-[100%_50%]!"
             sizes="(orientation: landscape) 70vw, 100vw"
           />
         </div>
