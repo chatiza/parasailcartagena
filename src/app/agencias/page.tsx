@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { CopyButton } from "@/components/agencias/CopyButton";
 import { Coordinate } from "@/components/brand/graphics";
 import { Logo } from "@/components/brand/Logo";
+import { MediaFrame } from "@/components/media/MediaFrame";
 import { WhatsAppButton, buttonClass } from "@/components/ui/Button";
 import { IconArrowUpRight, IconBoat, IconClock, IconParasail, IconPin, IconUsers, IconVest } from "@/components/ui/icons";
 import { site } from "@/config/site";
@@ -58,15 +58,10 @@ export default function AgenciasPage() {
       <main id="contenido" className="mx-auto max-w-3xl space-y-4 px-4 pb-8 sm:px-6">
         {/* ---------- Foto + título ---------- */}
         <section aria-labelledby="agencias-titulo">
-          <div className="relative aspect-[2/1] overflow-hidden rounded-[1.5rem] bg-bruma sm:aspect-[5/2]">
-            <Image
-              src="/media/fotos/agencias-vuelo-ciudad.jpg"
-              alt="Pareja volando en parasail sobre la bahía de Cartagena, con Bocagrande, la muralla y el Centro Histórico al fondo"
-              fill
-              priority
-              sizes="(min-width: 768px) 720px, 100vw"
-              className="object-cover object-[50%_62%]"
-            />
+          {/* El mismo clip del inicio (slot "heroVideo"), sin sonido y en bucle. En computador el marco tiene la proporción del clip para
+              que no se corte la vela; en celular es más alto y se encuadra a la derecha, donde están la vela y la pareja. */}
+          <div className="relative aspect-[8/5] overflow-hidden rounded-[1.5rem] bg-bruma sm:aspect-[192/101]">
+            <MediaFrame id="heroVideo" priority className="absolute! inset-0 h-full w-full [&_:is(img,video)]:object-[100%_50%]!" sizes="(min-width: 768px) 720px, 100vw" />
           </div>
           <h1 id="agencias-titulo" className="display display-black mt-5 text-[clamp(1.6rem,6.4vw,2.4rem)] text-marino">
             Parasail <span className="text-azul">para agencias</span>

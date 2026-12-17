@@ -14,7 +14,9 @@ import { site } from "@/config/site";
  * - Celular / vertical: clip arriba, bloque de texto en Azul Profundo abajo.
  * - Computador / horizontal: texto a la izquierda, clip a la derecha.
  * Todos los tamaños dependen de la altura de la pantalla (svh) para que siempre quepa.
- * En celulares bajos (iPhone SE, alto ≤ 700 px) el clip cede espacio al texto para que no se corte.
+ * En vertical el bloque de texto toma el alto que necesita y el clip ocupa el resto: con una proporción fija (antes 54/46)
+ * el texto no cabía en celulares con barras del navegador (p. ej. Chrome en iPhone, 430 × 744) y se cortaban el logo arriba
+ * y el correo abajo.
  * El clip es /public/media/video/hero.mp4 (slot "heroVideo"), encuadrado a la derecha porque ahí están el parasail y
  * la pareja (a la izquierda trae una franja azul vacía). Mientras no exista, se muestra su póster o la ilustración de marca.
  */
@@ -23,7 +25,7 @@ export function Espera() {
   return (
     <main
       id="contenido"
-      className="grid h-svh grid-rows-[minmax(0,54fr)_minmax(0,46fr)] max-md:[@media(max-height:700px)]:grid-rows-[minmax(0,43fr)_minmax(0,57fr)] overflow-hidden bg-profundo bg-[linear-gradient(180deg,#00456F_55%,#00365A)] text-espuma md:landscape:grid-cols-[minmax(400px,46fr)_54fr] md:landscape:grid-rows-1 md:landscape:bg-gradient-horizonte"
+      className="grid h-svh grid-rows-[minmax(0,1fr)_auto] overflow-hidden bg-profundo bg-[linear-gradient(180deg,#00456F_55%,#00365A)] text-espuma md:landscape:grid-cols-[minmax(400px,46fr)_54fr] md:landscape:grid-rows-1 md:landscape:bg-gradient-horizonte"
     >
       {/* ---------- Foto ---------- */}
       {/* La foto se disuelve (máscara con curva suave) sobre el fondo Horizonte:
@@ -47,7 +49,7 @@ export function Espera() {
       >
         <Roseton className="pointer-events-none absolute -bottom-[44%] -left-[16%] -z-10 hidden w-[56%] opacity-[.16] md:landscape:block" tone="mono" />
 
-        <div className="flex min-h-0 flex-1 flex-col justify-center">
+        <div className="flex min-h-0 flex-1 flex-col justify-center-safe">
           <div className="animate-[aparecer_1s_var(--ease-vuelo)_.2s_both]">
             <Logo variant="negativo" height={132} priority className="h-[clamp(40px,7svh,64px)]! w-auto! md:landscape:h-[clamp(56px,13svh,132px)]!" />
           </div>
