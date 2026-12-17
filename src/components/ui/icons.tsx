@@ -160,6 +160,26 @@ export const IconWind = ({ size = 24, ...p }: P) => (
   </svg>
 );
 
+export const IconClock = ({ size = 24, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3.2 2" />
+  </svg>
+);
+
+export const IconCopy = ({ size = 24, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <rect x="8.5" y="8.5" width="12" height="12" rx="2.5" />
+    <path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5" />
+  </svg>
+);
+
+export const IconCheck = ({ size = 24, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <path d="m4.5 12.5 4.8 4.8L19.5 7" />
+  </svg>
+);
+
 export const iconSet = {
-  IconParasail, IconBoat, IconVest, IconSun, IconCamera, IconShield, IconChat, IconUsers, IconCompass, IconWind, IconPin, IconWhatsApp, IconInstagram, IconMail, IconPhone, IconArrow, IconPlay,
+  IconParasail, IconBoat, IconVest, IconSun, IconCamera, IconShield, IconChat, IconUsers, IconCompass, IconWind, IconPin, IconWhatsApp, IconInstagram, IconMail, IconPhone, IconArrow, IconPlay, IconClock, IconCopy, IconCheck,
 };
