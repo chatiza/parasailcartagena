@@ -113,7 +113,9 @@ export function prospectFromContact(c: SuperchatContact, today: string = todayIn
   const waHandle = handleOf('whats_app_username')?.id
   const digits = handle('phone').replace(/\D/g, '')
   const phone = digits.length >= 7 && digits.length <= 15 ? `+${digits}` : ''
-  const waUser = handle('whats_app_username').slice(0, 100)
+  // Superchat escribe «unknown» cuando no conoce el usuario: no es un usuario al que se le pueda escribir ni buscar (el chat, `waHandle`, sí sirve).
+  const rawUser = handle('whats_app_username').slice(0, 100)
+  const waUser = /^@?unknown$/i.test(rawUser) ? '' : rawUser
   const part = (x: unknown) => (typeof x === 'string' ? x.trim().slice(0, 120) : '')
   // Mismo criterio que la venta (normalizeDocument, src/admin/format.ts): sin puntos ni espacios; uno que no sirva no se guarda.
   const doc = textValue(attr('document')).replace(/[\s.,-]/g, '').toUpperCase()

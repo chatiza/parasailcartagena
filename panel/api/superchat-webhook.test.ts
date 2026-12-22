@@ -207,6 +207,11 @@ describe('POST /api/superchat-webhook', () => {
     expect(p?.planDate).toBeNull() // «Parasail» no es una fecha
   })
 
+  it('«unknown» (Superchat no conoce el usuario) no se guarda como usuario ni como nombre; su chat sí', () => {
+    const c = { ...baseContact(), first_name: null, last_name: null, handles: [{ id: 'ch_3', type: 'whats_app_username', value: 'unknown' }] }
+    expect(prospectFromContact(c as never, '2099-01-01')).toMatchObject({ name: 'Sin nombre', waUser: '', waHandleId: 'ch_3' })
+  })
+
   it('sin teléfono visible queda el usuario de WhatsApp (y como nombre si no hay otro)', () => {
     const c = { ...baseContact(), first_name: null, last_name: null, handles: [{ id: 'ch_3', type: 'whats_app_username', value: '@anap' }] }
     expect(prospectFromContact(c as never, '2099-01-01')).toMatchObject({ name: '@anap', phone: '', waUser: '@anap' })
