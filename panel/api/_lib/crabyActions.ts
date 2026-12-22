@@ -130,7 +130,7 @@ export function buildActionTools(c: CrabyCtx) {
     name: 'prepare_schedule_followup',
     description:
       'Prepara agendar (o mover) la fecha del próximo seguimiento de un POTENCIAL, sin registrar contacto. Con auto_whatsapp=true, ese día ' +
-      'el sistema le envía solo el recordatorio por WhatsApp (plantilla de recordatorio). La fecha no puede ser después de su llegada.',
+      'el sistema le envía solo el recordatorio por WhatsApp (plantilla de recordatorio). La fecha no puede ser después de su experiencia.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -145,7 +145,7 @@ export function buildActionTools(c: CrabyCtx) {
       const p = await prospectOf(t, input.prospect_id)
       need(p.status === 'open', 'Ese potencial ya está cerrado (vendido o perdido).')
       const date = followupDate(c, input.date, 'date')
-      need(!(typeof p.plan_date === 'string' && date > p.plan_date), `El seguimiento es antes del viaje: llega el ${day(p.plan_date)}.`)
+      need(!(typeof p.plan_date === 'string' && date > p.plan_date), `El seguimiento es antes de la experiencia, que es el ${day(p.plan_date)}.`)
       const auto = input.auto_whatsapp === true
       const who = s(p.holder_name, 60) || 'el potencial'
       return propose(c, 'prospect_reminder', String(p.id), { date, auto },

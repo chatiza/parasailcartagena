@@ -324,7 +324,7 @@ export const ERRORS: Record<string, string> = {
   meta_token_invalid: 'Meta rechazó la llave: venció o no tiene permiso ads_read. Crea una nueva y actualízala en Vercel.',
   meta_rate_limited: 'Meta pidió esperar unos minutos (demasiadas consultas). Intenta de nuevo en un rato.',
   meta_error: 'Meta no respondió bien. Intenta de nuevo en un momento.',
-  date_after_trip: 'El recontacto debe ser antes de la llegada del cliente.',
+  date_after_trip: 'El recontacto debe ser antes de la experiencia del cliente.',
   opted_out: 'Este cliente pidió no recibir mensajes (lista «no contactar»).',
   no_recipient: 'Sin número de WhatsApp: agrega su celular en la ficha.',
   plan_required: 'Escribe el plan.',

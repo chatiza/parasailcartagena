@@ -19,11 +19,12 @@ const baseContact = () => ({
   first_name: 'Ana',
   last_name: 'Pérez',
   handles: [{ id: 'ch_1', type: 'phone', value: '+57 300 111 2233' }, { id: 'ch_2', type: 'mail', value: 'ana@x.co' }, { id: 'ch_3', type: 'whats_app_username', value: '@anap' }],
-  // Por defecto (env.ts) los atributos se buscan por su nombre: Potencial, Selección de experiencia, Fecha y Pasajeros (los ids son de prueba).
+  // Por defecto (env.ts) los atributos se buscan por su nombre: Potencial, Fecha Xperiences, Documento y Pasajeros (los ids son de prueba).
   custom_attributes: [
     { id: 'ca_potencial', name: 'Potencial', type: 'single_select', value: 'SI' },
     { id: 'ca_experiencia', name: 'Selección de experiencia', type: 'single_select', value: 'Parasail' },
-    { id: 'ca_fecha', name: 'Fecha', type: 'dateonly', value: '2099-12-20' },
+    { id: 'ca_fecha', name: 'Fecha Xperiences', type: 'dateonly', value: '2099-12-20' },
+    { id: 'ca_documento', name: 'Documento', type: 'number', value: 1020304050 },
     { id: 'ca_pasajeros', name: 'Pasajeros', type: 'number', value: 4 },
     { id: 'ca_nota', name: 'Nota de seguimiento', type: 'text', value: 'Viene con 2 niños' },
   ],
@@ -78,8 +79,22 @@ describe('POST /api/superchat-webhook', () => {
     expect(calls[0]!.url).toBe(`https://api.superchat.com/v1.0/contacts/${CID}`)
     const rpc = calls.find((c) => c.url.endsWith('rpc/upsert_superchat_prospect'))!
     expect(rpc.body).toEqual({ p_contact: CID, p_name: 'Ana Pérez', p_phone: '+573001112233', p_wa_user: '@anap', p_plan: 'Parasail', p_plan_date: '2099-12-20', p_pax: 4, p_followup: null, p_notes: 'Viene con 2 niños', p_suggested: suggestRecontact('2099-12-20', todayInColombia()).date, p_handle: 'ch_3' })
-    // «Fecha» es la llegada: llega en temporada de fin de año → el recontacto es un mes antes (no mañana).
+    // La fecha es la de la experiencia: es en temporada de fin de año → el recontacto es un mes antes (no mañana).
     expect(rpc.body!.p_suggested).toMatch(/^2099-11-(1\d|20)$/)
+  })
+
+  it('nombre, apellido y documento van aparte; si no se pueden guardar, el potencial igual queda', async () => {
+    expect((await POST(hook({ event: 'contact_updated', contact: { id: CID } }))).status).toBe(200) // el simulado responde 404 al PATCH
+    const patch = calls.find((c) => c.method === 'PATCH')!
+    expect(patch.url).toBe(`https://x.supabase.co/rest/v1/prospects?superchat_contact_id=eq.${CID}`)
+    expect(patch.body).toEqual({ first_name: 'Ana', last_name: 'Pérez', document: '1020304050' })
+    // Sin documento (o uno que no sirve) no se manda: es opcional y no borra el que ya había.
+    calls = []
+    const c = baseContact()
+    c.custom_attributes = c.custom_attributes.filter((a) => a.id !== 'ca_documento')
+    contact = c
+    await POST(hook({ event: 'contact_updated', contact: { id: CID } }))
+    expect(calls.find((x) => x.method === 'PATCH')!.body).toEqual({ first_name: 'Ana', last_name: 'Pérez' })
   })
 
   it('sin «Potencial: SI» no es un potencial: no se guarda nada (aunque tenga experiencia y fecha)', async () => {
@@ -97,7 +112,7 @@ describe('POST /api/superchat-webhook', () => {
   it('«Sí» con tilde o en minúsculas también dispara; los pasajeros escritos como texto se leen', async () => {
     const c = baseContact()
     c.custom_attributes[0]!.value = 'sí'
-    ;(c.custom_attributes[3] as { value: unknown }).value = '6 personas'
+    ;(c.custom_attributes[4] as { value: unknown }).value = '6 personas'
     const p = prospectFromContact(c as never, '2099-01-01')
     expect(p).toMatchObject({ plan: 'Parasail', planDate: '2099-12-20', pax: 6, waUser: '@anap' })
   })
@@ -185,7 +200,7 @@ describe('POST /api/superchat-webhook', () => {
   })
 
   it('los atributos se pueden cambiar por variable de entorno, por id o por nombre', async () => {
-    vi.stubEnv('SUPERCHAT_ATTR_PLAN', 'Fecha') // por nombre
+    vi.stubEnv('SUPERCHAT_ATTR_PLAN', 'Fecha Xperiences') // por nombre
     vi.stubEnv('SUPERCHAT_ATTR_DATE', 'ca_experiencia') // por id
     const p = prospectFromContact(baseContact() as never, '2099-01-01')
     expect(p?.plan).toBe('2099-12-20')

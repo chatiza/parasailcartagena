@@ -33,7 +33,7 @@ describe('calendario de Colombia', () => {
 describe('suggestRecontact', () => {
   const today = '2026-11-17' // martes
 
-  it('sin fecha de llegada: el próximo día hábil', () => {
+  it('sin fecha de experiencia: el próximo día hábil', () => {
     expect(suggestRecontact(null, today).date).toBe('2026-11-18')
     // Sábado 14 nov → domingo 15 y lunes 16 (festivo) se saltan.
     expect(suggestRecontact(null, '2026-11-14').date).toBe('2026-11-17')
@@ -58,7 +58,7 @@ describe('suggestRecontact', () => {
   it('temporada alta: el doble de anticipación', () => {
     const r = suggestRecontact('2026-12-28', today) // 41 días, fin de año → 14 antes
     expect(r).toMatchObject({ date: '2026-12-14', before: 14, season: 'temporada de fin de año' })
-    expect(r.reason).toContain('llega en temporada de fin de año')
+    expect(r.reason).toContain('es en temporada de fin de año')
     // Martes 15 dic: 28 días, temporada → 14 antes = martes 1 dic.
     expect(suggestRecontact('2026-12-15', today).date).toBe('2026-12-01')
   })

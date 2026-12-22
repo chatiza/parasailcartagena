@@ -33,7 +33,7 @@ function byName(name: string | undefined): Kind | null {
   if (!n) return null
   if (PAX.test(n)) return 'pax'
   if (PLAN.test(n)) return 'plan'
-  if (/^(fecha|dia)( de)?( (llegada|viaje|visita))?$/.test(n)) return 'arrival_short'
+  if (/^(fecha|dia)( de)?( (llegada|viaje|visita|experiencia|xperiences))?$/.test(n)) return 'arrival_short'
   return null
 }
 
@@ -74,7 +74,7 @@ export function prospectValue(kind: Kind | null, p: ProspectForTemplate): string
   switch (kind) {
     case 'first_name': return pretty(p.holder_name.trim().split(/\s+/)[0] ?? '')
     case 'name': return pretty(p.holder_name.trim())
-    case 'plan': return p.plan.trim()
+    case 'plan': return p.plan.trim() || 'Parasail' // único producto: Superchat no lo manda
     case 'pax': return p.pax ? String(p.pax) : ''
     case 'arrival_long': return p.plan_date ? dayInWords(p.plan_date, true) : ''
     case 'arrival_short': return p.plan_date ? dayInWords(p.plan_date, false) : ''
@@ -86,5 +86,5 @@ export function prospectValue(kind: Kind | null, p: ProspectForTemplate): string
 export const fillProspectVariables = (t: TemplateForFill, p: ProspectForTemplate): string[] => prospectSources(t).map((k) => prospectValue(k, p))
 
 export const SOURCE_LABEL: Record<Kind, string> = {
-  first_name: 'Nombre', name: 'Nombre completo', plan: 'Experiencia', pax: 'Pasajeros', arrival_long: 'Llegada (con día)', arrival_short: 'Llegada',
+  first_name: 'Nombre', name: 'Nombre completo', plan: 'Experiencia', pax: 'Pasajeros', arrival_long: 'Fecha (con día)', arrival_short: 'Fecha',
 }

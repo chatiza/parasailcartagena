@@ -1,13 +1,13 @@
 /**
  * Calendario de Colombia y el «mejor día para volver a escribirle» a un cliente potencial.
  *
- * La fecha que el asesor guarda en Superchat («Fecha») es el día en que el cliente LLEGA a Cartagena, no el día de contacto. Con ella se propone
+ * La fecha que el asesor guarda en Superchat («Fecha Xperiences») es el día de la EXPERIENCIA, no el día de contacto. Con ella se propone
  * el recontacto:
- *  1. Anticipación según qué tan lejos está la llegada (ver `LEAD_RULES`).
+ *  1. Anticipación según qué tan lejos está la experiencia (ver `LEAD_RULES`).
  *  2. Si llega en temporada alta (puente festivo, Semana Santa, vacaciones de fin y de mitad de año) la anticipación se duplica: los cupos se
  *     agotan antes.
  *  3. Si el día propuesto es domingo o festivo, se adelanta al día hábil anterior (sin pasar de hoy); si ya es hoy, se corre al siguiente hábil
- *     antes de la llegada.
+ *     antes de la experiencia.
  *
  * Los festivos se calculan para cualquier año (Ley 51 de 1983, «Ley Emiliani», y los que dependen de la Pascua). Sin servicios externos: lo usan
  * igual el servidor (webhook de Superchat) y el panel.
@@ -105,7 +105,7 @@ export function highSeason(iso: string): string | null {
   return own ? `festivo (${own})` : null
 }
 
-/** Anticipación base: hasta `upTo` días de la llegada, se le escribe `before` días antes. */
+/** Anticipación base: hasta `upTo` días de la experiencia, se le escribe `before` días antes. */
 export const LEAD_RULES: readonly { upTo: number; before: number }[] = [
   { upTo: 7, before: 1 },
   { upTo: 21, before: 3 },
@@ -116,40 +116,40 @@ export const LEAD_RULES: readonly { upTo: number; before: number }[] = [
 export interface Recontact {
   /** Día sugerido (AAAA-MM-DD). */
   date: string
-  /** Por qué ese día, en palabras («7 días antes de llegar · llega en Semana Santa · se adelantó por el festivo»). */
+  /** Por qué ese día, en palabras («7 días antes de la experiencia · es en Semana Santa · se adelantó por el festivo»). */
   reason: string
-  /** Días antes de la llegada (null si no hay fecha de llegada). */
+  /** Días antes de la experiencia (null si no hay fecha de la experiencia). */
   before: number | null
-  /** Motivo de temporada alta de la llegada, si aplica. */
+  /** Motivo de temporada alta de la experiencia, si aplica. */
   season: string | null
 }
 
-const beforeText = (n: number): string => (n === 0 ? 'el día de llegada' : n === 1 ? 'la víspera de la llegada' : `${n} días antes de llegar`)
+const beforeText = (n: number): string => (n === 0 ? 'el mismo día de la experiencia' : n === 1 ? 'la víspera de la experiencia' : `${n} días antes de la experiencia`)
 
 /**
- * Mejor día para volver a escribirle. `arrival` es la fecha de llegada a Cartagena (puede faltar); `today` el día de hoy en Colombia.
- * Nunca devuelve un día en el pasado ni posterior a la llegada.
+ * Mejor día para volver a escribirle. `arrival` es la fecha de la experiencia (puede faltar); `today` el día de hoy en Colombia.
+ * Nunca devuelve un día en el pasado ni posterior a la experiencia.
  */
 export function suggestRecontact(arrival: string | null | undefined, today: string): Recontact {
-  // Sin fecha de llegada (o ya pasó): el próximo día hábil.
+  // Sin fecha de la experiencia (o ya pasó): el próximo día hábil.
   if (!arrival || arrival < today) {
     let d = plusDays(today, 1)
     for (let i = 0; i < 7 && isRestDay(d); i++) d = plusDays(d, 1)
-    return { date: d, reason: arrival ? 'La fecha de llegada ya pasó: el próximo día hábil' : 'Sin fecha de llegada: el próximo día hábil', before: null, season: null }
+    return { date: d, reason: arrival ? 'La fecha de la experiencia ya pasó: el próximo día hábil' : 'Sin fecha de experiencia: el próximo día hábil', before: null, season: null }
   }
   const lead = daysBetween(today, arrival)
   const season = highSeason(arrival)
-  if (lead <= 1) return { date: today, reason: lead === 0 ? 'Llega hoy: escríbele ya' : 'Llega mañana: escríbele hoy', before: lead, season }
+  if (lead <= 1) return { date: today, reason: lead === 0 ? 'Es hoy: escríbele ya' : 'Es mañana: escríbele hoy', before: lead, season }
 
   const rule = LEAD_RULES.find((r) => lead <= r.upTo)!
   const wanted = season ? rule.before * 2 : rule.before
   const parts: string[] = []
-  // Lo más cerca posible de lo ideal, sin pasar de hoy ni del día de llegada.
+  // Lo más cerca posible de lo ideal, sin pasar de hoy ni del día de la experiencia.
   let date = plusDays(arrival, -Math.min(wanted, lead))
   const original = date
   // Domingo o festivo: un día antes (sin pasar de hoy).
   while (isRestDay(date) && date > today) date = plusDays(date, -1)
-  // Si quedó en hoy y hoy no es buen día, el siguiente hábil antes de la llegada.
+  // Si quedó en hoy y hoy no es buen día, el siguiente hábil antes de la experiencia.
   if (isRestDay(date)) {
     let d = date
     while (isRestDay(d) && d < plusDays(arrival, -1)) d = plusDays(d, 1)
@@ -157,7 +157,7 @@ export function suggestRecontact(arrival: string | null | undefined, today: stri
   }
   const before = daysBetween(date, arrival)
   parts.push(beforeText(before))
-  if (season) parts.push(`llega en ${season}`)
+  if (season) parts.push(`es en ${season}`)
   if (date !== original) {
     const why = holidayName(original) ?? 'domingo'
     parts.push(`se movió por ${why === 'domingo' ? 'ser domingo' : `el festivo (${why})`}`)

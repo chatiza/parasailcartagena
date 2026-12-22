@@ -81,7 +81,7 @@ describe('sugerir respuesta', () => {
     expect(system.text).toContain('- Parasail: $130.000 por persona · 60 min · horarios 05:00, 17:00')
     const user = (params!.messages as { content: string }[])[0]!.content
     expect(user).toContain('Asesor que va a enviar el mensaje: Laura Asesora')
-    expect(user).toContain('- Llega a Cartagena: 2026-12-20')
+    expect(user).toContain('- Fecha de la experiencia: 2026-12-20')
     expect(user).toContain('- Compró Parasail para el 2025-12-21')
     expect(user).toContain('Lo que quiere lograr el asesor con este mensaje: Cerrar la venta')
     // La conversación, en orden y con quién habla; nada de la otra marca.

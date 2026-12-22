@@ -155,7 +155,7 @@ async function recordContext(t: string, kind: AiKind, id: string): Promise<AiCon
         `- Nombre: ${p.holder_name || 'sin nombre'}${p.wa_username ? ` (@${p.wa_username})` : ''}`,
         `- Estado: ${PROSPECT_STATUS[p.status] ?? p.status}${p.followup_date ? ` · seguimiento agendado para ${p.followup_date}` : ''}`,
         p.plan ? `- Le interesa: ${clip(p.plan, 200)}` : '',
-        p.plan_date ? `- Llega a Cartagena: ${p.plan_date}` : '',
+        p.plan_date ? `- Fecha de la experiencia: ${p.plan_date}` : '',
         p.pax ? `- Personas: ${p.pax}` : '',
         p.notes ? `- Nota de Superchat: ${clip(p.notes, 500)}` : '',
         p.note ? `- Nota del equipo: ${clip(p.note, 400)}` : '',

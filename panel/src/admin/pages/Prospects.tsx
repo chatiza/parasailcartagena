@@ -22,7 +22,7 @@ import { Badge, Button, Card, DataTable, DateInWords, Empty, ErrorState, Field, 
 
 export interface Prospect {
   id: string; created_at: string; status: 'open' | 'won' | 'lost'
-  holder_name: string; holder_phone: string; wa_username: string | null; plan: string; plan_date: string | null; pax: number | null; notes: string | null
+  holder_name: string; holder_phone: string; wa_username: string | null; first_name?: string | null; last_name?: string | null; document?: string | null; plan: string; plan_date: string | null; pax: number | null; notes: string | null
   followup_date: string; note: string | null; followups: number; last_contact_at: string | null; closed_at: string | null; booking_id: string | null
   /** El día del recordatorio el servidor envía la plantilla de WhatsApp al cliente. */
   auto_remind?: boolean; reminder_sent_at?: string | null
@@ -152,7 +152,7 @@ function ReminderForm({ p, onDone, onCancel, autoDefault, title = '¿Qué día q
   return (
     <div className="mt-3 space-y-2 rounded-2xl bg-sun/20 p-3 ring-1 ring-sun/50">
       <p className="text-sm font-bold text-ink">{title}</p>
-      {trip && <p className="text-xs text-slate-600">Llega el <b>{day(trip, false)}</b>: el recordatorio tiene que ser antes.</p>}
+      {trip && <p className="text-xs text-slate-600">Su experiencia es el <b>{day(trip, false)}</b>: el recordatorio tiene que ser antes.</p>}
       <div className="flex flex-wrap items-center gap-1.5">
         {quick.map((q) => (
           <button key={q.label} type="button" onClick={() => setDate(q.d)} aria-pressed={date === q.d} className={cx('min-h-9 rounded-full px-3 text-sm font-bold ring-1 ring-inset', date === q.d ? 'bg-deep text-white ring-deep' : 'bg-white text-deep ring-deep/25')}>
@@ -283,14 +283,14 @@ function SendTemplateForm({ p, onSent, onCancel }: { p: Prospect; onSent: (text:
 }
 
 /** Campos de la ficha que se pueden editar (los mismos que acepta update_prospect). */
-type EditForm = { holder_name: string; holder_phone: string; wa_username: string; plan: string; plan_date: string; pax: string; notes: string; note: string; followup_date: string }
+type EditForm = { holder_name: string; holder_phone: string; wa_username: string; plan_date: string; pax: string; notes: string; note: string; followup_date: string }
 const formOf = (p: Prospect): EditForm => ({
-  holder_name: p.holder_name, holder_phone: p.holder_phone, wa_username: p.wa_username ?? '', plan: p.plan, plan_date: p.plan_date ?? '', pax: p.pax ? String(p.pax) : '',
+  holder_name: p.holder_name, holder_phone: p.holder_phone, wa_username: p.wa_username ?? '', plan_date: p.plan_date ?? '', pax: p.pax ? String(p.pax) : '',
   notes: p.notes ?? '', note: p.note ?? '', followup_date: p.followup_date,
 })
 
 /**
- * Ficha del potencial, editable: nombre, contacto, experiencia, llegada, pasajeros, notas y el día del recontacto. Al cambiar la llegada el
+ * Ficha del potencial, editable: nombre, contacto, fecha de la experiencia, pasajeros, notas y el día del recontacto. Al cambiar la fecha el
  * recontacto se vuelve a calcular (se puede cambiar a mano). Lo editado aquí se respeta aunque Superchat vuelva a avisar, salvo que en
  * Superchat cambien ese mismo dato.
  */
@@ -304,7 +304,7 @@ export function EditProspect({ p, onClose, onSaved }: { p: Prospect; onClose: ()
   const setArrival = (v: string) =>
     setF((x) => {
       const next = { ...x, plan_date: v }
-      // Cambió la llegada: el recontacto se recalcula con el calendario de Colombia.
+      // Cambió la fecha: el recontacto se recalcula con el calendario de Colombia.
       if (open && v !== start.plan_date) next.followup_date = suggestRecontact(v || null, today).date
       return next
     })
@@ -327,8 +327,7 @@ export function EditProspect({ p, onClose, onSaved }: { p: Prospect; onClose: ()
             {(id) => <TextInput id={id} inputMode="tel" value={f.holder_phone} maxLength={20} onChange={(e) => set('holder_phone')(e.target.value)} />}
           </Field>
           <Field label="Usuario de WhatsApp">{(id) => <TextInput id={id} value={f.wa_username} maxLength={100} onChange={(e) => set('wa_username')(e.target.value)} />}</Field>
-          <Field label="Experiencia">{(id) => <TextInput id={id} value={f.plan} maxLength={200} onChange={(e) => set('plan')(e.target.value)} />}</Field>
-          <Field label="Llega a Cartagena el">
+          <Field label="Fecha de la experiencia">
             {(id) => <DateField id={id} value={f.plan_date} min="2020-01-01" onChange={(v) => setArrival(v ?? '')} placeholder="Sin fecha" clearable />}
           </Field>
           <Field label="Pasajeros">
@@ -545,6 +544,7 @@ export function ProspectCard({ p, onChanged }: { p: Prospect; onChanged: () => v
         <div className="min-w-0">
           <p className="font-brand text-lg leading-tight text-navy"><CustomerName name={p.holder_name} phone={p.holder_phone} /></p>
           {(p.holder_phone || p.wa_username) && <p className="text-xs font-semibold text-slate-600">{[p.holder_phone, p.wa_username].filter(Boolean).join(' · ')}</p>}
+          {p.document && <p className="text-xs text-slate-600">Documento {p.document}</p>}
         </div>
         <div className="flex items-center gap-1.5">
           {late && <Badge tone="danger">Atrasado {relativeDay(p.followup_date)}</Badge>}
@@ -558,10 +558,10 @@ export function ProspectCard({ p, onChanged }: { p: Prospect; onChanged: () => v
       </div>
       <OwnerLine p={p} onChanged={onChanged} />
       <p className="mt-1.5 text-sm">
-        {p.plan ? <b className="rounded-full bg-lagoon/30 px-2 py-0.5 font-extrabold text-navy">{p.plan}</b> : <span className="text-slate-600">Experiencia sin definir</span>}
-        {p.pax && <span className="text-slate-600"> · {p.pax} {p.pax === 1 ? 'pasajero' : 'pasajeros'}</span>}
+        {p.plan ? <b className="rounded-full bg-lagoon/30 px-2 py-0.5 font-extrabold text-navy">{p.plan}</b> : null}
+        {p.pax && <span className="text-slate-600">{p.plan ? ' · ' : ''}{p.pax} {p.pax === 1 ? 'pasajero' : 'pasajeros'}</span>}
         {p.plan_date && (
-          <span className="text-slate-600"> · llega el <b>{day(p.plan_date, false)}</b> ({relativeDay(p.plan_date)})</span>
+          <span className="text-slate-600">{p.plan || p.pax ? ' · ' : ''}experiencia el <b>{day(p.plan_date, false)}</b> ({relativeDay(p.plan_date)})</span>
         )}
       </p>
       {p.notes && <p className="mt-1.5 flex gap-1.5 text-sm text-slate-600"><MessageCircle className="mt-0.5 size-4 shrink-0 text-navy/50" aria-label="Nota de Superchat" />{p.notes}</p>}
@@ -578,7 +578,7 @@ export function ProspectCard({ p, onChanged }: { p: Prospect; onChanged: () => v
           {quotes.length > 1 && <span className="text-slate-600">y {quotes.length - 1} más</span>}
         </p>
       )}
-      {/* Recontacto sugerido según la llegada y el calendario de Colombia. */}
+      {/* Recontacto sugerido según la fecha de la experiencia y el calendario de Colombia. */}
       <p className="mt-1.5 flex items-start gap-1.5 text-xs text-slate-600">
         <Sparkles className="mt-px size-3.5 shrink-0 text-navy/60" aria-hidden />
         {sug.date === p.followup_date ? (
@@ -699,7 +699,7 @@ function Agenda({ q, owner, names }: { q: string; owner: string; names: Map<stri
       {rows.length === 0 && (
         <Empty
           title={q || owner ? 'Nadie con esa búsqueda' : 'No hay seguimientos pendientes'}
-          hint={q ? undefined : 'En Superchat, marca «Potencial: SI» en el contacto (con experiencia, llegada y pasajeros).'}
+          hint={q ? undefined : 'En Superchat, marca «Potencial: SI» en el contacto (con «Fecha Xperiences» y «Pasajeros»).'}
         />
       )}
       {/*
@@ -741,7 +741,7 @@ function Closed({ status, q, owner, names }: { status: 'won' | 'lost'; q: string
   const [editing, setEditing] = useState<Prospect | null>(null)
   const cols: Col<Prospect>[] = [
     { key: 'who', header: 'Cliente', mobile: 'title', wrap: true, render: (p) => <span className="block min-w-[9rem]"><CustomerName name={p.holder_name} phone={p.holder_phone} className="font-extrabold text-navy" /><span className="block text-xs font-semibold text-slate-600">{p.holder_phone}</span></span> },
-    { key: 'plan', header: 'Experiencia', mobile: 'subtitle', wrap: true, render: (p) => `${p.plan || '—'}${p.plan_date ? ` · llega ${day(p.plan_date, false)}` : ''}${p.pax ? ` · ${p.pax} pax` : ''}` },
+    { key: 'plan', header: 'Fecha y pasajeros', mobile: 'subtitle', wrap: true, render: (p) => [p.plan, p.plan_date ? day(p.plan_date, false) : '', p.pax ? `${p.pax} pax` : ''].filter(Boolean).join(' · ') || '—' },
     { key: 'closed', header: status === 'won' ? 'Vendido' : 'Cerrado', sort: 'closed', render: (p) => stamp(p.closed_at) },
     ...(status === 'lost' ? [{ key: 'reason', header: 'Motivo', render: (p: Prospect) => (p.lost_reason ? LOST_REASON[p.lost_reason] ?? p.lost_reason : '—') }] : []),
     { key: 'owner', header: 'Lo atendió', render: (p) => (p.owner_id ? names.get(p.owner_id) ?? '—' : '—') },
@@ -797,12 +797,12 @@ export default function Prospects() {
     <>
       <PageTitle
         title="Clientes potenciales"
-        sub="Llegan de Superchat con «Potencial: SI». El sistema propone cuándo escribirles según su llegada a Cartagena."
+        sub="Llegan de Superchat con «Potencial: SI». El sistema propone cuándo escribirles según la fecha de su experiencia."
         actions={<RefreshButton onClick={() => setNonce((n) => n + 1)} />}
       />
       <FilterBar>
         <Segmented label="Qué potenciales ver" value={tab} onChange={setTab} options={[...TABS]} />
-        <SearchInput label="Buscar por nombre, teléfono o experiencia" value={text} onChange={(e) => setText(e.target.value)} placeholder="Buscar cliente o experiencia" />
+        <SearchInput label="Buscar por nombre o teléfono" value={text} onChange={(e) => setText(e.target.value)} placeholder="Buscar cliente" />
         {/* El asesor solo ve los suyos: el filtro «de quién» es del administrador. */}
         {me.role === 'admin' && (
           <Select aria-label="De quién" value={owner} onChange={(e) => setOwner(e.target.value)} className="sm:w-auto">

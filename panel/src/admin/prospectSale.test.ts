@@ -56,7 +56,7 @@ describe('datos para el formulario', () => {
   it('«Registrar venta»: nombre, celular, producto con su precio, horario único y pasajeros como adultos', () => {
     expect(salePrefillOf(base, PRODUCTS)).toEqual({
       prospect: { id: 'p1', name: 'Ana Pérez', plan: 'Cabalgata', planDate: '2030-01-20', pax: 4, notes: null },
-      first: 'Ana', last: 'Pérez', phone: '3001112233', productId: 'cab', price: '130000', time: '', adults: 4,
+      first: 'Ana', last: 'Pérez', phone: '3001112233', productId: 'cab', price: '130000', time: '', adults: 4, date: '2030-01-20', document: '',
     })
     expect(salePrefillOf({ ...base, plan: 'Paddle' }, PRODUCTS)).toMatchObject({ productId: 'pad', price: '210000', time: '18:15' })
     // Sin experiencia reconocida, sin pasajeros y sin nombre: el asesor elige y escribe.
@@ -69,6 +69,23 @@ describe('datos para el formulario', () => {
     expect(q.items!.map((i) => [i.productId, i.name, i.price, i.time, i.adults])).toEqual([['cab', 'Cabalgata', '130000', '', 4], ['vam', 'Velero al amanecer', '150000', '05:00', 4]])
     const none = quotePrefillOf({ ...base, plan: 'Snorkel', pax: 2 }, PRODUCTS)
     expect(none.items!.map((i) => [i.productId, i.adults])).toEqual([['', 2]])
+  })
+
+  it('sin experiencia (Parasail solo pide fecha y personas): usa el único producto; con varios no adivina', () => {
+    const one = [{ id: 'par', name: 'Parasail', price_cop: 250000, times: ['09:00', '11:00'] }]
+    expect(salePrefillOf({ ...base, plan: '' }, one)).toMatchObject({ productId: 'par', price: '250000', time: '', adults: 4 })
+    expect(quotePrefillOf({ ...base, plan: '' }, one).items!.map((i) => [i.productId, i.price, i.adults])).toEqual([['par', '250000', 4]])
+    expect(salePrefillOf({ ...base, plan: '' }, PRODUCTS)).toMatchObject({ productId: '' })
+  })
+
+  it('nombre y apellido de Superchat, documento y fecha pasan a la venta y a la cotización; una fecha pasada no', () => {
+    const p = { ...base, holder_name: 'Ana María Pérez', first_name: 'Ana María', last_name: 'Pérez', document: '1020304050' }
+    expect(salePrefillOf(p, PRODUCTS)).toMatchObject({ first: 'Ana María', last: 'Pérez', document: '1020304050', date: '2030-01-20' })
+    const q = quotePrefillOf(p, PRODUCTS)
+    expect(q).toMatchObject({ first: 'Ana María', last: 'Pérez', document: '1020304050' })
+    expect(q.items![0]!.date).toBe('2030-01-20')
+    // Corregido en la ficha del panel: manda la ficha. Sin documento queda vacío (es opcional).
+    expect(quotePrefillOf({ ...p, holder_name: 'Luisa Gómez', document: null, plan_date: '2020-01-01' }, PRODUCTS)).toMatchObject({ first: 'Luisa', last: 'Gómez', document: '', items: [{ date: '' }] })
   })
 
   it('«Cotizar» a quien escribe sin mostrar su número: su usuario de WhatsApp y su chat de Superchat', () => {

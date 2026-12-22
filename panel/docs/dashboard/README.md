@@ -227,9 +227,11 @@ Cuando un cliente escribe por WhatsApp y dice que le interesa una experiencia pa
 | Atributo en Superchat | Id | Para qué |
 |---|---|---|
 | **Potencial** | `ca_…` | **Disparador**: cuando dice **SI** y se guarda el contacto, pasa al panel. Con otro valor (o vacío) no se guarda nada. |
-| Selección de experiencia | `ca_…` | Parasail. |
-| Fecha | `ca_…` | Día en que el cliente **llega a Cartagena** (acepta «solo fecha», «fecha y hora» o texto 20/12/2026, 20/12). Con ella se calcula el recontacto. |
+| Fecha Xperiences | `ca_…` (`SUPERCHAT_ATTR_DATE`) | Día de la **experiencia** (el vuelo): al vender o cotizar ya va puesto en la fecha de la actividad (acepta «solo fecha», «fecha y hora» o texto 20/12/2026, 20/12). Con ella se calcula el recontacto. |
 | Pasajeros | `ca_…` | Cuántos van. |
+| Documento | `ca_…` (`SUPERCHAT_ATTR_DOCUMENT`) | Opcional: pasa a la venta y a la cotización. Requiere la migración `20270313000000_prospect_document.sql`. |
+
+La experiencia **no se pide**: Parasail es un solo producto. *Vender* y *Cotizar* eligen solos el único producto del catálogo y las plantillas que lo nombran dicen «Parasail».
 
 Nombre, apellido, teléfono y usuario de WhatsApp salen del mismo contacto (`first_name`, `last_name`, `handles`). Opcionales: si se crean en Superchat los atributos «Fecha de seguimiento» y «Nota de seguimiento», también se usan.
 

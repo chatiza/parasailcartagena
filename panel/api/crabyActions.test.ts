@@ -122,7 +122,7 @@ describe('Cometa prepara acciones (no las hace)', () => {
     ])
     const res = toolResult()
     expect(res).toContain('no puede ser en el pasado')
-    expect(res).toContain('El seguimiento es antes del viaje')
+    expect(res).toContain('El seguimiento es antes de la experiencia')
     expect(res).toContain('ya lo tiene otra persona')
     expect(res).toContain('hace falta una nota')
     expect(res).toContain('prospect_id no es un id válido')

@@ -135,7 +135,7 @@ describe('potenciales de Superchat', () => {
     expect(calls.some((c) => c.url.endsWith('rpc/set_prospect_status'))).toBe(false)
   })
 
-  it('«Vender» → «Registrar venta»: el formulario llega lleno, la llegada se sugiere y la venta queda enlazada al potencial', async () => {
+  it('«Vender» → «Registrar venta»: el formulario llega lleno, con la fecha de la experiencia, y la venta queda enlazada al potencial', async () => {
     const user = userEvent.setup()
     render(<AdminApp />)
     const card = (await screen.findByText('Ana Pérez')).closest('li')!
@@ -149,8 +149,7 @@ describe('potenciales de Superchat', () => {
     expect(screen.getByLabelText(/Número de celular/)).toHaveValue('3001112233')
     await waitFor(() => expect(screen.getByLabelText(/^Producto$/)).toHaveValue('prod-cab'))
     expect(screen.getByText(/4 personas ×/)).toBeInTheDocument()
-    // La fecha de la actividad no se llena sola (el cliente dijo cuándo LLEGA): se ofrece con un clic.
-    await user.click(screen.getByRole('button', { name: /usar ese día/ }))
+    // La fecha de la experiencia ya viene puesta: no hay que elegirla.
     await user.click(screen.getByRole('button', { name: /^Guardar venta/ }))
 
     expect(await screen.findByText('Venta registrada')).toBeInTheDocument()
@@ -171,7 +170,6 @@ describe('potenciales de Superchat', () => {
     await user.click(within(card).getByRole('button', { name: /^Vender$/ }))
     await user.click(within(card).getByRole('button', { name: /Registrar venta/ }))
     await waitFor(() => expect(screen.getByLabelText(/^Producto$/)).toHaveValue('prod-cab'))
-    await user.click(screen.getByRole('button', { name: /usar ese día/ }))
     await user.click(screen.getByRole('button', { name: /^Guardar venta/ }))
     expect(await screen.findByText('Venta registrada')).toBeInTheDocument()
     expect(screen.getByText(/no se pudo pasar a Vendidos/)).toBeInTheDocument()
@@ -247,7 +245,7 @@ describe('potenciales de Superchat', () => {
     render(<AdminApp />)
     const card = (await screen.findByText('Ana Pérez')).closest('li')!
     const sug = suggestRecontact(addDays(today, 20), today)
-    expect(within(card).getByText(/llega el/)).toBeInTheDocument()
+    expect(within(card).getByText(/experiencia el/)).toBeInTheDocument()
     await user.click(within(card).getByRole('button', { name: 'Usar esa fecha' }))
     await waitFor(() => expect(calls.find((c) => c.url.endsWith('rpc/update_prospect'))?.body).toEqual({ p_id: P1, p_patch: { followup_date: sug.date } }))
   })
@@ -257,10 +255,12 @@ describe('potenciales de Superchat', () => {
     render(<AdminApp />)
     await user.click(await screen.findByRole('button', { name: 'Editar la ficha de Ana Pérez' }))
     const dialog = await screen.findByRole('dialog')
-    const plan = within(dialog).getByLabelText('Experiencia')
-    await user.clear(plan)
-    await user.type(plan, 'Velero')
+    // Un solo producto: la ficha no pide la experiencia.
+    expect(within(dialog).queryByLabelText('Experiencia')).toBeNull()
+    const pax = within(dialog).getByLabelText('Pasajeros')
+    await user.clear(pax)
+    await user.type(pax, '6')
     await user.click(within(dialog).getByRole('button', { name: /Guardar ficha/ }))
-    await waitFor(() => expect(calls.find((c) => c.url.endsWith('rpc/update_prospect'))?.body).toEqual({ p_id: P1, p_patch: { plan: 'Velero' } }))
+    await waitFor(() => expect(calls.find((c) => c.url.endsWith('rpc/update_prospect'))?.body).toEqual({ p_id: P1, p_patch: { pax: 6 } }))
   })
 })
