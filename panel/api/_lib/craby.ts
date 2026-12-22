@@ -220,9 +220,9 @@ export function buildTools(c: CrabyCtx, products: string[]) {
       out.push(`Potenciales abiertos (${pros?.total ?? 0}):`)
       for (const r of pros?.rows ?? []) {
         const id = String(r.id)
-        c.card({ kind: 'potencial', id, title: str(r.holder_name, 60) || 'Sin nombre', subtitle: `${str(r.plan, 50) || 'Sin plan'}${r.plan_date ? ` · llega ${day(r.plan_date).split(' (')[0]}` : ''}`, href: '#/admin/potenciales' })
+        c.card({ kind: 'potencial', id, title: str(r.holder_name, 60) || 'Sin nombre', subtitle: `${str(r.plan, 50) || 'Sin plan'}${r.plan_date ? ` · experiencia ${day(r.plan_date).split(' (')[0]}` : ''}`, href: '#/admin/potenciales' })
         out.push(`- id ${id} · ${str(r.holder_name, 60) || 'sin nombre'} · cel ${str(r.holder_phone, 20)} · le interesa: ${str(r.plan, 80) || '—'}`
-          + (r.plan_date ? ` · llega ${day(r.plan_date)}` : '') + (r.pax ? ` · ${num(r.pax)} pers` : '')
+          + (r.plan_date ? ` · experiencia ${day(r.plan_date)}` : '') + (r.pax ? ` · ${num(r.pax)} pers` : '')
           + (r.followup_date ? ` · seguimiento ${day(r.followup_date)}` : '') + ` · ${num(r.followups)} seguimientos`
           + (r.note ? ` · nota: ${str(r.note, 120)}` : ''))
       }
@@ -281,7 +281,7 @@ export function buildTools(c: CrabyCtx, products: string[]) {
         })),
         ...((d.quotes ?? []).length ? [] : ['- (ninguna)']),
         'Potenciales (WhatsApp):',
-        ...((d.prospects ?? []).slice(0, 4).map((p) => `- id ${String(p.id)} · ${p.status === 'open' ? 'abierto' : p.status === 'won' ? 'compró' : 'perdido'} · ${str(p.plan, 80) || 'sin plan'}${p.plan_date ? ` · llega ${day(p.plan_date)}` : ''}${p.followup_date ? ` · seguimiento ${day(p.followup_date)}` : ''}`)),
+        ...((d.prospects ?? []).slice(0, 4).map((p) => `- id ${String(p.id)} · ${p.status === 'open' ? 'abierto' : p.status === 'won' ? 'compró' : 'perdido'} · ${str(p.plan, 80) || 'sin plan'}${p.plan_date ? ` · experiencia ${day(p.plan_date)}` : ''}${p.followup_date ? ` · seguimiento ${day(p.followup_date)}` : ''}`)),
         ...((d.prospects ?? []).length ? [] : ['- (ninguno)']),
         ...((d.leads ?? []).length ? ['Reservas web sin pagar:', ...(d.leads ?? []).slice(0, 3).map((l) => `- ${str(l.summary, 120)} · ${money(num(l.total_cop))} · ${day(l.created_at)} · ${str(l.status, 20)}`)] : []),
       ]
@@ -447,7 +447,7 @@ export function buildTools(c: CrabyCtx, products: string[]) {
       const prospectLine = (p: Row): string => {
         const id = String(p.id)
         c.card({ kind: 'potencial', id, title: str(p.holder_name, 60) || 'Sin nombre', subtitle: `${str(p.plan, 50) || 'Sin plan'}${p.followup_date ? ` · seguimiento ${day(p.followup_date).split(' (')[0]}` : ''}`, tone: typeof p.followup_date === 'string' && p.followup_date < c.today ? 'danger' : 'info', href: '#/admin/potenciales' })
-        return `- id ${id} · ${str(p.holder_name, 60) || 'sin nombre'} · ${str(p.plan, 80) || 'sin plan'}${p.plan_date ? ` · llega ${day(p.plan_date)}` : ''}${p.pax ? ` · ${num(p.pax)} pers` : ''}` +
+        return `- id ${id} · ${str(p.holder_name, 60) || 'sin nombre'} · ${str(p.plan, 80) || 'sin plan'}${p.plan_date ? ` · experiencia ${day(p.plan_date)}` : ''}${p.pax ? ` · ${num(p.pax)} pers` : ''}` +
           `${p.followup_date ? ` · seguimiento ${day(p.followup_date)}${p.followup_date < c.today ? ' (ATRASADO)' : ''}` : ''} · ${num(p.followups)} seguimientos${p.owner_name ? ` · de ${str(p.owner_name, 40)}` : ''}${p.note ? ` · nota: ${str(p.note, 100)}` : ''}`
       }
       return [

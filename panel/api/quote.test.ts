@@ -185,6 +185,28 @@ describe('enlace del cliente (/q/<enlace>)', () => {
     expect(doc.getPageCount()).toBe(1)
   })
 
+  it('con el vuelo, el PDF lleva el enlace al mapa del punto de salida (también la reserva); sin el vuelo, no', async () => {
+    const mapLinks = async () => {
+      const doc = await PDFDocument.load(new Uint8Array(await (await get(`t=${TOKEN}&format=pdf`)).arrayBuffer()))
+      return doc.context.enumerateIndirectObjects().filter(([, o]) => o.toString().includes('Muelle%20de%20los%20Pegasos')).length
+    }
+    const base = quote().items[0]!
+    const flight = { ...base, name: 'Parasail' }
+    current = quote({ items: [flight] })
+    expect(await mapLinks()).toBe(1)
+    current = quote({ state: 'sold', paid_cop: 52000, balance_cop: 918000, items: [flight] })
+    expect(await mapLinks()).toBe(1)
+    current = quote({ items: [{ ...base, name: 'Video con drone' }] })
+    expect(await mapLinks()).toBe(0)
+  })
+
+  it('4 productos con el vuelo, TODOS con foto, y nota: también en UNA hoja (con la versión corta de lo que incluye)', async () => {
+    const base = { ...quote().items[0]!, name: 'Parasail', description: null, photo: '/photos/parasail-700.jpg' }
+    current = quote({ items: [base, base, base, base] })
+    const doc = await PDFDocument.load(new Uint8Array(await (await get(`t=${TOKEN}&format=pdf`)).arrayBuffer()))
+    expect(doc.getPageCount()).toBe(1)
+  })
+
   it('una foto que no llega (o una ruta que no es nuestra) no impide el PDF', async () => {
     current = quote({ items: [{ ...quote().items[0]!, photo: '/photos/no-existe.jpg' }, { ...quote().items[0]!, photo: 'https://otro-sitio.com/x.jpg' }] })
     const res = await get(`t=${TOKEN}&format=pdf`)

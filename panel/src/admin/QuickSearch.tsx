@@ -188,7 +188,7 @@ export function QuickSearch({ triggerClassName }: { triggerClassName?: string } 
                         ) : r ? (
                           <>
                             <b className="block truncate">{r.holder_name || r.wa_username || 'Sin nombre'}{r.holder_phone ? <span className="font-semibold text-deep/80"> · {r.holder_phone}</span> : null}</b>
-                            <span className="block truncate text-xs font-bold text-deep/80">{r.plan || 'Potencial'}{r.plan_date ? ` · llega ${day(r.plan_date, false)}` : ''}</span>
+                            <span className="block truncate text-xs font-bold text-deep/80">{r.plan || 'Potencial'}{r.plan_date ? ` · experiencia el ${day(r.plan_date, false)}` : ''}</span>
                           </>
                         ) : c ? (
                           <>

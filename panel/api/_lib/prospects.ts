@@ -8,8 +8,8 @@ import { suggestRecontact } from '../../src/lib/recontact.js'
 import { todayInColombia } from './validate.js'
 
 /**
- * Clientes potenciales desde Superchat. El asesor llena atributos del contacto en Superchat («Potencial: SI», «Selección de experiencia»,
- * «Fecha», «Pasajeros»); al guardar, Superchat avisa a /api/superchat-webhook y aquí el contacto se convierte en una fila de `prospects`
+ * Clientes potenciales desde Superchat. El asesor llena atributos del contacto en Superchat («Potencial: SI», «Fecha Xperiences»,
+ * «Pasajeros», «Documento»); al guardar, Superchat avisa a /api/superchat-webhook y aquí el contacto se convierte en una fila de `prospects`
  * (agenda de seguimientos del panel). El disparador es «Potencial» = SI: sin eso no se guarda nada.
  */
 
@@ -90,15 +90,19 @@ export interface ProspectData {
   pax: number | null
   followup: string | null
   notes: string
-  /** Mejor día para volver a escribirle según la fecha de LLEGADA y el calendario de Colombia (src/lib/recontact.ts). */
+  /** Mejor día para volver a escribirle según la fecha de la EXPERIENCIA y el calendario de Colombia (src/lib/recontact.ts). */
   suggested: string
   /** Id del handle de WhatsApp del contacto en Superchat (`ch_…`): destino de plantillas cuando no se ve el número. */
   waHandleId: string | null
+  /** Nombre y apellido tal como están en Superchat, y el documento si lo tiene. */
+  firstName: string
+  lastName: string
+  document: string
 }
 
 /** Contacto de Superchat → potencial. `null` si «Potencial» no dice SI (no es un potencial: no se guarda nada). */
 export function prospectFromContact(c: SuperchatContact, today: string = todayInColombia()): ProspectData | null {
-  const attr = (kind: 'trigger' | 'plan' | 'date' | 'pax' | 'followup' | 'note') => findAttr(c.custom_attributes, env.superchatAttr(kind))?.value
+  const attr = (kind: 'trigger' | 'plan' | 'date' | 'pax' | 'followup' | 'note' | 'document') => findAttr(c.custom_attributes, env.superchatAttr(kind))?.value
   if (!isYes(attr('trigger'))) return null
   const plan = textValue(attr('plan')).slice(0, 200)
   const planDate = parseDate(attr('date'), today)
@@ -110,6 +114,9 @@ export function prospectFromContact(c: SuperchatContact, today: string = todayIn
   const digits = handle('phone').replace(/\D/g, '')
   const phone = digits.length >= 7 && digits.length <= 15 ? `+${digits}` : ''
   const waUser = handle('whats_app_username').slice(0, 100)
+  const part = (x: unknown) => (typeof x === 'string' ? x.trim().slice(0, 120) : '')
+  // Mismo criterio que la venta (normalizeDocument, src/admin/format.ts): sin puntos ni espacios; uno que no sirva no se guarda.
+  const doc = textValue(attr('document')).replace(/[\s.,-]/g, '').toUpperCase()
   const name = [c.first_name, c.last_name].filter((x): x is string => typeof x === 'string' && !!x.trim()).map((x) => x.trim()).join(' ').slice(0, 120)
   return {
     contactId: c.id,
@@ -121,9 +128,12 @@ export function prospectFromContact(c: SuperchatContact, today: string = todayIn
     pax: paxValue(attr('pax')),
     followup: parseDate(attr('followup'), today),
     notes: textValue(attr('note')).slice(0, 1000),
-    // «Fecha» es el día en que el cliente LLEGA a Cartagena: el recontacto se calcula a partir de ella.
+    // La fecha es el día de la EXPERIENCIA: el recontacto se calcula a partir de ella.
     suggested: suggestRecontact(planDate, today).date,
     waHandleId: typeof waHandle === 'string' && /^ch_[A-Za-z0-9]{1,64}$/.test(waHandle) ? waHandle : null,
+    firstName: part(c.first_name),
+    lastName: part(c.last_name),
+    document: /^[A-Z0-9]{4,20}$/.test(doc) ? doc : '',
   }
 }
 
@@ -163,6 +173,12 @@ export async function syncProspect(contactId: string): Promise<SyncResult> {
     })
     if (!res.ok) throw new Error(`http_${res.status}`)
     const r = (await res.json()) as { id?: string; action?: SyncResult['action'] }
+    // Nombre, apellido y documento: van aparte y nunca hacen fallar el aviso (sin ellos el potencial ya quedó guardado).
+    const extra = Object.fromEntries(Object.entries({ first_name: data.firstName, last_name: data.lastName, document: data.document }).filter(([, v]) => v))
+    if (Object.keys(extra).length) {
+      const ok = await rest(`prospects?superchat_contact_id=eq.${data.contactId}`, { method: 'PATCH', headers: { prefer: 'return=minimal' }, body: JSON.stringify(extra) }).then((x) => x.ok, () => false)
+      if (!ok) await logIntegration('superchat_prospects', 'warning', `El potencial del contacto ${contactId} quedó guardado, pero sin su documento ni el apellido por separado (¿falta la migración 20270313000000_prospect_document.sql?)`)
+    }
     // Su dueño: quien tiene asignada la conversación en Superchat (nunca hace fallar el aviso; la tarea de cada 5 min lo reintenta).
     await syncProspectOwner(data.contactId, convs)
     return { ok: true, action: r.action ?? 'updated', ...(r.id ? { id: r.id } : {}) }

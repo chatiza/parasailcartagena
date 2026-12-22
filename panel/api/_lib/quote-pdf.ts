@@ -1,13 +1,14 @@
 import { balanceSentence, payPlanOf } from '../../src/lib/payPlans.js'
 import { LineCapStyle, PDFName, PDFString, type PDFFont, type PDFImage, type RGB } from 'pdf-lib'
 import { copMoney, longDate, moneyStatus, peopleLine, priceLine, quoteRef, shortDate, whenLine, type PublicQuote, type PublicQuoteItem } from '../../src/lib/quotes.js'
+import { hasParasail, PARASAIL_PLAN } from '../../src/lib/parasailPlan.js'
 import { MASCOTS } from './report-art.js'
 import { env } from './env.js'
 import { BRAND_HEADER, brandHeader, buildPdf, C, H, IN, M, safe, W, type Canvas, type Fonts, type Logo } from './report-canvas.js'
 
 /**
  * El PDF de una cotización (lo que el cliente descarga y lo que el asesor envía): formato celular y la marca de Parasail Cartagena, como los
- * reportes. Cliente y vigencia arriba, una tarjeta por producto (fecha, personas, cálculo y valor), el total con lo que se paga para
+ * reportes. Cliente y vigencia arriba, una tarjeta por producto (fecha, personas, cálculo y valor), qué incluye el plan y el punto de salida (si lleva el vuelo), el total con lo que se paga para
  * confirmar y, si hay enlace, el botón «Ver y pagar en línea». Al final, si caben, «Así confirmas tu reserva» y quién emite la
  * cotización (razón social, NIT y contacto). Lo que no cabe en una página pasa a la siguiente.
  */
@@ -105,6 +106,8 @@ function reservationBlock(q: PublicQuote): Block {
  * el resto de la hoja (se probó 112). Con muchos productos vuelve a 62.
  */
 const THUMBS = [76, 68, 62]
+/** Con la versión corta de «Qué incluye» (cotización larga), la foto baja un poco más si así todo cabe en una hoja. */
+const THUMBS_TIGHT = [56, 52]
 /** Esquinas de la foto: redondeadas como las tarjetas. */
 const PHOTO_R = 6
 
@@ -257,6 +260,65 @@ function messageBlock(fonts: Fonts, msg: string): Block {
   }
 }
 
+/** Deja un rectángulo de la hoja como enlace (se toca y abre `url`). */
+function linkArea(c: Canvas, url: string, x: number, top: number, w: number, h: number): void {
+  const link = c.page.doc.context.obj({
+    Type: 'Annot', Subtype: 'Link', Rect: [x, H - top - h, x + w, H - top], Border: [0, 0, 0],
+    A: { Type: 'Action', S: 'URI', URI: PDFString.of(url) },
+  })
+  const annots = c.page.node.Annots()
+  if (annots) annots.push(c.page.doc.context.register(link))
+  else c.page.node.set(PDFName.of('Annots'), c.page.doc.context.obj([c.page.doc.context.register(link)]))
+}
+
+/** Lo que incluye el plan (izquierda) y el punto de salida con su mapa (derecha). Va debajo de los productos, antes del total. */
+function planBlock(): Block {
+  const p = PARASAIL_PLAN
+  const h = 98
+  return {
+    h: h + GAP,
+    draw: (c, top) => {
+      c.sticker(M, top, IN, h, { fill: C.white })
+      const x = M + 12
+      c.ribbon('QUÉ INCLUYE', x, top + 17, { fill: C.goodBg, size: 6 })
+      const mid = M + IN * 0.53
+      p.includes.forEach((t, i) => {
+        const y = top + 36 + i * 13
+        c.path(`M${x + 1} ${y - 2.6}L${x + 3.4} ${y - 0.2}L${x + 7.6} ${y - 5}`, { stroke: C.good, sw: 1.5, cap: LineCapStyle.Round })
+        c.text(t, x + 13, y, { f: c.fonts.b, size: 7.6, color: C.ink, max: mid - x - 20 })
+      })
+      c.text(p.notIncluded, x, top + 89, { size: 6.6, color: C.muted, max: mid - x - 8 })
+      c.line(mid, top + 14, mid, top + h - 14, C.line, 0.8)
+      const rx = mid + 14
+      const rw = W - M - 12 - rx
+      c.ribbon('PUNTO DE SALIDA', rx, top + 17, { fill: C.sun, size: 6 })
+      c.text(p.meetingPoint, rx, top + 41, { f: c.fonts.brand, size: c.fit(p.meetingPoint, c.fonts.brand, 12, rw, 8), color: C.navy, max: rw })
+      c.text(p.flightArea, rx, top + 54, { size: 7, color: C.muted, max: rw })
+      const label = 'Ver en el mapa  >'
+      const bw = c.width(label, c.fonts.k, 7) + 22
+      c.rect(rx, top + 66, bw, 18, { fill: C.light, r: 9 })
+      c.text(label, rx + bw / 2, top + 77.6, { f: c.fonts.k, size: 7, color: C.navy, align: 'center' })
+      linkArea(c, p.mapsUrl, rx, top + 66, bw, 18)
+    },
+  }
+}
+
+/** Lo mismo en pocas líneas: para una cotización larga que con la tarjeta completa pasaría a otra hoja. */
+function planBlockCompact(fonts: Fonts): Block {
+  const p = PARASAIL_PLAN
+  const text = `Incluye: ${p.includes.join(' · ')}. ${p.notIncluded}.`
+  const n = lines(fonts.r, text, IN, 6.8)
+  const start = `Punto de salida: ${p.meetingPoint} (ver en el mapa)`
+  return {
+    h: 14 + n * 8.6 + 4,
+    draw: (c, top) => {
+      c.text(start, M, top + 7, { f: c.fonts.xb, size: 7.6, color: C.navy })
+      linkArea(c, p.mapsUrl, M, top - 1, c.width(start, c.fonts.xb, 7.6), 11)
+      c.para(text, M, top + 18, IN, { size: 6.8, color: C.muted, lh: 8.6, maxLines: n })
+    },
+  }
+}
+
 function linkBlock(url: string, state: PublicQuote['state']): Block {
   const label = state === 'open' ? 'Ver y pagar en línea  >' : state === 'sold' ? 'Ver mi reserva en línea  >' : 'Ver la cotización en línea  >'
   // Para pagar, la confianza va pegada al botón: candado y los medios de pago (los de Bold y Wompi, sin nombrar la pasarela).
@@ -278,13 +340,7 @@ function linkBlock(url: string, state: PublicQuote['state']): Block {
       c.rect(bx, top + 2, bw, 26, { fill: C.sticker, r: 13 })
       c.rect(bx, top, bw, 26, { fill: C.sun, r: 13 })
       c.text(label, W / 2, top + 16.8, { f: c.fonts.k, size: 8.5, color: C.navy, align: 'center' })
-      const link = c.page.doc.context.obj({
-        Type: 'Annot', Subtype: 'Link', Rect: [bx, H - top - 26, bx + bw, H - top], Border: [0, 0, 0],
-        A: { Type: 'Action', S: 'URI', URI: PDFString.of(url) },
-      })
-      const annots = c.page.node.Annots()
-      if (annots) annots.push(c.page.doc.context.register(link))
-      else c.page.node.set(PDFName.of('Annots'), c.page.doc.context.obj([c.page.doc.context.register(link)]))
+      linkArea(c, url, bx, top, bw, 26)
     },
   }
 }
@@ -414,17 +470,24 @@ function paginate(fonts: Fonts, q: PublicQuote, url: string | null, images: Reco
   const company = companyBlock()
   // Abierta: cómo confirmar. Vendida: lo que sigue. Las demás (pagada sin convertir, vencida, anulada): ninguno.
   const steps = q.state === 'open' && url ? stepsBlock(q) : q.state === 'sold' ? nextStepsBlock(q) : null
-  const build = (thumb: number): Block[] => {
-    const blocks: Block[] = [q.state === 'sold' ? reservationBlock(q) : clientBlock(q), ...q.items.map((it, i) => itemBlock(fonts, it, i + 1, it.photo ? images[it.photo] : undefined, thumb)), totalBlock(q)]
+  const small = THUMBS[THUMBS.length - 1]!
+  const oneSheet = (list: Block[]): boolean => list.reduce((y, b) => y + b.h, first) <= BOTTOM
+  let planCard: Block | null = hasParasail(q.items) ? planBlock() : null
+  const build = (thumb: number, plan = planCard): Block[] => {
+    const blocks: Block[] = [q.state === 'sold' ? reservationBlock(q) : clientBlock(q), ...q.items.map((it, i) => itemBlock(fonts, it, i + 1, it.photo ? images[it.photo] : undefined, thumb)), ...(plan ? [plan] : []), totalBlock(q)]
     if (q.message) blocks.push(messageBlock(fonts, q.message))
     if (url) blocks.push(linkBlock(url, q.state))
     blocks.push(termsBlock(q.state === 'sold'))
     return blocks
   }
+  // Si la tarjeta de «Qué incluye» manda la cotización a otra hoja, va la versión corta (cuando con ella sí cabe en una).
+  const compact = planCard ? planBlockCompact(fonts) : null
+  const tight = compact && !oneSheet(build(small)) ? [small, ...THUMBS_TIGHT].find((t) => oneSheet(build(t, compact))) : undefined
+  if (tight) planCard = compact
   // La foto más grande con la que todo (pasos y contacto incluidos) cabe en una hoja; si ni con la de siempre cabe, la de siempre.
   const extras = company.h + (steps?.h ?? 0)
   const fits = (t: number) => build(t).reduce((y, b) => y + b.h, first) + extras <= BOTTOM
-  const blocks = build(THUMBS.find(fits) ?? THUMBS[THUMBS.length - 1]!)
+  const blocks = build(THUMBS.find(fits) ?? tight ?? small)
   const pages: Block[][] = [[]]
   let y = first
   for (const b of blocks) {

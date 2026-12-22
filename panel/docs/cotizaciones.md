@@ -104,6 +104,10 @@ El código tiene 8 caracteres al azar (sin 0/O ni 1/I, para dictarlo sin confusi
 - **Foto propia al cotizar (asesor o administrador):** en *Cotizar*, cada producto tiene «Foto (opcional)». Un producto **libre** (hotel, traslado, paquete) puede llevar la suya; uno del **catálogo** usa la del catálogo o una propia **solo en esa cotización** (p. ej. la habitación exacta), con «Usar la del catálogo» para volver. Se sube como `/fotos/q-….jpg` y no se borra al cambiarla (una cotización ya enviada la sigue mostrando).
 - Si una foto no carga, el PDF sale igual sin esa foto.
 
+## Qué incluye y punto de salida (PDF)
+
+Si la cotización (o la reserva) lleva el vuelo (un producto con «Parasail» en el nombre), debajo de los productos sale una tarjeta con lo que incluye el plan, lo que no incluye, el **Muelle de los Pegasos** y un botón *Ver en el mapa*. Los textos están en `src/lib/parasailPlan.ts` y son los mismos de la web (`src/config/site.ts` del sitio): si cambian, se cambian en los dos. En una cotización larga que por esa tarjeta pasaría a otra hoja, sale la versión corta, en pocas líneas.
+
 ## Lo que trae el PDF al final
 
 - **Encabezado de marca** (como la página del enlace): el logo oficial (sticker) a la izquierda, la cinta con el código (COT-0042 o N.º 0042), el título, «Parasail Cartagena · fecha» y el cangrejo a la derecha. El pie de cada hoja queda solo con el código y la fecha (el logo ya va arriba).

@@ -146,7 +146,7 @@ export function CustomerCard({ id, onClose, onDeleted }: { id: string; onClose: 
           <Section title="Potenciales (Superchat)" n={d.prospects.length}>
             {d.prospects.map((p) => (
               <Item key={p.id} action={p.status === 'open' ? <Button small variant="ghost" onClick={() => go('potenciales')}>Agenda</Button> : undefined}>
-                <b className="text-navy">{p.plan || 'Experiencia sin definir'}</b>{p.plan_date ? ` · llega ${day(p.plan_date, false)}` : ''}{p.pax ? ` · ${p.pax} pax` : ''} · {PROSPECT_STATUS[p.status] ?? p.status}
+                <b className="text-navy">{p.plan || 'Parasail'}</b>{p.plan_date ? ` · experiencia el ${day(p.plan_date, false)}` : ''}{p.pax ? ` · ${p.pax} pax` : ''} · {PROSPECT_STATUS[p.status] ?? p.status}
               </Item>
             ))}
           </Section>

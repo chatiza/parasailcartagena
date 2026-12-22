@@ -163,7 +163,7 @@ export const LISTS: Record<string, ListDef> = {
     roles: ['admin', 'advisor'],
     // quotes: las cotizaciones hechas desde el potencial (Vender → Cotizar; quotes.prospect_id, migración 20270116000000).
     select: () =>
-      'id,created_at,updated_at,status,holder_name,holder_phone,wa_username,plan,plan_date,pax,notes,followup_date,note,followups,last_contact_at,closed_at,booking_id,auto_remind,reminder_sent_at,wa_handle_id,last_template_name,last_template_at,lost_reason,owner_id,owner_at,quotes(id,number,status,created_at,sent_at,first_viewed_at,views,valid_until,online_paid_cop)',
+      'id,created_at,updated_at,status,holder_name,holder_phone,wa_username,first_name,last_name,document,plan,plan_date,pax,notes,followup_date,note,followups,last_contact_at,closed_at,booking_id,auto_remind,reminder_sent_at,wa_handle_id,last_template_name,last_template_at,lost_reason,owner_id,owner_at,quotes(id,number,status,created_at,sent_at,first_viewed_at,views,valid_until,online_paid_cop)',
     sorts: { followup: 'followup_date', plan: 'plan_date', created: 'created_at', name: 'holder_name', closed: 'closed_at' },
     defaultSort: 'followup_date.asc',
     tiebreak: 'created_at.asc',

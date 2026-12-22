@@ -22,5 +22,6 @@ describe('fillProspectVariables', () => {
     const t = tpl('Hola {{1}}, mira {{2}}', ['Nombre', 'Comodín'], 1)
     expect(prospectSources(t)).toEqual(['first_name', null, null])
     expect(fillProspectVariables(t, { ...p, plan_date: null, pax: null })).toEqual(['Ana', '', ''])
+    expect(fillProspectVariables(tpl('Tu plan de {{1}}', ['Comodín 1']), { ...p, plan: '' })).toEqual(['Parasail'])
   })
 })

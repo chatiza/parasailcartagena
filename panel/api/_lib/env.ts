@@ -172,18 +172,19 @@ export const env = {
   /**
    * Atributo de contacto de Superchat que lleva cada dato del potencial: su id (`ca_…`, lo más seguro) o su nombre (sin mayúsculas ni tildes).
    *  - trigger «Potencial»: cuando vale SI, el contacto pasa al panel (Reservas → Potenciales). Es el disparador.
-   *  - plan «Selección de experiencia» · date «Fecha» · pax «Pasajeros».
+   *  - date «Fecha Xperiences» (el día de la experiencia) · pax «Pasajeros» · document «Documento» (si lo tiene). plan: no se usa en Parasail (un solo producto).
    *  - followup «Fecha de seguimiento» y note «Nota de seguimiento»: opcionales (si no existen en Superchat, no pasa nada).
    */
-  superchatAttr: (kind: 'trigger' | 'plan' | 'date' | 'pax' | 'followup' | 'note') =>
-    read({ trigger: 'SUPERCHAT_ATTR_TRIGGER', plan: 'SUPERCHAT_ATTR_PLAN', date: 'SUPERCHAT_ATTR_DATE', pax: 'SUPERCHAT_ATTR_PAX', followup: 'SUPERCHAT_ATTR_FOLLOWUP', note: 'SUPERCHAT_ATTR_NOTE' }[kind]) ||
+  superchatAttr: (kind: 'trigger' | 'plan' | 'date' | 'pax' | 'followup' | 'note' | 'document') =>
+    read({ trigger: 'SUPERCHAT_ATTR_TRIGGER', plan: 'SUPERCHAT_ATTR_PLAN', date: 'SUPERCHAT_ATTR_DATE', pax: 'SUPERCHAT_ATTR_PAX', followup: 'SUPERCHAT_ATTR_FOLLOWUP', note: 'SUPERCHAT_ATTR_NOTE', document: 'SUPERCHAT_ATTR_DOCUMENT' }[kind]) ||
     {
       trigger: 'Potencial',
       plan: 'Selección de experiencia',
-      date: 'Fecha',
+      date: 'Fecha Xperiences',
       pax: 'Pasajeros',
       followup: 'Fecha de seguimiento',
       note: 'Nota de seguimiento',
+      document: 'Documento',
     }[kind],
   /** Minutos sin pagar tras los que se avisa al cliente y al asesor (el link de pago dura EXPIRE_AFTER_MINUTES). */
   abandonedAfterMinutes: () => {

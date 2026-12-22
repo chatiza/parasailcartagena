@@ -335,7 +335,7 @@ export const OPS: Record<string, OpDef> = {
   /* ---------- Potenciales ---------- */
   update_prospect: {
     rpc: 'update_prospect', area: 'Potenciales', title: 'Cambiar la ficha de un potencial',
-    help: 'p_patch con SOLO lo que cambia: holder_name, holder_phone, wa_username, plan, plan_date (AAAA-MM-DD, llegada), pax, notes, note, followup_date.',
+    help: 'p_patch con SOLO lo que cambia: holder_name, holder_phone, wa_username, plan, plan_date (AAAA-MM-DD, día de la experiencia), pax, notes, note, followup_date.',
     args: { p_id: A('Potencial', 'id del potencial'), p_patch: A('Cambios', 'objeto con lo que cambia') },
     target: { arg: 'p_id', entity: 'prospect' }, done: 'Ficha del potencial actualizada.',
   },
@@ -570,7 +570,7 @@ const FIELD: Record<string, string> = {
   date: 'Fecha', start_time: 'Hora', slot_id: 'Horario', experience_id: 'Producto', adults: 'Adultos', children: 'Niños', infants: 'Infantes', holder_name: 'Nombre',
   holder_phone: 'Celular', holder_email: 'Correo', holder_document: 'Documento', notes: 'Notas', note: 'Nota', total_cop: 'Total', discount_cop: 'Descuento',
   advisor_id: 'Asesor', provider_id: 'Proveedor', first_name: 'Nombre', last_name: 'Apellido', phone: 'Celular', wa_username: 'Usuario de WhatsApp',
-  message: 'Mensaje', valid_until: 'Válida hasta', deposit_cop: 'Abono', plan: 'Plan', plan_date: 'Llega', pax: 'Personas', followup_date: 'Próximo seguimiento',
+  message: 'Mensaje', valid_until: 'Válida hasta', deposit_cop: 'Abono', plan: 'Plan', plan_date: 'Experiencia', pax: 'Personas', followup_date: 'Próximo seguimiento',
   document: 'Documento', email: 'Correo', channel: 'Canal', goal_cop: 'Meta',
 }
 const MONEY_KEYS = /(_cop|price|amount)$/

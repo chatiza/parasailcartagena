@@ -80,7 +80,7 @@ export function GET(request: Request): Promise<Response> {
 
     const defs = await listCustomAttributes()
     const attributes = Object.fromEntries(
-      (['trigger', 'plan', 'date', 'pax', 'followup', 'note'] as const).map((kind) => {
+      (['trigger', 'plan', 'date', 'pax', 'followup', 'note', 'document'] as const).map((kind) => {
         const wanted = env.superchatAttr(kind)
         if (!Array.isArray(defs)) return [kind, { wanted, found: null }]
         const def = findAttr(defs.map((d) => ({ id: d.id, name: d.name })), wanted)

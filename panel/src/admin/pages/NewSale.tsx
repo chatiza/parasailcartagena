@@ -180,7 +180,7 @@ function SaleForm() {
   // Desde un potencial (Reservas → Potenciales → Vender → Registrar venta): sus datos llenan el formulario y la venta queda enlazada a él.
   const [pre] = useState(takeSalePrefill)
   const [prospect, setProspect] = useState(pre?.prospect ?? null)
-  const [f, setF] = useState<Form>(() => (pre ? { ...empty(), first: pre.first, last: pre.last, phone: pre.phone, productId: pre.productId, price: pre.price, time: pre.time, adults: pre.adults, stayUntil: pre.stayUntil ?? '' } : empty()))
+  const [f, setF] = useState<Form>(() => (pre ? { ...empty(), first: pre.first, last: pre.last, phone: pre.phone, productId: pre.productId, price: pre.price, time: pre.time, adults: pre.adults, stayUntil: pre.stayUntil ?? '', date: pre.date ?? '', document: pre.document ?? '' } : empty()))
   // Un cliente del directorio (buscador o «este celular ya es de…»): sus datos llenan el formulario.
   const fillFromCustomer = (c: CustomerRow) => {
     const x = customerFill(c)
@@ -384,10 +384,10 @@ function SaleForm() {
             </div>
             <div>
               <Field label="Fecha de la actividad">{(id) => <><DateField id={id} value={f.date} onChange={(v) => set('date')({ target: { value: v } })} required placeholder="Elige la fecha" /><DateInWords iso={f.date} /></>}</Field>
-              {/* El potencial dijo cuándo LLEGA a Cartagena: no siempre es el día de la actividad, por eso solo se sugiere. */}
+              {/* La fecha que el cliente pidió: ya viene puesta; si se cambió, se puede volver a ella. */}
               {prospect?.planDate && prospect.planDate >= todayIso() && f.date !== prospect.planDate && (
                 <button type="button" onClick={() => setF({ ...f, date: prospect.planDate! })} className="mt-1.5 rounded-full bg-sun/30 px-3 py-1 text-xs font-bold text-navy ring-1 ring-inset ring-sun/60 hover:bg-sun/50">
-                  Llega el {day(prospect.planDate, false)} · usar ese día
+                  Pidió el {day(prospect.planDate, false)} · usar ese día
                 </button>
               )}
             </div>
