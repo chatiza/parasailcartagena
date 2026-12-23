@@ -12,6 +12,7 @@ import type { TeamMonthData } from '../goals'
 import { MonthHero } from '../home/MonthHero'
 import { Panel } from './ads/kit'
 import { ProspectCard, type Prospect, type TeamMember } from './Prospects'
+import { ReceiptsPending } from '../ReceiptsPending'
 import { TodayTasks } from './TodayTasks'
 import { signature, useAttended, type AttendedKind } from '../attended'
 import { Badge, Button, Empty, ErrorState, Loading, Notice, PageTitle, RefreshButton, Select, TextInput, cx } from '../ui'
@@ -266,6 +267,7 @@ export default function Today() {
             })}
           </ul>
 
+          {admin && <ReceiptsPending />}
           <TodayTasks who={who} team={admin ? team.data?.rows ?? null : null} />
           {shownTotal === 0 && <Empty title="Todo al día 🎉" hint="Nadie espera respuesta. Cuando un cliente abra su cotización, aparece aquí primero." />}
 

@@ -3,6 +3,7 @@ import { legalPath, policyRules } from '../../src/config/policies.js'
 import { formatLongDate, formatTime } from '../../src/lib/dates.js'
 import { formatCOP } from '../../src/lib/format.js'
 import { balanceDue } from '../../src/lib/pricing.js'
+import { SUPERCHAT_APP, superchatLink } from '../../src/lib/superchatLinks.js'
 import { env } from './env.js'
 import { logIntegration } from './integration-log.js'
 import type { BookingRow } from './store.js'
@@ -64,8 +65,6 @@ const COPY = {
 /** Escapa texto del cliente antes de ponerlo en HTML (nombre, notas, etc.). */
 export const esc = (s: string): string =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
-
-const digits = (s: string) => s.replace(/\D/g, '')
 
 function timeLabel(b: BookingRow, lang: Lang): string {
   const slot = experienceById(b.experience_id as never)?.slots.find((s) => s.id === b.slot_id)
@@ -162,7 +161,8 @@ ${waHref ? button(waHref, c.cta) : ''}`,
   const es = COPY.es
   const esExp = NAMES.es[b.experience_id] ?? b.experience_id
   const esDate = formatLongDate(b.date, 'es')
-  const clientWa = `https://wa.me/${digits(b.holder_phone)}`
+  // El equipo le escribe por Superchat (no por WhatsApp normal).
+  const clientChat = superchatLink(b.holder_phone, b.holder_name) ?? `${SUPERCHAT_APP}/inbox`
   const teamSubject = `Nueva reserva pagada · ${b.holder_name} · ${esExp} · ${esDate}`
   const teamRows: [string, string, boolean?][] = [
     ['Cliente', b.holder_name],
@@ -178,10 +178,10 @@ ${waHref ? button(waHref, c.cta) : ''}`,
     ['ID de reserva', b.id],
   ]
   const teamHtml = shell(
-    `<h1 style="font-size:20px;margin:0 0 4px;color:#015ca2">Nueva reserva pagada</h1><p style="margin:0;color:#64748b">Cupo reservado con el anticipo en línea.</p>${table(teamRows)}${button(clientWa, 'Escribirle al cliente por WhatsApp')}`,
+    `<h1 style="font-size:20px;margin:0 0 4px;color:#015ca2">Nueva reserva pagada</h1><p style="margin:0;color:#64748b">Cupo reservado con el anticipo en línea.</p>${table(teamRows)}${button(clientChat, 'Escribirle al cliente en Superchat')}`,
     'Parasail Cartagena · aviso automático',
   )
-  const teamText = [`Nueva reserva pagada`, '', ...teamRows.map(([k, v]) => `${k}: ${v}`), '', `WhatsApp del cliente: ${clientWa}`].join('\n')
+  const teamText = [`Nueva reserva pagada`, '', ...teamRows.map(([k, v]) => `${k}: ${v}`), '', `Chat del cliente: ${clientChat}`].join('\n')
 
   return {
     customer: { subject: c.subject(expName, dateLong), html: customerHtml, text: customerText },
@@ -243,4 +243,21 @@ export async function sendPaidEmails(b: BookingRow): Promise<void> {
     send({ to: [b.holder_email], replyTo: teamTo, email: customer, idempotencyKey: `paid-customer-${b.id}`, bookingId: b.id, audience: 'al cliente' }),
     send({ to: teamTo, replyTo: [b.holder_email], email: team, idempotencyKey: `paid-team-${b.id}`, bookingId: b.id, audience: 'al equipo' }),
   ])
+}
+
+/** Avisa al equipo que la IA detectó un comprobante de pago en un chat. No es una venta: hay que verificar la plata en el banco. */
+export async function sendReceiptEmail(r: { id: string; to: string[]; name: string; contact: string; chat: string | null; amount: string | null; lines: string[] }): Promise<void> {
+  const chat = r.chat
+  const rows: [string, string, boolean?][] = [['Cliente', `${r.name} · ${r.contact}`, true], ['Detalle', r.lines.join(' · ')]]
+  const note = 'Verifica en el banco que el dinero haya llegado antes de confirmar la reserva.'
+  await send({
+    to: r.to,
+    idempotencyKey: `receipt-${r.id}`,
+    audience: 'al equipo',
+    email: {
+      subject: `Comprobante recibido · ${r.name}${r.amount ? ` · ${r.amount}` : ''}`,
+      html: shell(`<h1 style="font-size:20px;margin:0 0 4px;color:#015ca2">Comprobante recibido</h1><p style="margin:0;color:#64748b">${note}</p>${table(rows)}${chat ? button(chat, 'Abrir su chat en Superchat') : ''}`, 'Parasail Cartagena · aviso automático'),
+      text: ['Comprobante recibido', '', ...rows.map(([k, v]) => `${k}: ${v}`), '', note, ...(chat ? [`Chat: ${chat}`] : [])].join('\n'),
+    },
+  })
 }

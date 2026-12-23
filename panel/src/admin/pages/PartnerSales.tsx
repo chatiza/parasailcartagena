@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { CalendarClock, History, Sun, Sunrise, Ticket, Users } from 'lucide-react'
 import type { Page } from '../api'
 import { useDebounced, useQuery } from '../hooks'
-import { addDays, day, stamp, todayIso, waLink } from '../format'
+import { ChatLink } from '../ChatLink'
+import { addDays, day, stamp, todayIso } from '../format'
 import { Badge, Card, Empty, ErrorState, FilterBar, Kpi, Loading, Notice, PageTitle, SearchInput, Segmented, Select } from '../ui'
 import { PRODUCTS, cap, productLabel, turnLabel } from '../availability/model'
 import { levelLabel } from './AvailabilityUsers'
@@ -97,7 +98,7 @@ export default function PartnerSales() {
             <Card pad={false}>
               <ul className="divide-y divide-navy/5">
                 {g.items.map((s) => {
-                  const wa = s.contact && /^[+\d\s().-]+$/.test(s.contact) ? waLink(s.contact) : null
+                  const wa = s.contact && /^[+\d\s().-]+$/.test(s.contact) ? s.contact : null
                   return (
                     <li key={s.id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5 px-4 py-3 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:items-center">
                       <span className="w-fit self-start whitespace-nowrap rounded-2xl bg-sea-50 sm:self-center px-2.5 py-1.5 text-center font-brand text-base leading-tight tabular-nums text-navy ring-1 ring-sea/25">{turnLabel(s.turn)}</span>
@@ -105,7 +106,7 @@ export default function PartnerSales() {
                         <b className="block font-extrabold text-navy">{s.customer_name ?? 'Sin nombre'}</b>
                         <span className="block text-sm text-slate-700">{productLabel(s.experience_id)} · <b>{s.units}</b> {s.units === 1 ? 'cupo' : 'cupos'}{s.note ? ` · ${s.note}` : ''}</span>
                         <span className="mt-0.5 flex flex-wrap gap-x-3 text-sm">
-                          {s.contact && (wa ? <a className="font-bold text-emerald-700 underline" href={wa} target="_blank" rel="noreferrer">{s.contact}</a> : <span className="font-bold text-sky-800">{s.contact}</span>)}
+                          {s.contact && (wa ? <ChatLink phone={wa} name={s.customer_name} label={`Escribirle a ${s.customer_name ?? s.contact}`} className="font-bold text-emerald-700 underline">{s.contact}</ChatLink> : <span className="font-bold text-sky-800">{s.contact}</span>)}
                         </span>
                       </span>
                       <span className="col-start-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 sm:col-start-auto sm:block sm:text-right">

@@ -129,6 +129,21 @@ describe('el botón para escribirle al cliente', () => {
     expect(posts).toEqual([])
   })
 
+  it('cliente con solo usuario de WhatsApp: también abre su conversación en Superchat', async () => {
+    withRole('admin', <ChatLink phone="" of={{ kind: 'quote', id: 'q1' }} name="Juli" label="Escribirle a Juli">Chat</ChatLink>)
+    tap(screen.getByRole('link', { name: 'Escribirle a Juli en Superchat' }))
+    await waitFor(() => expect(opened).toEqual([OURS]))
+    expect(posts).toEqual([{ url: '/api/admin/chat-open', body: { kind: 'quote', id: 'q1' } }])
+  })
+
+  it('si Superchat no da su conversación, dice con qué usuario buscarlo', async () => {
+    answer = { url: 'https://app.superchat.de/inbox', match: 'missing', username: 'juli.r' }
+    withRole('advisor', <ChatLink phone={null} of={{ kind: 'prospect', id: 'p1' }} name="Juli" label="Escribirle a Juli">Chat</ChatLink>)
+    tap(screen.getByRole('link', { name: 'Escribirle a Juli en Superchat' }))
+    expect(await screen.findByRole('dialog', { name: 'No encontramos su chat' })).toHaveTextContent('@juli.r')
+    expect(opened).toEqual([])
+  })
+
   it('sin un número que sirva, no hay botón', () => {
     withRole('admin', <ChatLink phone="sin número">WhatsApp</ChatLink>)
     expect(screen.queryByRole('link')).not.toBeInTheDocument()

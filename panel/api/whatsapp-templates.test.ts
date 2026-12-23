@@ -17,7 +17,7 @@ const people = {
   admin: { id: 'a1', role: 'admin', full_name: 'Admin', provider_id: null, provider_name: null },
   advisor: { id: 's1', role: 'advisor', full_name: 'Asesor', provider_id: null, provider_name: null },
 }
-const EMPTY = { paid_advisor_template_id: '', pending_advisor_template_id: '', paid_customer_template_id: '', pending_customer_template_id: '', lead_customer_template_id: '', prospect_reminder_template_id: '', quote_expiry_template_id: '', review_request_template_id: '', onsite_customer_template_id: '', payment_received_template_id: '', day_before_template_id: '', closed_advisor_template_id: '', operator_change_template_id: '', cancel_customer_template_id: '', confirm_customer_template_id: '', quote_pdf_template_id: '', pay_choice_template_id: '', transfer_template_id: '' }
+const EMPTY = { paid_advisor_template_id: '', pending_advisor_template_id: '', paid_customer_template_id: '', pending_customer_template_id: '', lead_customer_template_id: '', prospect_reminder_template_id: '', quote_expiry_template_id: '', review_request_template_id: '', onsite_customer_template_id: '', payment_received_template_id: '', day_before_template_id: '', closed_advisor_template_id: '', operator_change_template_id: '', cancel_customer_template_id: '', confirm_customer_template_id: '', quote_pdf_template_id: '', pay_choice_template_id: '', transfer_template_id: '', receipt_advisor_template_id: '' }
 const headers = { cookie: 'mc_at=tok', 'x-requested-with': 'parasail-admin', origin: 'https://parasailcartagena.com' }
 const post = (route: string, body: unknown = {}) => POST(new Request(`https://parasailcartagena.com/api/admin?route=${route}`, { method: 'POST', headers, body: JSON.stringify(body) }))
 const get = (route: string) => GET(new Request(`https://parasailcartagena.com/api/admin?route=${route}`, { headers }))
@@ -64,7 +64,7 @@ describe('Plantillas de WhatsApp desde el panel', () => {
     expect(d.superchat).toBe(true)
     expect(d.templates.paidAdvisor).toEqual({ panel: '', vercel: 'tpl_pagada', id: 'tpl_pagada', name: 'nombre_tpl_pagada', status: 'approved' })
     expect(d.templates.pendingAdvisor).toEqual({ panel: '', vercel: '', id: '' })
-    expect(Object.keys(d.templates)).toEqual(['paidAdvisor', 'closedAdvisor', 'operatorChangeAdvisor', 'pendingAdvisor', 'paidCustomer', 'pendingCustomer', 'leadCustomer', 'prospectReminder', 'quoteExpiry', 'reviewRequest', 'onsiteCustomer', 'paymentReceived', 'dayBefore', 'cancelCustomer', 'confirmCustomer', 'quotePdf', 'payChoice', 'transferData'])
+    expect(Object.keys(d.templates)).toEqual(['paidAdvisor', 'closedAdvisor', 'operatorChangeAdvisor', 'receiptAdvisor', 'pendingAdvisor', 'paidCustomer', 'pendingCustomer', 'leadCustomer', 'prospectReminder', 'quoteExpiry', 'reviewRequest', 'onsiteCustomer', 'paymentReceived', 'dayBefore', 'cancelCustomer', 'confirmCustomer', 'quotePdf', 'payChoice', 'transferData'])
   })
 
   it('guarda solo el ID que se pide (sin espacios), con el JWT del administrador; desde ese momento manda sobre el de Vercel', async () => {

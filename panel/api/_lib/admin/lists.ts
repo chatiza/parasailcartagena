@@ -169,6 +169,15 @@ export const LISTS: Record<string, ListDef> = {
     tiebreak: 'created_at.asc',
     filters: (p, s) => prospectFilters(p, s),
   },
+  // Comprobantes que la IA detectó en el chat y faltan por verificar (también los que quedaron a medio leer hace más de 2 minutos).
+  receipts: {
+    rel: 'payment_receipts',
+    roles: ['admin'],
+    select: () => 'id,created_at,status,phone,customer_name,quote_id,amount_cop,bank,paid_at,reference,recipient,ai_error,conversation_id',
+    sorts: { created: 'created_at' },
+    defaultSort: 'created_at.desc',
+    filters: () => [`or=(status.eq.pending,and(status.eq.checking,created_at.lt.${enc(new Date(Date.now() - 120_000).toISOString())}))`],
+  },
   leads: {
     rel: 'booking_leads',
     roles: ['admin'],

@@ -113,7 +113,7 @@ export default function Bookings() {
     ) },
     { key: 'total', header: 'Valor', sort: 'total', align: 'right', render: (r) => <span className="font-bold text-navy">{money(r.payable_cop)}</span> },
     { key: 'bal', header: 'Saldo', sort: 'balance', align: 'right', render: (r) => (r.balance_due_cop > 0 ? <span className="rounded-full bg-sand/60 px-2 py-0.5 font-extrabold text-amber-900">{money(r.balance_due_cop)}</span> : <span className="font-semibold text-emerald-700">{money(r.balance_due_cop)}</span>) },
-    { key: 'wa', header: '', mobile: 'hide', render: (r) => <ChatLink phone={r.holder_phone} name={r.holder_name} stop label={`Escribirle a ${r.holder_name}`} className="text-emerald-700"><MessageCircle className="size-4" aria-hidden /></ChatLink> },
+    { key: 'wa', header: '', mobile: 'hide', render: (r) => <ChatLink phone={r.holder_phone} of={{ kind: 'booking', id: r.id }} name={r.holder_name} stop label={`Escribirle a ${r.holder_name}`} className="text-emerald-700"><MessageCircle className="size-4" aria-hidden /></ChatLink> },
   ]
 
   const exportParams = { report: 'reservas', ...(f.quick ? { [f.quick]: 1 } : { from: period.from, to: period.to, basis: period.basis }), q: q || undefined, experience: f.experience || undefined, provider: f.provider || undefined, bookingStatus: f.bookingStatus || undefined, paymentStatus: f.paymentStatus || undefined, attendance: f.attendance || undefined, channel: f.channel || undefined, operation: f.operation || undefined }

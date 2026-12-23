@@ -229,7 +229,8 @@ describe('correos con Resend', () => {
     expect(customer.text).toContain('2 adultos · 1 niño')
     expect(team.subject).toContain('Nueva reserva pagada')
     expect(team.text).toContain('SALDO A COBRAR EL DÍA: $312.000')
-    expect(team.text).toContain('https://wa.me/573001234567')
+    expect(team.text).toContain('https://app.superchat.de/inbox/find/?wa=573001234567')
+    expect(team.text).not.toContain('wa.me')
   })
   it('escapa el HTML del cliente (nombre) y no habla de alojamiento ni recogida', async () => {
     const { buildPaidEmails } = await import('./_lib/email.js')

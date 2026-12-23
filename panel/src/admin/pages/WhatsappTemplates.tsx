@@ -11,7 +11,7 @@ import { Panel } from './ads/kit'
  * cambian en su propia pestaña (aquí hay un acceso a cada una), así todo lo de plantillas se encuentra desde este sitio.
  */
 
-type Kind = 'paidAdvisor' | 'closedAdvisor' | 'operatorChangeAdvisor' | 'pendingAdvisor' | 'paidCustomer' | 'pendingCustomer' | 'leadCustomer' | 'prospectReminder' | 'quoteExpiry' | 'payChoice' | 'transferData' | 'reviewRequest' | 'onsiteCustomer' | 'dayBefore' | 'paymentReceived' | 'cancelCustomer' | 'confirmCustomer' | 'quotePdf'
+type Kind = 'paidAdvisor' | 'closedAdvisor' | 'operatorChangeAdvisor' | 'receiptAdvisor' | 'pendingAdvisor' | 'paidCustomer' | 'pendingCustomer' | 'leadCustomer' | 'prospectReminder' | 'quoteExpiry' | 'payChoice' | 'transferData' | 'reviewRequest' | 'onsiteCustomer' | 'dayBefore' | 'paymentReceived' | 'cancelCustomer' | 'confirmCustomer' | 'quotePdf'
 interface TemplateInfo { panel: string; vercel: string; id: string; name?: string | null; status?: string | null; error?: string }
 interface Data { templates: Record<Kind, TemplateInfo>; superchat: boolean; editable: boolean }
 
@@ -27,6 +27,7 @@ const ITEMS: Record<Kind, { column: string; title: string; help: string; envVar:
   paidAdvisor: { column: 'paid_advisor_template_id', title: 'Aviso de venta pagada', help: 'Al equipo, cada vez que entra un pago (web o venta manual).', envVar: 'SUPERCHAT_TPL_PAID_ADVISOR' },
   closedAdvisor: { column: 'closed_advisor_template_id', title: 'Aviso de reserva cerrada', help: 'Al equipo, cuando se registra el último pago (p. ej. el saldo que el cliente le pagó al guía): a quién se le pagó, cuánto y quién lo registró (alerta_reserva_cerrada). Vacía: sale el aviso de venta pagada.', envVar: 'SUPERCHAT_TPL_CLOSED_ADVISOR' },
   operatorChangeAdvisor: { column: 'operator_change_template_id', title: 'Aviso de cambio de operador', help: 'A quien deja de operar una reserva cuando la venta pasa a un operador alternativo (p. ej. Marine Parasail si otra empresa hace el vuelo): «ya no la operan ustedes» (aviso_cambio_operador). Vacía: no sale nada automático; la ficha de la reserva ofrece avisarle a mano.', envVar: 'SUPERCHAT_TPL_OPERATOR_CHANGE' },
+  receiptAdvisor: { column: 'receipt_advisor_template_id', title: 'Aviso de comprobante recibido', help: 'A ti y al asesor de la cotización, cuando la IA detecta en el chat la imagen o el PDF de un pago (parasail_alerta_comprobante). Vacía: solo sale en Pendientes y por correo.', envVar: 'SUPERCHAT_TPL_RECEIPT_ADVISOR' },
   pendingAdvisor: { column: 'pending_advisor_template_id', title: 'Aviso de pago pendiente', help: 'Al equipo, cuando una reserva web queda sin pagar o se registra una venta rápida sin abono.', envVar: 'SUPERCHAT_TPL_PENDING_ADVISOR' },
   paidCustomer: { column: 'paid_customer_template_id', title: 'Confirmación de pago', help: 'Al cliente, cuando su pago queda aprobado.', envVar: 'SUPERCHAT_TPL_PAID_CUSTOMER' },
   pendingCustomer: { column: 'pending_customer_template_id', title: 'Pago pendiente', help: 'Al cliente, con el enlace para terminar de pagar.', envVar: 'SUPERCHAT_TPL_PENDING_CUSTOMER' },
@@ -44,7 +45,7 @@ const ITEMS: Record<Kind, { column: string; title: string; help: string; envVar:
   quoteExpiry: { column: 'quote_expiry_template_id', title: 'Cotización por vencer', help: 'Al cliente, un día antes de que venza su cotización (si el asesor activó «Recordarle»). Vacía: se usa la de recordatorio a un potencial.', envVar: 'SUPERCHAT_TPL_QUOTE_EXPIRY' },
 }
 const GROUPS: { title: string; icon: typeof Users; kinds: Kind[] }[] = [
-  { title: 'Avisos al equipo', icon: Users, kinds: ['paidAdvisor', 'closedAdvisor', 'operatorChangeAdvisor', 'pendingAdvisor'] },
+  { title: 'Avisos al equipo', icon: Users, kinds: ['paidAdvisor', 'closedAdvisor', 'operatorChangeAdvisor', 'receiptAdvisor', 'pendingAdvisor'] },
   { title: 'Mensajes al cliente', icon: MessageSquareText, kinds: ['paidCustomer', 'pendingCustomer', 'leadCustomer', 'prospectReminder', 'quoteExpiry', 'reviewRequest', 'quotePdf', 'payChoice', 'transferData', 'confirmCustomer', 'cancelCustomer'] },
   { title: 'Venta rápida sin abono (paga al guía)', icon: MessageSquareText, kinds: ['onsiteCustomer', 'dayBefore', 'paymentReceived'] },
 ]

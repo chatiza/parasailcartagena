@@ -37,6 +37,8 @@ const AVAILABILITY: Role[] = ['availability']
 export const RPC: Record<string, RpcDef> = {
   // Radar de chats (Cometa): la lista (la base filtra por dueño para el asesor) y la etiqueta de «No compró». «Ya no importa» va por /chat-radar/dismiss (cierra en Superchat).
   chat_radar_list: { roles: ['admin', 'advisor'], args: { p_bucket: 'text', p_days: 'int?', p_hours: 'int?', p_limit: 'int?' }, required: ['p_bucket'] },
+  // Pendientes → «Comprobantes por verificar»: marcarlo verificado o «no era un pago». No registra el pago.
+  resolve_payment_receipt: { roles: ADMIN, args: { p_id: 'uuid', p_status: 'text' }, required: ['p_id', 'p_status'] },
   chat_radar_settings_get: { roles: ['admin', 'advisor'], args: {}, required: [] },
   admin_delete_booking_leads: { roles: ADMIN, args: { p_ids: 'uuidarr?', p_reason: 'text', p_confirm: 'text' }, required: ['p_ids', 'p_reason', 'p_confirm'] },
   // Ventas → Clientes → ficha → «Eliminar cliente» (migración 20270210000000): sin ventas reales ni pagos de Bold en camino; borra sus potenciales, «Sin pagar» y cotizaciones no vendidas.

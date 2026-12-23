@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { isOptOutText, normalizePhone, paceAllowance, type PaceState } from '../../src/lib/campaigns.js'
 import { env } from './env.js'
+import { watchReceipt } from './receipts.js'
 import { radarTouch } from './chatRadar.js'
 import { handleBookingButton } from './bookingButtons.js'
 import { handleDayBeforeReply } from './onsiteSales.js'
@@ -391,7 +392,7 @@ type HookBody = {
   errors?: { title?: string; type?: string }[]
   message?: {
     id?: string; conversation_id?: string; conversation?: { id?: string }; created_at?: string
-    content?: { type?: string; body?: string }; from?: { identifier?: string; channel_id?: string }; to?: { identifier?: string; channel_id?: string }
+    content?: { type?: string; body?: string; file_id?: string }; from?: { identifier?: string; channel_id?: string }; to?: { identifier?: string; channel_id?: string }
   }
 }
 
@@ -432,6 +433,8 @@ export async function handleCampaignWebhook(body: HookBody): Promise<{ action: s
     if (channel && mine && channel !== mine) return { action: 'ignored' }
     // Radar de chats de Cometa: el cliente escribió (queda «sin responder» hasta que el equipo conteste).
     await radarTouch(event, body.message)
+    // Mandó una imagen o un PDF: la IA mira si es el comprobante de un pago y avisa (panel, WhatsApp y correo). En segundo plano.
+    watchReceipt(body.message)
     // Respuesta al recordatorio del día anterior («Sí, ahí estaré» / «Necesito cambiar la fecha»): queda en la reserva.
     if (await handleDayBeforeReply(body.message)) return { action: 'day_before_reply' }
     // Botón «Transferencia» de la plantilla de forma de pago de una cotización: los datos de la cuenta y el aviso al asesor.

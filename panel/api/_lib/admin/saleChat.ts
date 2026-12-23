@@ -1,4 +1,5 @@
-import { superchatConversationLink, superchatLink, waDigits } from '../../../src/lib/superchatLinks.js'
+import { SUPERCHAT_APP, superchatConversationLink, superchatLink, waDigits } from '../../../src/lib/superchatLinks.js'
+import { clientConversation } from '../clientChat.js'
 import { env } from '../env.js'
 import { ApiError, json } from '../http.js'
 import { ourConversation } from '../prospectOwners.js'
@@ -57,7 +58,7 @@ export async function adsSaleChat(session: Session, bookingId: string): Promise<
  *   explica cómo escribirle desde Parasail Cartagena;
  * - `unknown`: Superchat no está configurado o no respondió: el «Superchat Link» de siempre, para que el botón nunca quede muerto.
  */
-export type ChatMatch = 'empresa' | 'new' | 'other' | 'unknown'
+export type ChatMatch = 'empresa' | 'new' | 'other' | 'unknown' | 'missing'
 
 /**
  * POST /api/admin/chat-open `{ phone, name }` · el botón para escribirle a un cliente (administrador y asesores). El «Superchat Link» por
@@ -68,7 +69,8 @@ export type ChatMatch = 'empresa' | 'new' | 'other' | 'unknown'
  */
 export async function chatOpen(session: Session, body: unknown): Promise<Response> {
   requireRole(session, 'admin', 'advisor')
-  const b = (body && typeof body === 'object' ? body : {}) as { phone?: unknown; name?: unknown }
+  const b = (body && typeof body === 'object' ? body : {}) as { phone?: unknown; name?: unknown; kind?: unknown; id?: unknown }
+  if (b.kind !== undefined) return chatOpenOf(session, b.kind, b.id)
   const phone = typeof b.phone === 'string' ? b.phone.slice(0, 40) : ''
   const name = typeof b.name === 'string' ? b.name.slice(0, 120) : null
   const digits = waDigits(phone)
@@ -85,4 +87,22 @@ export async function chatOpen(session: Session, body: unknown): Promise<Respons
   const ours = superchatConversationLink(ourConversation(convs.results, channel)?.id)
   if (ours) return out(ours, 'empresa')
   return out(fallback, convs.results.some((c) => c.status !== 'spam') ? 'other' : 'new')
+}
+
+/**
+ * `{ kind, id }` · el cliente que solo tiene usuario de WhatsApp (sin celular): su chat sale del registro, leído con la sesión de quien mira.
+ * `missing`: no se encontró; el panel dice con qué usuario buscarlo en Superchat.
+ */
+async function chatOpenOf(session: Session, kind: unknown, id: unknown): Promise<Response> {
+  if ((kind !== 'quote' && kind !== 'prospect' && kind !== 'booking') || typeof id !== 'string' || !isUuid(id)) throw new ApiError(400, 'invalid_data')
+  type Row = { phone?: string | null; wa_handle_id?: string | null; wa_username?: string | null }
+  const read = async (path: string) => (await userRest<Row[]>(session.token, path)).data?.[0]
+  const cols = 'wa_handle_id,wa_username'
+  const r = kind === 'quote' ? await read(`quotes?id=eq.${id}&select=phone,${cols}`)
+    : kind === 'prospect' ? await read(`prospects?id=eq.${id}&select=phone:holder_phone,${cols}`)
+      // La venta de una cotización sin celular: su chat quedó en la cotización.
+      : await read(`quotes?select=phone,${cols},quote_items!inner(booking_id)&quote_items.booking_id=eq.${id}&limit=1`)
+  if (!r) throw new ApiError(404, 'not_found')
+  const url = superchatConversationLink(await clientConversation({ phone: r.phone, handle: r.wa_handle_id, username: r.wa_username }))
+  return json(url ? { url, match: 'empresa' } : { url: superchatLink(r.phone) ?? `${SUPERCHAT_APP}/inbox`, match: 'missing', username: r.wa_username ?? null })
 }

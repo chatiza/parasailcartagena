@@ -116,7 +116,7 @@ export const env = {
    */
   superchatPendingSiteTemplate: () => read('SUPERCHAT_TPL_PENDING_CUSTOMER_SITE'),
   /** IDs de las plantillas en Superchat (avisos de venta al equipo, mensajes al cliente y recordatorios). */
-  superchatTemplate: (kind: 'paidCustomer' | 'pendingCustomer' | 'paidAdvisor' | 'closedAdvisor' | 'operatorChangeAdvisor' | 'pendingAdvisor' | 'leadCustomer' | 'prospectReminder' | 'quoteExpiry' | 'reviewRequest' | 'onsiteCustomer' | 'paymentReceived' | 'dayBefore' | 'cancelCustomer' | 'confirmCustomer' | 'quotePdf' | 'payChoice' | 'transferData') =>
+  superchatTemplate: (kind: 'paidCustomer' | 'pendingCustomer' | 'paidAdvisor' | 'closedAdvisor' | 'operatorChangeAdvisor' | 'receiptAdvisor' | 'pendingAdvisor' | 'leadCustomer' | 'prospectReminder' | 'quoteExpiry' | 'reviewRequest' | 'onsiteCustomer' | 'paymentReceived' | 'dayBefore' | 'cancelCustomer' | 'confirmCustomer' | 'quotePdf' | 'payChoice' | 'transferData') =>
     read(
       {
         paidCustomer: 'SUPERCHAT_TPL_PAID_CUSTOMER',
@@ -124,6 +124,7 @@ export const env = {
         paidAdvisor: 'SUPERCHAT_TPL_PAID_ADVISOR',
         closedAdvisor: 'SUPERCHAT_TPL_CLOSED_ADVISOR',
         operatorChangeAdvisor: 'SUPERCHAT_TPL_OPERATOR_CHANGE',
+        receiptAdvisor: 'SUPERCHAT_TPL_RECEIPT_ADVISOR',
         pendingAdvisor: 'SUPERCHAT_TPL_PENDING_ADVISOR',
         leadCustomer: 'SUPERCHAT_TPL_LEAD_CUSTOMER',
         prospectReminder: 'SUPERCHAT_TPL_PROSPECT_REMINDER',

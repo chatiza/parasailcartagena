@@ -29,23 +29,30 @@ export function useChatHref(): (phone: string | null | undefined, opts?: { name?
 /** Lo que respondió el servidor (ver `chatOpen` en api/_lib/admin/saleChat.ts). */
 export interface ChatTarget {
   url: string
-  match: 'empresa' | 'new' | 'other' | 'unknown'
+  match: 'empresa' | 'new' | 'other' | 'unknown' | 'missing'
+  username?: string | null
 }
 
 const TTL_MS = 5 * 60_000
 const found = new Map<string, { at: number; promise: Promise<ChatTarget>; value?: ChatTarget }>()
 
+/** El registro de un cliente sin celular (solo usuario de WhatsApp): el servidor saca de ahí su chat. */
+export interface ChatRecord { kind: 'quote' | 'prospect' | 'booking'; id: string }
+/** Los que no se abren de una: hay que explicar primero. */
+const explains = (t: ChatTarget): boolean => t.match === 'other' || t.match === 'missing'
+
 /** La conversación del cliente en Superchat (una consulta por celular cada 5 minutos). Si el servidor falla, el enlace por celular. */
-export function chatTarget(phone: string, name?: string | null): { promise: Promise<ChatTarget>; value?: ChatTarget } {
-  const key = waDigits(phone) ?? phone
+export function chatTarget(phone: string, name?: string | null, of?: ChatRecord): { promise: Promise<ChatTarget>; value?: ChatTarget } {
+  const digits = waDigits(phone)
+  const key = digits ?? (of ? `${of.kind}:${of.id}` : phone)
   const hit = found.get(key)
   if (hit && Date.now() - hit.at < TTL_MS) return hit
   const entry: { at: number; promise: Promise<ChatTarget>; value?: ChatTarget } = { at: Date.now(), promise: Promise.resolve({ url: '', match: 'unknown' }) }
-  entry.promise = api.post<ChatTarget>('chat-open', { phone, name: name ?? null }).then(
+  entry.promise = api.post<ChatTarget>('chat-open', digits || !of ? { phone, name: name ?? null } : { kind: of.kind, id: of.id }).then(
     (r) => (entry.value = r),
     () => {
       found.delete(key)
-      return { url: superchatLink(phone, name) ?? SUPERCHAT_APP, match: 'unknown' as const }
+      return { url: superchatLink(phone, name) ?? `${SUPERCHAT_APP}/inbox`, match: 'unknown' as const }
     },
   )
   found.set(key, entry)
@@ -55,8 +62,10 @@ export function chatTarget(phone: string, name?: string | null): { promise: Prom
 /** Solo para las pruebas. */
 export const forgetChatTargets = () => found.clear()
 
-export function ChatLink({ phone, name, text, className, label, stop, onOpen, children }: {
+export function ChatLink({ phone, of, name, text, className, label, stop, onOpen, children }: {
   phone: string | null | undefined
+  /** Su registro: con él también se abre el chat del cliente que solo tiene usuario de WhatsApp. */
+  of?: ChatRecord
   /** Nombre del cliente (Superchat lo guarda si el contacto no tenía). */
   name?: string | null
   /** Mensaje sugerido: en WhatsApp va escrito; en Superchat se copia al tocar. */
@@ -70,18 +79,21 @@ export function ChatLink({ phone, name, text, className, label, stop, onOpen, ch
   onOpen?: () => void
   children: ReactNode
 }) {
-  const link = useChatHref()(phone, { name, text })
+  const byPhone = useChatHref()(phone, { name, text })
+  const role = useMaybeAdmin()?.me.role
+  const link = byPhone ?? (of && (role === 'admin' || role === 'advisor') ? { href: `${SUPERCHAT_APP}/inbox`, superchat: true } : null)
+  const to = phone ?? ''
   const [ready, setReady] = useState<ChatTarget | null>(null)
   const [busy, setBusy] = useState(false)
   const [sheet, setSheet] = useState<ChatTarget | null>(null)
-  if (!link || !phone) return null
+  if (!link) return null
   const sc = link.superchat
   const hint = sc ? (text ? 'Abre su chat de Parasail Cartagena en Superchat. El mensaje sugerido queda copiado: pégalo allá.' : 'Abre su chat de Parasail Cartagena en Superchat.') : undefined
-  const direct = ready && ready.match !== 'other' ? ready.url : null
+  const direct = ready && !explains(ready) ? ready.url : null
 
   const prefetch = () => {
     if (!sc || ready) return
-    const t = chatTarget(phone, name)
+    const t = chatTarget(to, name, of)
     if (t.value) setReady(t.value)
     else void t.promise.then((v) => setReady(v))
   }
@@ -91,9 +103,9 @@ export function ChatLink({ phone, name, text, className, label, stop, onOpen, ch
     if (sc && text) void copyText(text)
     onOpen?.()
     if (!sc) return
-    const t = chatTarget(phone, name)
+    const t = chatTarget(to, name, of)
     // Ya se sabe cuál es: el enlace sigue su camino normal (pestaña nueva), con la dirección de SU conversación.
-    if (t.value && t.value.match !== 'other') {
+    if (t.value && !explains(t.value)) {
       e.currentTarget.href = t.value.url
       return
     }
@@ -107,7 +119,7 @@ export function ChatLink({ phone, name, text, className, label, stop, onOpen, ch
     void t.promise.then((v) => {
       setBusy(false)
       setReady(v)
-      if (v.match !== 'other') {
+      if (!explains(v)) {
         const w = window.open(v.url, '_blank')
         if (w) {
           w.opener = null
@@ -136,7 +148,7 @@ export function ChatLink({ phone, name, text, className, label, stop, onOpen, ch
       >
         {children}
       </a>
-      {sheet && createPortal(<ChatSheet target={sheet} phone={phone} name={name} copied={!!text} onClose={() => setSheet(null)} />, document.body)}
+      {sheet && createPortal(<ChatSheet target={sheet} phone={to} name={name} copied={!!text} onClose={() => setSheet(null)} />, document.body)}
     </>
   )
 }
@@ -149,7 +161,14 @@ function ChatSheet({ target, phone, name, copied, onClose }: { target: ChatTarge
   return (
     // Los toques dentro de la ventana no llegan a la fila donde está el botón.
     <div onClick={(e) => e.stopPropagation()}>
-      {target.match === 'other' ? (
+      {target.match === 'missing' ? (
+        <Modal title="No encontramos su chat" onClose={onClose}>
+          <div className="space-y-4 text-sm text-slate-700">
+            <p>{who} escribe con su usuario de WhatsApp y Superchat no nos dio su conversación. {target.username ? <>Búscalo allá como <b>@{target.username.replace(/^@+/, '')}</b>.</> : 'Búscalo allá por su nombre.'}</p>
+            <a className={LINK_BTN_MD} href={target.url} target="_blank" rel="noreferrer" onClick={onClose}>Abrir Superchat</a>
+          </div>
+        </Modal>
+      ) : target.match === 'other' ? (
         <Modal title="Sin chat en Parasail Cartagena" onClose={onClose}>
           <div className="space-y-4 text-sm text-slate-700">
             <Notice tone="warning">

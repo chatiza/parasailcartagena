@@ -284,7 +284,7 @@ describe('reservas abandonadas', () => {
         // 1ª llamada: reclama la reserva abandonada; 2ª (vencimiento): nada que vencer
         return new Response(JSON.stringify('abandoned_notified_at' in patch ? [booking()] : []), { status: 200 })
       }
-      if (u.includes('api.superchat.com')) sent.push({ url: u, body: JSON.parse(init.body ?? '{}') })
+      if (u.endsWith('api.superchat.com/v1.0/messages')) sent.push({ url: u, body: JSON.parse(init.body ?? '{}') })
       return new Response('{}', { status: 200 })
     })
     const res = await expireHandler(new Request('https://x/api/expire-bookings', { headers: { authorization: 'Bearer abc' } }))
@@ -296,13 +296,14 @@ describe('reservas abandonadas', () => {
 })
 
 describe('GET /c/<número> (abrir chat con el cliente)', () => {
-  it('redirige a wa.me con un saludo ya escrito', async () => {
+  it('abre su chat en Superchat, nunca en WhatsApp normal', async () => {
     const { GET } = await import('./chat.js')
     const res = GET(new Request('https://parasailcartagena.com/api/chat?phone=573001234567'))
     expect(res.status).toBe(302)
-    const loc = new URL(res.headers.get('location')!)
-    expect(loc.origin + loc.pathname).toBe('https://wa.me/573001234567')
-    expect(loc.searchParams.get('text')).toBe('Hola, te escribe el equipo de Parasail Cartagena sobre tu reserva.')
+    expect(res.headers.get('location')).toBe('https://app.superchat.de/inbox/find/?wa=573001234567')
+    // La conversación exacta (también la de quien solo tiene usuario de WhatsApp) y, sin saber cuál es, la bandeja.
+    expect(GET(new Request('https://x/api/chat?phone=cv_Abc123')).headers.get('location')).toBe('https://app.superchat.de/inbox/cv_Abc123')
+    expect(GET(new Request('https://x/api/chat?phone=0')).headers.get('location')).toBe('https://app.superchat.de/inbox')
   })
   it('vercel.json enruta /c/<número> al redirector', async () => {
     const { readFileSync } = await import('node:fs')
@@ -311,7 +312,7 @@ describe('GET /c/<número> (abrir chat con el cliente)', () => {
   })
   it('solo acepta números: no es un redirector abierto', async () => {
     const { GET } = await import('./chat.js')
-    for (const bad of ['', 'abc', '123', 'https://malo.com', '57300123456789012345', '573001234567/../x', '573 00']) {
+    for (const bad of ['', 'abc', 'cv_', 'cv_a/../x', '123', 'https://malo.com', '57300123456789012345', '573001234567/../x', '573 00']) {
       expect(GET(new Request(`https://x/api/chat?phone=${encodeURIComponent(bad)}`)).status).toBe(400)
     }
   })

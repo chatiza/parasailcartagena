@@ -66,7 +66,7 @@ function SendModal({ kind, id, phone, name, text, onClose, onSent }: {
           ) : (
             <>
               <Button onClick={onClose}>Cancelar</Button>
-              <ChatLink phone={phone} name={name} text={msg.trim()} className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-white px-4 text-sm font-bold text-emerald-800 ring-2 ring-inset ring-emerald-200 hover:bg-emerald-50">
+              <ChatLink phone={phone} of={kind === 'quote' || kind === 'prospect' || kind === 'booking' ? { kind, id } : undefined} name={name} text={msg.trim()} className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-white px-4 text-sm font-bold text-emerald-800 ring-2 ring-inset ring-emerald-200 hover:bg-emerald-50">
                 <MessageCircle className="size-4" aria-hidden /> Abrir conversación
               </ChatLink>
               <Button variant="primary" busy={send.busy} disabled={!msg.trim()} onClick={() => void send.run()}>

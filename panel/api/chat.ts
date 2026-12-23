@@ -1,21 +1,15 @@
-/**
- * Abre el chat de WhatsApp con un cliente: GET /c/<número> → redirige a wa.me.
- * Existe porque los botones de las plantillas de WhatsApp no pueden contener enlaces de WhatsApp (wa.me): el botón apunta
- * a esta dirección de la propia web y es la web quien redirige.
- * Solo acepta números (8 a 15 dígitos): no es un redirector abierto.
- */
-const GREETING = 'Hola, te escribe el equipo de Parasail Cartagena sobre tu reserva.'
+import { SUPERCHAT_APP, superchatConversationLink, superchatLink } from '../src/lib/superchatLinks.js'
 
+/**
+ * El botón «Abrir chat con el cliente» de las plantillas al equipo: GET /c/<referencia> → su chat en SUPERCHAT (nunca WhatsApp normal).
+ *  · `cv_…`: su conversación exacta (lo que mandan los avisos, tenga el cliente celular o solo usuario de WhatsApp);
+ *  · un número (8 a 15 dígitos): los avisos de antes, o si no se encontró su conversación: Superchat lo busca por su celular;
+ *  · `0`: no se supo cuál es su chat: la bandeja de Superchat.
+ * No consulta nada (la dirección es pública: no debe decir quién es cliente) ni es un redirector abierto.
+ */
 export function GET(request: Request): Response {
-  const params = new URL(request.url).searchParams
-  const phone = params.get('phone') ?? ''
-  const greeting = GREETING
-  const digits = phone.replace(/\D/g, '')
-  if (!/^\d{8,15}$/.test(digits) || digits !== phone.replace(/^\+/, '')) {
-    return new Response('Número no válido', { status: 400, headers: { 'cache-control': 'no-store' } })
-  }
-  return new Response(null, {
-    status: 302,
-    headers: { location: `https://wa.me/${digits}?text=${encodeURIComponent(greeting)}`, 'cache-control': 'no-store' },
-  })
+  const ref = new URL(request.url).searchParams.get('phone') ?? ''
+  const to = superchatConversationLink(ref) ?? (ref === '0' ? `${SUPERCHAT_APP}/inbox` : /^\+?\d{8,15}$/.test(ref) ? superchatLink(ref) : null)
+  if (!to) return new Response('Enlace no válido', { status: 400, headers: { 'cache-control': 'no-store' } })
+  return new Response(null, { status: 302, headers: { location: to, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } })
 }

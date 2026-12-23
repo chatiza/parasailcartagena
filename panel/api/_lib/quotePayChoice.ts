@@ -133,6 +133,8 @@ export interface Tapper {
   /** El chat de su usuario de WhatsApp (`ch_…`), si tiene: así quedan guardadas sus cotizaciones. */
   handle: string | null
   username: string | null
+  /** La conversación desde donde escribió (`cv_…`), si se sabe. */
+  conversation?: string | null
 }
 
 /** El celular del aviso, si el identificador ES un número (no un usuario ni un chat que tengan dígitos). */
@@ -145,7 +147,7 @@ function phoneDigitsOf(identifier: unknown): string {
 }
 
 /** La conversación del aviso (`cv_…`), si viene. */
-const conversationOf = (m: TapMessage | undefined): string | null =>
+export const conversationOf = (m: TapMessage | undefined): string | null =>
   [m?.conversation_id, m?.conversation?.id].find((v): v is string => typeof v === 'string' && /^cv_[A-Za-z0-9]{1,64}$/.test(v)) ?? null
 
 /** Lee en Superchat la conversación donde tocó el botón (solo si es del WhatsApp de Parasail Cartagena). `null` si no se puede. */
@@ -156,7 +158,7 @@ async function tapperFromConversation(conversationId: string): Promise<Tapper | 
   if ('error' in chat) return null
   rememberContact(chat.handleId, chat.contactId)
   const digits = phoneDigitsOf(chat.phone)
-  return { to: chat.contactId, digits, handle: chat.handleId, username: chat.username }
+  return { to: chat.contactId, digits, handle: chat.handleId, username: chat.username, conversation: chat.conversationId }
 }
 
 /**
@@ -169,7 +171,7 @@ export async function handleTransferTap(message: TapMessage | undefined, opts: {
     if (!isTransferTap(message?.content?.body)) return false
     const digits = phoneDigitsOf(message?.from?.identifier)
     const conversation = conversationOf(message)
-    let who: Tapper | null = digits ? { to: `+${digits}`, digits, handle: null, username: null } : null
+    let who: Tapper | null = digits ? { to: `+${digits}`, digits, handle: null, username: null, conversation } : null
     let q = digits ? await quoteByPhone(digits) : null
     // Sin celular (usuario de WhatsApp), o con celular pero su cotización quedó en el chat de su usuario: se mira su conversación.
     if (!q && conversation) {
@@ -199,8 +201,8 @@ export async function handleTransferTap(message: TapMessage | undefined, opts: {
 /** Quién tocó un botón: por su celular o, si escribe con su usuario de WhatsApp, por su conversación de Parasail. `null` si no se sabe. */
 export async function whoTapped(message: TapMessage | undefined): Promise<Tapper | null> {
   const digits = phoneDigitsOf(message?.from?.identifier)
-  if (digits) return { to: `+${digits}`, digits, handle: null, username: null }
   const conversation = conversationOf(message)
+  if (digits) return { to: `+${digits}`, digits, handle: null, username: null, conversation }
   return conversation ? tapperFromConversation(conversation) : null
 }
 
@@ -341,7 +343,7 @@ async function sendTransferData(q: TransferQuote | null, who: Tapper): Promise<v
       const client = q ? `${q.first_name} ${q.last_name}`.trim() + ` · ${q.phone || contact}` : `Cliente · ${contact}`
       // El botón «Abrir chat» lleva su número; sin número (usuario de WhatsApp), «0» como en los recordatorios de potenciales: el asesor
       // lo encuentra en Superchat por su @usuario, que va en el aviso.
-      if (owners.length) await sendMessages(messages(owners.map((n) => ({ kind: 'pendingAdvisor' as const, to: n, variables: [client, detail, digits || '0'] }))))
+      if (owners.length) await sendMessages(messages(owners.map((n) => ({ kind: 'pendingAdvisor' as const, to: n, variables: [client, detail, digits || '0'], chat: { conversation: who.conversation, handle: who.handle, username: who.username } }))))
     }
   } catch (e) {
     console.error('[cotización] transferencia', e)

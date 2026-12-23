@@ -261,7 +261,7 @@ describe('WhatsApp desde el panel', () => {
     expect(res.status).toBe(200)
     const body = (await res.json()) as { sent: { kind: string; to: string; ok: boolean }[] }
     expect(body.sent).toEqual([expect.objectContaining({ kind: 'paidAdvisor', to: '…9802', ok: true })])
-    const sc = calls.filter((c) => c.url.startsWith('https://api.superchat.com'))
+    const sc = calls.filter((c) => c.url.startsWith('https://api.superchat.com') && c.url.endsWith('/messages'))
     expect(sc).toHaveLength(1)
     expect(sc[0]!.body?.to).toEqual([{ identifier: '+573153249802' }])
     const log = calls.find((c) => c.url.endsWith('/rest/v1/integration_log'))!

@@ -1049,3 +1049,31 @@ async function ensureWaTemplate(name: string, body: string, buttons: Record<stri
   if ('error' in r) return r
   return typeof r.id === 'string' ? { id: r.id, status: typeof r.status === 'string' ? r.status : undefined, existed: false } : { error: 'bad_response' }
 }
+
+/* ---------- Archivos que manda el cliente (comprobantes de pago) ---------- */
+
+/** El archivo de un mensaje (GET /messages/:id), cuando el aviso de Superchat no lo trae. `null` si no tiene o no se puede leer. */
+export async function messageFileId(messageId: string): Promise<string | null> {
+  const m = await scGet<{ content?: { file_id?: unknown } }>(`/messages/${encodeURIComponent(messageId)}`, 10_000)
+  return !('error' in m) && typeof m.content?.file_id === 'string' ? m.content.file_id : null
+}
+
+/** Baja un archivo de Superchat (GET /files/:id da un enlace temporal). Nunca lanza. */
+export async function downloadFile(fileId: string, maxBytes: number): Promise<{ bytes: Uint8Array; mime: string } | { error: string }> {
+  const f = await scGet<{ mime_type?: unknown; link?: { url?: unknown } }>(`/files/${encodeURIComponent(fileId)}`, 10_000)
+  if ('error' in f) return { error: f.error }
+  const url = f.link?.url
+  if (typeof url !== 'string' || !url.startsWith('https://')) return { error: 'no_file' }
+  try {
+    // El enlace ya viene firmado: la llave de Superchat no viaja a ese servidor.
+    const res = await fetch(url, { signal: AbortSignal.timeout(15_000) })
+    if (!res.ok) return { error: `file_http_${res.status}` }
+    if (Number(res.headers.get('content-length') ?? 0) > maxBytes) return { error: 'file_too_large' }
+    const bytes = new Uint8Array(await res.arrayBuffer())
+    if (bytes.length > maxBytes) return { error: 'file_too_large' }
+    const mime = String(f.mime_type ?? '').split(';')[0]!.trim().toLowerCase()
+    return { bytes, mime: mime === 'image/jpg' ? 'image/jpeg' : mime }
+  } catch {
+    return { error: 'network_error' }
+  }
+}

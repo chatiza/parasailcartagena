@@ -176,6 +176,23 @@ describe('POST /api/admin/chat-open (el botón de WhatsApp del panel)', () => {
     expect(scCalls()).toEqual([])
   })
 
+  it('cliente con solo usuario de WhatsApp: su conversación sale de su cotización, potencial o reserva', async () => {
+    const base = globalThis.fetch
+    vi.stubGlobal('fetch', async (url: string, init: { method?: string; body?: string } = {}) => {
+      if (/\/rest\/v1\/(quotes|prospects)\?/.test(url) && !url.includes('wa_handle_id=eq.')) return reply([{ phone: '', wa_handle_id: null, wa_username: 'juli.r' }])
+      if (url.startsWith(`${SC}/contacts/search`)) return reply({ results: juli })
+      if (url.startsWith(`${SC}/contacts/ct_juli/conversations`)) return reply({ results: [{ id: 'cv_otra', status: 'open', channel: { id: 'mc_otra' } }, { id: 'cv_juli', status: 'open', channel: { id: 'mc_parasail' } }] })
+      return base(url, init as RequestInit)
+    })
+    let juli: unknown[] = [{ id: 'ct_juli', handles: [{ type: 'whats_app_username', id: 'ch_juli', value: '@juli.r' }] }]
+    for (const kind of ['quote', 'prospect', 'booking']) {
+      expect(await answer({ kind, id: BOOKING }), kind).toEqual({ status: 200, url: 'https://app.superchat.de/inbox/cv_juli', match: 'empresa' })
+    }
+    juli = []
+    expect(await answer({ kind: 'quote', id: BOOKING })).toEqual({ status: 200, url: 'https://app.superchat.de/inbox', match: 'missing', username: 'juli.r' })
+    expect((await answer({ kind: 'staff', id: BOOKING })).status).toBe(400)
+  })
+
   it('solo administrador y asesores, con sesión y con un celular que sirva', async () => {
     for (const role of ['reception', 'provider']) {
       me = { ...adminMe, role }

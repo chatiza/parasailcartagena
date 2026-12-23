@@ -98,6 +98,7 @@ beforeEach(() => {
       integrationLog.push(JSON.parse(init.body ?? '{}'))
       return new Response('', { status: 201 })
     }
+    if (url.includes('api.superchat.com') && !url.endsWith('/messages')) return new Response('{"results":[]}', { status: 200 }) // busca su chat para el botón
     sent.push({ host: new URL(url).host, body: JSON.parse(init.body ?? '{}') })
     return new Response('{}', { status: 200 })
   })

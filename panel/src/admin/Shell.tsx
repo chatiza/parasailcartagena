@@ -236,6 +236,8 @@ export function Shell({ children }: { children: ReactNode }) {
   // «Sin pagar» (reservas web sin pagar) es solo del administrador.
   const leads = useQuery<Page<unknown>>(me.role === 'admin' ? 'leads' : null, { status: 'open', size: 1 }, { refreshMs: 60_000 })
   const pendingPay = useQuery<Page<unknown>>(me.role === 'admin' ? 'payments' : null, { status: 'pending_verification', size: 1 }, { refreshMs: 60_000 })
+  // Comprobantes de pago que la IA detectó en el chat y nadie ha verificado.
+  const receipts = useQuery<Page<unknown>>(me.role === 'admin' ? 'receipts' : null, { size: 1 }, { refreshMs: 60_000 })
   // Potenciales de Superchat con seguimiento para hoy o atrasado: el recordatorio de la agenda.
   const dueProspects = useQuery<Page<unknown>>(canLeads ? 'prospects' : null, { status: 'open', due: 1, size: 1 }, { refreshMs: 60_000 })
   const due = dueProspects.data?.total ?? 0
@@ -422,7 +424,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 counts={{
                   hot: hotN, expiring: expiringN, leads: leadsN,
                   due: tc.due ?? 0, late: tc.late ?? 0, fresh: tc.fresh ?? 0,
-                  payments: pendingPay.data?.total ?? 0, changes: pendingChanges.data?.total ?? 0,
+                  payments: pendingPay.data?.total ?? 0, receipts: receipts.data?.total ?? 0, changes: pendingChanges.data?.total ?? 0,
                 }}
               />
             )}

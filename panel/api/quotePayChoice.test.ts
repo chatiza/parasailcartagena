@@ -231,7 +231,7 @@ describe('el cliente que escribe con su usuario de WhatsApp (sin mostrar su núm
       { type: 'text', body: '🔒 Realiza tu pago y envíanos el comprobante para confirmar tu reserva.' },
     ])
     const toAdvisor = sent().find((m) => m.to[0]!.identifier === '+573001234567')!
-    expect((toAdvisor.content.variables as { value: string }[]).map((v) => v.value)).toEqual(['Juliana · @juliana.r', 'Eligió pagar por transferencia · COT-0119 · $160.000 · pendiente del comprobante', '0'])
+    expect((toAdvisor.content.variables as { value: string }[]).map((v) => v.value)).toEqual(['Juliana · @juliana.r', 'Eligió pagar por transferencia · COT-0119 · $160.000 · pendiente del comprobante', 'cv_jul'])
   })
 
   it('si ya la había pedido, le vuelven a llegar los datos pero el asesor no recibe otro aviso', async () => {

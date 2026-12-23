@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { CalendarDays, ChevronLeft, ChevronRight, CircleCheck, Columns3, ExternalLink, Hourglass, Lock, MapPin, MessageCircle, PiggyBank, type LucideIcon } from 'lucide-react'
 import { useAdmin } from '../context'
-import { day, longDay, money, monthLabel, relativeDay, shortDay, todayIso, waLink, daysFromToday } from '../format'
+import { ChatLink } from '../ChatLink'
+import { day, longDay, money, monthLabel, relativeDay, shortDay, todayIso, daysFromToday } from '../format'
 import { useDebounced, useQuery } from '../hooks'
 import { LOST_REASON } from '../labels'
 import { Button, Empty, ErrorState, FilterBar, Loading, Modal, PageTitle, ROUND_BTN, SearchInput, Segmented, Select, cx } from '../ui'
@@ -261,7 +262,6 @@ function Calendar({ month, cards, today, onOpen, onDay }: { month: string; cards
 /** Detalle corto de una tarjeta, con el atajo a su cotización, su reserva o su potencial. */
 function Detail({ c, onClose }: { c: StatusCard; onClose: () => void }) {
   const { me, go } = useAdmin()
-  const wa = waLink(c.phone)
   const open = () => {
     onClose()
     if (c.kind === 'quote') go('cotizaciones', c.id)
@@ -295,7 +295,7 @@ function Detail({ c, onClose }: { c: StatusCard; onClose: () => void }) {
       </dl>
       <div className="mt-4 flex flex-wrap gap-2">
         <Button variant="primary" onClick={open}><ExternalLink className="size-4" aria-hidden /> {c.kind === 'quote' ? 'Abrir cotización' : c.kind === 'booking' ? 'Abrir reserva' : 'Ir a Potenciales'}</Button>
-        {wa && <a href={wa} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-2 rounded-full bg-emerald-600 px-4 text-sm font-bold text-white hover:bg-emerald-700"><MessageCircle className="size-4" aria-hidden /> WhatsApp</a>}
+        <ChatLink phone={c.phone} of={{ kind: c.kind, id: c.id }} name={c.name} label={`Escribirle a ${c.name}`} className="inline-flex min-h-9 items-center gap-2 rounded-full bg-emerald-600 px-4 text-sm font-bold text-white hover:bg-emerald-700"><MessageCircle className="size-4" aria-hidden /> Chat</ChatLink>
       </div>
     </Modal>
   )

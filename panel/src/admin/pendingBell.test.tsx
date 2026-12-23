@@ -9,7 +9,7 @@ import type { Me } from './api'
 /** La bandeja de pendientes: el número NO se borra al abrirla; cada pendiente cuenta hasta que se resuelve o se marca «Ya lo atendí». */
 
 const ME = { id: 'u1', role: 'admin', full_name: 'Jaider', provider_id: null, provider_name: null } as Me
-const ZERO: PendingCounts = { hot: 0, expiring: 0, due: 0, late: 0, fresh: 0, leads: 0, payments: 0, changes: 0 }
+const ZERO: PendingCounts = { hot: 0, expiring: 0, due: 0, late: 0, fresh: 0, leads: 0, payments: 0, receipts: 0, changes: 0 }
 const bell = (counts: PendingCounts) => (
   <AdminProvider me={ME} signOut={() => undefined}>
     <PendingBell counts={counts} />

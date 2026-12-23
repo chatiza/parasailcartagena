@@ -105,7 +105,7 @@ export function buildHotQuoteMessages(q: HotQuote, to: (string | AlertRecipient)
     if (!mine.length) return []
     const all = mine.length === items.length
     const detail = [`🔥 Abrió tu cotización ${quoteCode(q.number)}${times}`, all ? formatCOP(q.total_cop) : '', planOf(all ? q.items : mine), `vence el ${shortDate(q.valid_until)}`].filter(Boolean).join(' · ')
-    return [{ kind: 'pendingAdvisor' as const, to: n, variables: [who, detail, digits || '0'] }]
+    return [{ kind: 'pendingAdvisor' as const, to: n, variables: [who, detail, digits || '0'], ...(q.wa_username ? { chat: { username: q.wa_username } } : {}) }]
   })
 }
 
@@ -119,7 +119,7 @@ export function buildRenewRequestMessages(q: RenewRequest, to: string[]): WaMess
   const digits = (phone ?? q.phone).replace(/\D/g, '')
   const who = [`${q.first_name} ${q.last_name}`.trim(), phone ?? (q.wa_username ? `@${q.wa_username}` : q.phone)].filter(Boolean).join(' · ')
   const detail = [`🔁 Pide renovar su cotización ${quoteCode(q.number)} (venció el ${shortDate(q.valid_until)})`, formatCOP(q.total_cop), planOf(q.items), 'Renuévala en el panel: mismo enlace'].join(' · ')
-  return to.map((n) => ({ kind: 'pendingAdvisor' as const, to: n, variables: [who, detail, digits || '0'] }))
+  return to.map((n) => ({ kind: 'pendingAdvisor' as const, to: n, variables: [who, detail, digits || '0'], ...(q.wa_username ? { chat: { username: q.wa_username } } : {}) }))
 }
 
 /**

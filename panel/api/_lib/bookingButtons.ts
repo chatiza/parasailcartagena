@@ -90,7 +90,7 @@ export async function handleBookingButton(message: TapMessage | undefined, now =
       const contact = who.digits ? `+${who.digits}` : who.username ? `@${who.username}` : 'su chat de WhatsApp'
       const detail = tap === 'advisor' ? 'Pidió hablar con un asesor · escríbele ya' : confirmed ? `Tocó «${label}» y no le salió la respuesta · escríbele` : `Tocó «${label}» y no se encontró su reserva · revísala y escríbele`
       const to = await ownerOrAdminNumbers(booking?.advisor_id ?? quote?.created_by ?? null)
-      if (to.length) await sendMessages(messages(to.map((n) => ({ kind: 'pendingAdvisor' as const, to: n, variables: [`${full || 'Cliente'} · ${contact}`, what ? `${detail} · ${what}` : detail, who.digits || '0'] }))), booking?.id)
+      if (to.length) await sendMessages(messages(to.map((n) => ({ kind: 'pendingAdvisor' as const, to: n, variables: [`${full || 'Cliente'} · ${contact}`, what ? `${detail} · ${what}` : detail, who.digits || '0'], chat: { conversation: who.conversation, handle: who.handle, username: who.username } }))), booking?.id)
     }
     return true
   } catch (e) {

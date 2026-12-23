@@ -1,3 +1,4 @@
+import { clientConversationFast, type ChatHint } from './clientChat.js'
 import { formatCOP } from '../../src/lib/format.js'
 import { experienceById } from '../../src/config/experiences.js'
 import { formatTime } from '../../src/lib/dates.js'
@@ -11,7 +12,7 @@ import { fetchTemplate, routeConversation, sendTemplate, toE164, type SendResult
 import { panelIdsFor, pickTemplate, type TemplateIds } from './templates.js'
 import { pendingSiteTemplateId } from './gateway.js'
 
-export type WaKind = 'paidCustomer' | 'pendingCustomer' | 'paidAdvisor' | 'closedAdvisor' | 'operatorChangeAdvisor' | 'pendingAdvisor' | 'leadCustomer' | 'prospectReminder' | 'quoteExpiry' | 'reviewRequest' | 'onsiteCustomer' | 'paymentReceived' | 'dayBefore' | 'cancelCustomer' | 'confirmCustomer' | 'quotePdf'
+export type WaKind = 'paidCustomer' | 'pendingCustomer' | 'paidAdvisor' | 'closedAdvisor' | 'operatorChangeAdvisor' | 'receiptAdvisor' | 'pendingAdvisor' | 'leadCustomer' | 'prospectReminder' | 'quoteExpiry' | 'reviewRequest' | 'onsiteCustomer' | 'paymentReceived' | 'dayBefore' | 'cancelCustomer' | 'confirmCustomer' | 'quotePdf'
 
 export interface WaMessage {
   kind: WaKind
@@ -23,6 +24,8 @@ export interface WaMessage {
   templateId?: string
   /** Mensaje al cliente que confirma una compra: las experiencias que compró (la etiqueta de su tour en Superchat, ver `customerRoute`). */
   experiences?: string[]
+  /** Avisos al equipo: cómo encontrar el chat del cliente en Superchat si no tiene celular (usuario de WhatsApp o su conversación). */
+  chat?: ChatHint
 }
 
 /**
@@ -37,6 +40,8 @@ export const EXPECTED_VARIABLES: Record<WaKind, { body: number; buttons: number 
   closedAdvisor: { body: 2, buttons: 1 },
   /** A quien deja de operar una reserva (`aviso_cambio_operador`): la venta pasó a un operador alternativo. Cliente y detalle; sin botones. */
   operatorChangeAdvisor: { body: 2, buttons: 0 },
+  /** Al equipo, cuando la IA detecta un comprobante de pago en el chat (`parasail_alerta_comprobante`): cliente, lo que dice el comprobante y el chat. */
+  receiptAdvisor: { body: 2, buttons: 1 },
   pendingAdvisor: { body: 2, buttons: 1 },
   /** Al cliente que dejó sus datos y no pagó (`recordatorio_reserva`): nombre y lo que estaba reservando. Con botones fijos sin variables (respuestas rápidas y enlace a la web). */
   leadCustomer: { body: 2, buttons: 0 },
@@ -125,10 +130,11 @@ export const detailLine = (parts: string[]): string => {
   return t.length > 700 ? `${t.slice(0, 699)}…` : t
 }
 
-export const messages = (list: { kind: WaKind; to: string | null; variables: string[]; templateId?: string; experiences?: string[] }[]): WaMessage[] =>
+export const messages = (list: { kind: WaKind; to: string | null; variables: string[]; templateId?: string; experiences?: string[]; chat?: ChatHint }[]): WaMessage[] =>
   list.flatMap((m) => (m.to ? [{
     kind: m.kind, to: m.to, variables: m.variables.map(clean),
     ...(m.templateId ? { templateId: m.templateId } : {}),
+    ...(m.chat ? { chat: m.chat } : {}),
     ...(m.experiences?.length ? { experiences: [...new Set(m.experiences)] } : {}),
   }] : []))
 
@@ -235,6 +241,7 @@ export function buildProspectMessages(p: ProspectReminderRow, advisors: string[]
       kind: 'pendingAdvisor' as const,
       to,
       variables: [`${p.holder_name} · ${p.holder_phone || p.wa_username || 'sin número'}`, [`Hoy toca recordarle`, planText, phone ? 'Se le envió la plantilla' : 'Sin número: escríbele a mano'].join(' · '), digits || '0'],
+      chat: { username: p.wa_username },
     })),
   ])
 }
@@ -440,11 +447,32 @@ async function adaptiveCounts(list: WaMessage[], panel: TemplateIds): Promise<Ma
   return out
 }
 
+/** Los avisos al equipo cuyo botón abre el chat del cliente (la última variable es el final de `/c/…`). */
+const CHAT_BUTTON_KINDS: ReadonlySet<WaKind> = new Set<WaKind>(['paidAdvisor', 'closedAdvisor', 'receiptAdvisor', 'pendingAdvisor'])
+
+/**
+ * El botón «Abrir chat con el cliente» lleva a su conversación EXACTA en Superchat (`/c/cv_…`), tenga celular o solo usuario de WhatsApp. Si no
+ * se encuentra, queda como venía: su celular (Superchat lo busca) o «0» (la bandeja).
+ */
+async function withClientChat(list: WaMessage[]): Promise<WaMessage[]> {
+  const found = new Map<string, Promise<string | null>>()
+  return Promise.all(list.map(async (m) => {
+    if (!CHAT_BUTTON_KINDS.has(m.kind) || !m.variables.length) return m
+    const last = m.variables[m.variables.length - 1]!
+    const hint: ChatHint = { ...m.chat, phone: /^\d{8,15}$/.test(last) ? last : null }
+    const key = JSON.stringify(hint)
+    if (!found.has(key)) found.set(key, clientConversationFast(hint))
+    const cv = await found.get(key)!
+    return cv ? { ...m, variables: [...m.variables.slice(0, -1), cv] } : m
+  }))
+}
+
 /**
  * Envía los mensajes y deja CADA resultado en la bitácora de integraciones (Auditoría → Errores de integración): qué plantilla,
  * a qué número (solo los últimos 4 dígitos), y lo que respondió Superchat. Así se puede saber qué pasó con un envío concreto.
  */
-export async function sendMessages(list: WaMessage[], bookingId?: string): Promise<SendResult[]> {
+export async function sendMessages(input: WaMessage[], bookingId?: string): Promise<SendResult[]> {
+  const list = await withClientChat(input)
   // El ID de cada plantilla puede venir del panel (Comunicación → WhatsApp); vacío = el de Vercel.
   const panel = await panelIdsFor(list.map((m) => m.kind))
   const adaptive = await adaptiveCounts(list, panel)

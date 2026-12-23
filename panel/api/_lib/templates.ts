@@ -16,6 +16,8 @@ export const SALES_TEMPLATES = {
   closedAdvisor: { column: 'closed_advisor_template_id', envVar: 'SUPERCHAT_TPL_CLOSED_ADVISOR' },
   // A quien deja de operar una reserva (operador alternativo): aviso_cambio_operador. Vacía: no sale nada automático.
   operatorChangeAdvisor: { column: 'operator_change_template_id', envVar: 'SUPERCHAT_TPL_OPERATOR_CHANGE' },
+  // La IA detectó el comprobante de un pago en el chat (parasail_alerta_comprobante): cliente, lo que dice el comprobante y su chat.
+  receiptAdvisor: { column: 'receipt_advisor_template_id', envVar: 'SUPERCHAT_TPL_RECEIPT_ADVISOR' },
   pendingAdvisor: { column: 'pending_advisor_template_id', envVar: 'SUPERCHAT_TPL_PENDING_ADVISOR' },
   paidCustomer: { column: 'paid_customer_template_id', envVar: 'SUPERCHAT_TPL_PAID_CUSTOMER' },
   pendingCustomer: { column: 'pending_customer_template_id', envVar: 'SUPERCHAT_TPL_PENDING_CUSTOMER' },

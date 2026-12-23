@@ -164,7 +164,7 @@ export default function BookingDetail({ id, onClose, onChanged }: { id: string; 
               <li className="flex items-center gap-2"><Users className="size-4 shrink-0 text-deep" aria-hidden /> {peopleText(b.adults, b.children, b.infants)}</li>
             </ul>
             <div className="mt-3 flex flex-wrap gap-2">
-              <ChatLink phone={b.holder_phone} name={b.holder_name} label={`Escribirle a ${b.holder_name}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-emerald-50 px-3.5 text-sm font-bold text-emerald-800 ring-1 ring-emerald-200 hover:bg-emerald-100"><MessageCircle className="size-4" aria-hidden /> {b.holder_phone}</ChatLink>
+              <ChatLink phone={b.holder_phone} of={{ kind: 'booking', id: b.id }} name={b.holder_name} label={`Escribirle a ${b.holder_name}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-emerald-50 px-3.5 text-sm font-bold text-emerald-800 ring-1 ring-emerald-200 hover:bg-emerald-100"><MessageCircle className="size-4" aria-hidden /> {b.holder_phone}</ChatLink>
               {b.reschedule_count > 0 && !cancelled && (
                 <SendChat kind="booking" id={b.id} phone={b.holder_phone} name={b.holder_name} text={rescheduleMessage(b)} label="Avisar el cambio" className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-emerald-600 px-3.5 text-sm font-bold text-white hover:bg-emerald-700"><MessageCircle className="size-4" aria-hidden /> Avisar el cambio</SendChat>
               )}

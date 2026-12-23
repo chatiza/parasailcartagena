@@ -240,7 +240,7 @@ describe('«completa tu pago» cuando el cliente ya pagó esa actividad', () => 
         return new Response('[]', { status: 200 })
       }
       if (u.includes('/rest/v1/bookings') && u.includes('status=eq.paid')) return new Response(JSON.stringify(paid), { status: 200 })
-      if (url.includes('api.superchat.com')) sent.push(JSON.parse(init.body ?? '{}')?.content?.template_id)
+      if (url.endsWith('api.superchat.com/v1.0/messages')) sent.push(JSON.parse(init.body ?? '{}')?.content?.template_id)
       return new Response('[]', { status: 200 })
     })
     return sent

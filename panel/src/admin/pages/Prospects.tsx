@@ -548,7 +548,7 @@ export function ProspectCard({ p, onChanged }: { p: Prospect; onChanged: () => v
         </div>
         <div className="flex items-center gap-1.5">
           {late && <Badge tone="danger">Atrasado {relativeDay(p.followup_date)}</Badge>}
-          <ChatLink phone={p.holder_phone} name={p.holder_name} label={`Abrir el chat de ${p.holder_name}`} className="grid size-8 place-items-center rounded-full bg-emerald-50 text-emerald-800 ring-2 ring-emerald-200 hover:ring-emerald-500">
+          <ChatLink phone={p.holder_phone} of={{ kind: 'prospect', id: p.id }} name={p.holder_name} label={`Abrir el chat de ${p.holder_name}`} className="grid size-8 place-items-center rounded-full bg-emerald-50 text-emerald-800 ring-2 ring-emerald-200 hover:ring-emerald-500">
             <MessageCircle className="size-4" aria-hidden />
           </ChatLink>
           <button type="button" onClick={() => setEditing(true)} className="grid size-8 place-items-center rounded-full text-navy ring-2 ring-navy/15 hover:ring-navy/40" aria-label={`Editar la ficha de ${p.holder_name}`}>

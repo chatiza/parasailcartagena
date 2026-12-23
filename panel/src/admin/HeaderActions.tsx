@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { BellRing, CalendarClock, ChevronDown, CreditCard, FilePlus2, Flame, Globe, Hourglass, Inbox, Plus, PlusCircle, Sparkles, type LucideIcon } from 'lucide-react'
+import { BellRing, CalendarClock, ChevronDown, CreditCard, FilePlus2, Flame, Globe, Hourglass, Inbox, Plus, PlusCircle, ReceiptText, Sparkles, type LucideIcon } from 'lucide-react'
 import { useAdmin } from './context'
 import { num } from './format'
 import { cx } from './ui'
@@ -37,6 +37,8 @@ export interface PendingCounts {
   leads: number
   /** Solo administrador: pagos por verificar y cambios de reserva por aprobar. */
   payments: number
+  /** Solo administrador: comprobantes de pago que la IA detectó en el chat. */
+  receipts: number
   changes: number
 }
 
@@ -55,6 +57,7 @@ export function PendingBell({ counts }: { counts: PendingCounts }) {
   const root = useDismiss(open, () => setOpen(false))
   const admin = me.role === 'admin'
   const all: Row[] = [
+    ...(admin ? [{ key: 'receipts', label: 'Comprobantes por verificar', n: counts.receipts, icon: ReceiptText, urgent: true, page: 'hoy', anchor: 'hoy-receipts' }] : []),
     { key: 'hot', label: 'Abrieron su cotización', n: counts.hot, icon: Flame, urgent: true, page: 'hoy', anchor: 'hoy-hot' },
     { key: 'late', label: 'Seguimientos atrasados', n: counts.late, icon: CalendarClock, urgent: true, page: 'hoy', anchor: 'hoy-due' },
     ...(admin ? [{ key: 'payments', label: 'Pagos por verificar', n: counts.payments, icon: CreditCard, urgent: true, page: 'pagos' }] : []),
