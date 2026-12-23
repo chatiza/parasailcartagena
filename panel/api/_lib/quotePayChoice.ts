@@ -113,7 +113,7 @@ interface TransferQuote {
 }
 
 /** Un mensaje que entra, tal como lo trae el aviso de Superchat (solo lo que se usa aquí). */
-interface TapMessage {
+export interface TapMessage {
   conversation_id?: string
   conversation?: { id?: string }
   from?: { identifier?: string }
@@ -125,7 +125,7 @@ interface TapMessage {
  * número) no trae celular en el aviso: se lee su conversación en Superchat (su contacto `ct_…`, el chat de su usuario `ch_…` y su celular si
  * Superchat lo tiene) y se le responde a su contacto, que es por donde Superchat le entrega.
  */
-interface Tapper {
+export interface Tapper {
   /** A dónde se le escriben los datos: `+57…` o su contacto de Superchat `ct_…`. */
   to: string
   /** Su celular en dígitos (sin +), o '' si solo tiene usuario de WhatsApp. */
@@ -194,6 +194,14 @@ export async function handleTransferTap(message: TapMessage | undefined, opts: {
     console.error('[cotización] transferencia', e)
     return false
   }
+}
+
+/** Quién tocó un botón: por su celular o, si escribe con su usuario de WhatsApp, por su conversación de Parasail. `null` si no se sabe. */
+export async function whoTapped(message: TapMessage | undefined): Promise<Tapper | null> {
+  const digits = phoneDigitsOf(message?.from?.identifier)
+  if (digits) return { to: `+${digits}`, digits, handle: null, username: null }
+  const conversation = conversationOf(message)
+  return conversation ? tapperFromConversation(conversation) : null
 }
 
 /** La cotización abierta de ese celular que se le envió por WhatsApp (la marca: el aviso al asesor sale una vez). `null` si no hay o falla. */
