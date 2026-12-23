@@ -5,7 +5,7 @@ import AdminApp from './AdminApp'
 import { NAV } from './Shell'
 
 /**
- * Finanzas → Cuentas para recibir: la lista de cuentas (prender, apagar, ordenar, editar, borrar), la vista previa de lo que le llega al
+ * Finanzas → Cuentas para recibir: la lista de cuentas (elegir quién recibe, editar, borrar), la vista previa de lo que le llega al
  * cliente al tocar «Transferencia» y el alta de una cuenta con su imagen. Solo el administrador.
  */
 
@@ -63,9 +63,10 @@ describe('Cuentas para recibir', () => {
 
   it('lista las cuentas y la vista previa muestra solo las activas, con su imagen y el cierre', async () => {
     render(<AdminApp />)
-    expect(await screen.findByText('Ahorros Bancolombia')).toBeInTheDocument()
-    expect(screen.getByText('Activa')).toBeInTheDocument()
-    expect(screen.getByText('Apagada')).toBeInTheDocument()
+    expect(await screen.findByText('Parasail Cartagena SAS')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /Bancolombia.*Llave 0093611201/ })).toBeChecked()
+    expect(screen.getByRole('radio', { name: /Nequi/ })).not.toBeChecked()
+    expect(screen.getAllByText('Recibe ahora')).toHaveLength(1)
     const box = await preview()
     expect(within(box).getByText('Ahorros Bancolombia:')).toBeInTheDocument()
     expect(within(box).queryByText(/300 123 4567/)).not.toBeInTheDocument()
@@ -73,17 +74,12 @@ describe('Cuentas para recibir', () => {
     expect(within(box).getByText(/Realiza tu pago/)).toBeInTheDocument()
   })
 
-  it('prender, mover y borrar una cuenta', async () => {
+  it('elegir quién recibe y borrar una cuenta', async () => {
     const user = userEvent.setup()
     render(<AdminApp />)
-    await screen.findByText('Ahorros Bancolombia')
-    await user.click(screen.getByRole('button', { name: 'Prender' }))
+    await screen.findByText('Parasail Cartagena SAS')
+    await user.click(screen.getByRole('radio', { name: /Nequi/ }))
     await waitFor(() => expect(posts.at(-1)).toMatchObject({ url: '/api/admin/transfer-accounts/a2', body: { active: true } }))
-    await user.click(screen.getByRole('button', { name: 'Subir Nequi' }))
-    await waitFor(() => expect(posts.slice(-2).map((p) => [p.url, p.body])).toEqual([
-      ['/api/admin/transfer-accounts/a2', { position: 0 }],
-      ['/api/admin/transfer-accounts/a1', { position: 1 }],
-    ]))
     await user.click(screen.getByRole('button', { name: 'Borrar Nequi' }))
     await waitFor(() => expect(posts.at(-1)!.url).toBe('/api/admin/transfer-accounts/a2/delete'))
   })

@@ -60,6 +60,28 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+describe('una sola cuenta recibe a la vez', () => {
+  it('al ponerla a recibir se apagan las demás, después de prender esta', async () => {
+    expect((await post(`transfer-accounts/${AID}`, { active: true })).status).toBe(200)
+    const patches = calls.filter((c) => c.method === 'PATCH' && c.url.includes('/transfer_accounts'))
+    expect(patches).toHaveLength(2)
+    expect(patches[0]!.url).toContain(`id=eq.${AID}`)
+    expect(patches[1]!.url).toContain(`id=neq.${AID}&active=is.true`)
+    expect(patches[1]!.body).toMatchObject({ active: false })
+  })
+
+  it('cambiar los datos no toca a las demás; una nueva no cambia quién recibe, salvo que no haya ninguna', async () => {
+    await post(`transfer-accounts/${AID}`, { note: 'x' })
+    expect(calls.filter((c) => c.method === 'PATCH')).toHaveLength(1)
+    await post('transfer-accounts', { bank: 'Nequi', number: '300' })
+    expect(db('POST', 'transfer_accounts')!.body).toMatchObject({ active: false })
+    calls = []
+    table = [{ ...ACCOUNT, active: false }]
+    await post('transfer-accounts', { bank: 'Nequi', number: '300' })
+    expect(db('POST', 'transfer_accounts')!.body).toMatchObject({ active: true })
+  })
+})
+
 describe('ver las cuentas', () => {
   it('las cuentas (sin el archivo de Superchat), los textos y la plantilla que sale sin ninguna activa', async () => {
     const res = await get('transfer-accounts')
@@ -89,7 +111,7 @@ describe('agregar y cambiar cuentas', () => {
   it('agrega una cuenta al final, con quien la guardó', async () => {
     const res = await post('transfer-accounts', { bank: ' Nequi ', account_type: '', number: '300 123 4567', holder: 'Parasail  Cartagena' })
     expect(await res.json()).toEqual({ ok: true, id: 'nuevo-id' })
-    expect(db('POST', 'transfer_accounts')!.body).toEqual({ bank: 'Nequi', account_type: '', number: '300 123 4567', holder: 'Parasail Cartagena', position: 1, updated_by: 'u1' })
+    expect(db('POST', 'transfer_accounts')!.body).toEqual({ active: false, bank: 'Nequi', account_type: '', number: '300 123 4567', holder: 'Parasail Cartagena', position: 1, updated_by: 'u1' })
   })
 
   it('sin banco, sin número ni llave, o con un número que no es número: no se guarda', async () => {

@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react'
-import { ArrowDown, ArrowUp, Camera, ImageIcon, Landmark, Pencil, Plus, Power, Save, Trash2 } from 'lucide-react'
+import { Camera, ImageIcon, Landmark, Pencil, Plus, Save, Trash2 } from 'lucide-react'
 import { api } from '../api'
 import { useAction, useQuery } from '../hooks'
 import { ERRORS } from '../labels'
@@ -9,8 +9,8 @@ import { ACCOUNT_NUMBER, DEFAULT_TRANSFER_CLOSING, DEFAULT_TRANSFER_INTRO, TRANS
 
 /**
  * Finanzas → Cuentas para recibir (solo administrador): las cuentas a las que transfiere el cliente que toca «Transferencia» en la
- * cotización. Se agregan, se cambian, se prenden o apagan y se ordenan aquí, y valen al instante. Al cliente le llegan las ACTIVAS: un
- * mensaje con los datos de todas, la imagen de cada una (el QR) y el cierre. Sin ninguna activa sale la plantilla de Superchat de antes.
+ * cotización. Se elige con un toque cuál recibe (UNA a la vez: Parasail o el proveedor) y vale al instante para todos. Al cliente le llegan
+ * sus datos, su imagen (el QR) y el cierre. Sin ninguna recibiendo sale la plantilla de Superchat de antes.
  */
 
 type Account = TransferAccount & { image_ready: boolean }
@@ -196,29 +196,22 @@ export default function TransferAccounts() {
   const accounts = q.data?.accounts ?? []
   const settings = texts ?? q.data?.settings ?? { intro: DEFAULT_TRANSFER_INTRO, closing: DEFAULT_TRANSFER_CLOSING }
 
-  const toggle = useAction(async (a: Account) => {
-    await api.post(`transfer-accounts/${a.id}`, { active: !a.active })
+  // Un solo toque: esta recibe y las demás se apagan (lo hace el servidor).
+  const choose = useAction(async (a: Account) => {
+    await api.post(`transfer-accounts/${a.id}`, { active: true })
     q.reload()
   })
   const remove = useAction(async (a: Account) => {
-    if (!window.confirm(`¿Borrar la cuenta ${a.bank}${a.number ? ` ${a.number}` : ''}? Los clientes dejarán de recibirla.`)) return
+    if (!window.confirm(`¿Borrar la cuenta ${a.holder || a.bank}?${a.active ? ' Es la que recibe ahora: elige otra después.' : ''}`)) return
     await api.post(`transfer-accounts/${a.id}/delete`, {})
     q.reload()
   })
-  // Subir o bajar una cuenta: se renumeran todas (0, 1, 2…) y se guardan las que cambiaron.
-  const move = useAction(async (index: number, by: -1 | 1) => {
-    const order = [...accounts]
-    const [a] = order.splice(index, 1)
-    order.splice(index + by, 0, a!)
-    for (const [i, x] of order.entries()) if (x.position !== i) await api.post(`transfer-accounts/${x.id}`, { position: i })
-    q.reload()
-  })
-  const busy = toggle.busy || remove.busy || move.busy
+  const busy = choose.busy || remove.busy
   const activeCount = accounts.filter((a) => a.active).length
 
   return (
     <>
-      <PageTitle title="Cuentas para recibir" sub="Lo que le llega al cliente cuando toca «Transferencia» en la cotización"
+      <PageTitle title="Cuentas para recibir" sub="Toca la cuenta que recibe: es la que le llega al cliente cuando elige «Transferencia»"
         actions={q.data && !q.data.migration_pending ? <Button small variant="primary" onClick={() => setEdit('new')}><Plus className="size-4" aria-hidden /> Agregar cuenta</Button> : undefined} />
       {q.loading && <Card pad={false}><Loading rows={3} /></Card>}
       {q.error && !q.data && <Card><ErrorState message={q.error.message} onRetry={q.reload} /></Card>}
@@ -228,41 +221,42 @@ export default function TransferAccounts() {
       {q.data && !q.data.migration_pending && (
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="space-y-4">
-            {activeCount === 0 && accounts.length > 0 && <Notice tone="warning">Ninguna cuenta está prendida: al cliente le llega la plantilla de Superchat de antes.</Notice>}
-            <Card title="Cuentas" pad={accounts.length === 0}>
+            {activeCount === 0 && accounts.length > 0 && <Notice tone="warning">Ninguna cuenta está recibiendo: toca una. Mientras tanto al cliente le llega la plantilla de Superchat de antes.</Notice>}
+            <Card title="¿Quién recibe las transferencias?" pad={accounts.length === 0}>
               {accounts.length === 0 ? (
                 <Empty title="Aún no hay cuentas" hint="Agrega la primera con «Agregar cuenta». Mientras no haya ninguna, al cliente le llega la plantilla de Superchat de antes." />
               ) : (
-                <ul className="divide-y-2 divide-navy/5">
-                  {accounts.map((a, i) => (
-                    <li key={a.id} className={cx('flex flex-wrap items-center gap-3 p-3', !a.active && 'opacity-60')}>
-                      <button type="button" onClick={() => setEdit(a)} className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-cream ring-2 ring-navy/10" aria-label={`Editar ${a.bank}`}>
-                        {a.image_path ? <img src={a.image_path} alt="" className="size-full object-cover" /> : <Landmark className="size-6 text-navy/40" aria-hidden />}
+                <ul role="radiogroup" aria-label="Quién recibe" className="divide-y-2 divide-navy/5 overflow-hidden rounded-b-3xl">
+                  {accounts.map((a) => (
+                    <li key={a.id} className={cx('flex flex-wrap items-center gap-3 p-3', a.active && 'bg-emerald-50')}>
+                      <button type="button" role="radio" aria-checked={a.active} disabled={busy} onClick={() => { if (!a.active || activeCount > 1) void choose.run(a) }}
+                        className="flex min-w-[15rem] flex-1 items-center gap-3 rounded-xl text-left disabled:opacity-60">
+                        <span className={cx('grid size-6 shrink-0 place-items-center rounded-full border-2', a.active ? 'border-emerald-600' : 'border-slate-300')} aria-hidden>
+                          {a.active && <span className="size-3 rounded-full bg-emerald-600" />}
+                        </span>
+                        <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-cream ring-2 ring-navy/10">
+                          {a.image_path ? <img src={a.image_path} alt="" className="size-full object-cover" /> : <Landmark className="size-6 text-navy/40" aria-hidden />}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="flex flex-wrap items-center gap-2 font-bold text-navy">
+                            {a.holder || [a.account_type, a.bank].filter(Boolean).join(' ')}
+                            {a.active && <Badge tone="success">Recibe ahora</Badge>}
+                          </span>
+                          <span className="block text-sm text-slate-700">
+                            {[[a.account_type, a.bank].filter(Boolean).join(' '), a.number && `N.º ${a.number}`, a.bre_key && `Llave ${a.bre_key}`].filter(Boolean).join(' · ')}
+                          </span>
+                        </span>
                       </button>
-                      <div className="min-w-[14rem] flex-1">
-                        <p className="flex flex-wrap items-center gap-2 font-bold text-navy">
-                          {[a.account_type, a.bank].filter(Boolean).join(' ')}
-                          {a.active ? <Badge tone="success">Activa</Badge> : <Badge tone="neutral">Apagada</Badge>}
-                        </p>
-                        <p className="text-sm text-slate-700">
-                          {a.number && <span className="mr-3 inline-block">N.º <b>{a.number}</b></span>}
-                          {a.bre_key && <span className="inline-block">Llave <b>{a.bre_key}</b></span>}
-                        </p>
-                        {(a.holder || a.holder_id) && <p className="text-xs text-slate-500">{[a.holder, a.holder_id].filter(Boolean).join(' · ')}</p>}
-                      </div>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <Button small onClick={() => void move.run(i, -1)} disabled={busy || i === 0} aria-label={`Subir ${a.bank}`}><ArrowUp className="size-4" aria-hidden /></Button>
-                        <Button small onClick={() => void move.run(i, 1)} disabled={busy || i === accounts.length - 1} aria-label={`Bajar ${a.bank}`}><ArrowDown className="size-4" aria-hidden /></Button>
-                        <Button small onClick={() => void toggle.run(a)} disabled={busy}><Power className="size-4" aria-hidden /> {a.active ? 'Apagar' : 'Prender'}</Button>
-                        <Button small onClick={() => setEdit(a)} disabled={busy}><Pencil className="size-4" aria-hidden /> Editar</Button>
-                        <Button small variant="danger" onClick={() => void remove.run(a)} disabled={busy} aria-label={`Borrar ${a.bank}`}><Trash2 className="size-4" aria-hidden /></Button>
+                      <div className="flex items-center gap-1.5">
+                        <Button small onClick={() => setEdit(a)} disabled={busy} aria-label={`Editar ${a.holder || a.bank}`}><Pencil className="size-4" aria-hidden /> Editar</Button>
+                        <Button small variant="danger" onClick={() => void remove.run(a)} disabled={busy} aria-label={`Borrar ${a.holder || a.bank}`}><Trash2 className="size-4" aria-hidden /></Button>
                       </div>
                     </li>
                   ))}
                 </ul>
               )}
             </Card>
-            {(toggle.error || remove.error || move.error) && <Notice tone="danger">{toggle.error ?? remove.error ?? move.error}</Notice>}
+            {(choose.error || remove.error) && <Notice tone="danger">{choose.error ?? remove.error}</Notice>}
             <MessagesCard settings={q.data.settings} onSaved={q.reload} onChange={setTexts} />
           </div>
           <Preview accounts={accounts} intro={settings.intro} closing={settings.closing} fallback={q.data.fallback} />

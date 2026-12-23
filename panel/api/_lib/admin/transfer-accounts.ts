@@ -75,6 +75,15 @@ async function readAll(token: string): Promise<{ accounts: StoredTransferAccount
   }
 }
 
+/** Solo UNA cuenta recibe a la vez: al prender esta se apagan las demás (primero se prende esta: nunca quedan todas apagadas). */
+async function turnOffOthers(session: Session, id: string): Promise<void> {
+  await userRest<unknown[]>(session.token, `transfer_accounts?id=neq.${id}&active=is.true`, {
+    method: 'PATCH',
+    body: JSON.stringify({ active: false, updated_by: session.me.id }),
+    headers: { prefer: 'return=minimal' },
+  })
+}
+
 async function readAccount(token: string, id: string): Promise<StoredTransferAccount> {
   if (!isUuid(id)) throw new ApiError(404, 'not_found')
   const { data } = await userRest<StoredTransferAccount[]>(token, `transfer_accounts?id=eq.${id}&select=${ACCOUNT_COLUMNS}`)
@@ -111,9 +120,11 @@ export async function createTransferAccount(session: Session, body: Record<strin
   const patch = accountPatch(body)
   if (!patch.bank) throw bad('bank_required')
   if (!patch.number && !patch.bre_key) throw bad('number_or_key_required')
+  const all = await readAll(session.token)
+  if (!all) throw new ApiError(503, 'migration_pending')
+  // Una cuenta nueva no cambia quién recibe: queda guardada y se elige después. Si no hay ninguna recibiendo, recibe esta.
+  patch.active = !all.accounts.some((a) => a.active)
   if (patch.position === undefined) {
-    const all = await readAll(session.token)
-    if (!all) throw new ApiError(503, 'migration_pending')
     patch.position = Math.min(1000, all.accounts.reduce((m, a) => Math.max(m, a.position + 1), 0))
   }
   const { data } = await userRest<StoredTransferAccount[]>(session.token, `transfer_accounts?select=${ACCOUNT_COLUMNS}`, {
@@ -125,7 +136,7 @@ export async function createTransferAccount(session: Session, body: Record<strin
   return json({ ok: true, id: data[0].id })
 }
 
-/** POST /api/admin/transfer-accounts/:id · cambia los datos de la cuenta, la prende o la apaga, o la mueve de lugar. */
+/** POST /api/admin/transfer-accounts/:id · cambia los datos de la cuenta o la pone a recibir (`active: true` apaga las demás). */
 export async function updateTransferAccount(session: Session, id: string, body: Record<string, unknown>): Promise<Response> {
   requireRole(session, 'admin')
   const before = await readAccount(session.token, id)
@@ -139,6 +150,7 @@ export async function updateTransferAccount(session: Session, id: string, body: 
     body: JSON.stringify({ ...patch, updated_by: session.me.id }),
     headers: { prefer: 'return=minimal' },
   })
+  if (patch.active === true) await turnOffOthers(session, id)
   return json({ ok: true })
 }
 
