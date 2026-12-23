@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 import { isOptOutText, normalizePhone, paceAllowance, type PaceState } from '../../src/lib/campaigns.js'
 import { env } from './env.js'
 import { radarTouch } from './chatRadar.js'
+import { handleBookingButton } from './bookingButtons.js'
 import { handleDayBeforeReply } from './onsiteSales.js'
 import { handleTransferTap } from './quotePayChoice.js'
 import { handleConfirmReservationTap } from './reservationPdf.js'
@@ -437,6 +438,8 @@ export async function handleCampaignWebhook(body: HookBody): Promise<{ action: s
     if (await handleTransferTap(body.message, { background: true })) return { action: 'transfer_requested' }
     // Botón «Confirmar reserva» del mensaje de pago recibido: el PDF actualizado de su reserva (ventas de cotización).
     if (await handleConfirmReservationTap(body.message)) return { action: 'reservation_pdf' }
+    // «Confirmo mi asistencia», «Confirmar reserva» sin PDF (venta de la web) y «Hablar con un asesor»: el cliente siempre recibe respuesta.
+    if (await handleBookingButton(body.message)) return { action: 'booking_button' }
     if (!isOptOutText(body.message?.content?.body)) return { action: 'ignored' }
     const phone = normalizePhone(body.message?.from?.identifier)
     if (!phone) return { action: 'ignored' }
