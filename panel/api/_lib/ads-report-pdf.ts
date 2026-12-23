@@ -2,7 +2,7 @@ import { LineCapStyle, type RGB } from 'pdf-lib'
 import { DECISION_LABEL, type Decision } from '../../src/lib/adDecision.js'
 import { reportStory, type Mood, type Play, type Report } from './ads-report.js'
 import { MASCOTS } from './report-art.js'
-import { axisMoney, bars, buildPdf, C, cap, clamp, fmt, H, header, IN, int, M, money, monthName, pct, rowKV, sectionTitle, SERIES, shortMoney, W, xr, xRule, type Canvas, type Logo, type Tone } from './report-canvas.js'
+import { axisMoney, bars, buildPdf, C, cap, clamp, fmt, H, header, IN, int, M, money, monthName, niceSteps, pct, rowKV, sectionTitle, SERIES, W, xr, xRule, type Canvas, type Logo, type Tone } from './report-canvas.js'
 
 /**
  * El PDF del reporte diario de Anuncios: 3 páginas. En la portada, el paracaídas vuela por la pista hacia la meta y dice el titular del
@@ -21,9 +21,11 @@ const MOOD: Record<Mood, { fill: RGB; ribbon: RGB; ink: RGB }> = {
   fiesta: { fill: C.palm, ribbon: C.palm, ink: C.navy },
   bien: { fill: C.palm, ribbon: C.palm, ink: C.navy },
   cerca: { fill: C.sun, ribbon: C.sun, ink: C.navy },
-  remar: { fill: C.coral, ribbon: C.coral, ink: C.white },
+  remar: { fill: C.coralStrong, ribbon: C.coralStrong, ink: C.white },
   calma: { fill: C.sea, ribbon: C.sea, ink: C.navy },
 }
+const plural = (n: number, one: string, many: string): string => `${int(n)} ${n === 1 ? one : many}`
+
 /** La frase con la que cierra el informe: una distinta cada día del mes. */
 const PHRASES = [
   'La marea sube para el que rema.',
@@ -37,85 +39,92 @@ const PHRASES = [
 
 /* ------------------------------------------------------------------ Página 1 ------------------------------------------------------------------ */
 
-const HERO = 326
+/** Alto de la banda de arriba. Sin meta no hay pista: la banda se encoge y ese espacio pasa a la gráfica. */
+const HERO = 336
+const TRACK = 74
 
 function page1(c: Canvas, r: Report, logo: Logo): void {
   const m = r.month
   const story = reportStory(r)
   const mood = MOOD[story.mood]
-  c.band(HERO, { shift: 140 })
+  const goal = m.goal
+  const hero = goal ? HERO : HERO - TRACK
+  c.band(hero, { shift: 140 })
 
   // Marca y fecha.
   const lh = 54
   const lw = (logo.width / logo.height) * lh
-  c.page.drawImage(logo, { x: M - 4, y: H - 10 - lh, width: lw, height: lh })
-  const tx = M + lw + 8
-  c.ribbon('INFORME DIARIO', tx, 27, { fill: C.sun })
+  c.page.drawImage(logo, { x: M, y: H - 12 - lh, width: lw, height: lh })
+  const tx = M + lw + 12
+  c.ribbon('INFORME DIARIO', tx, 28, { fill: C.sun })
   const date = `${cap(fmt(r.day, { weekday: 'long' }))} ${fmt(r.day, { day: 'numeric', month: 'long' })}`
-  c.text(date, tx, 49, { f: c.fonts.brand, size: c.fit(date, c.fonts.brand, 18, W - M - tx), color: C.white })
-  c.text(`Día ${r.dayN} de ${r.daysInMonth} de ${monthName(r.day)} · ${fmt(r.day, { year: 'numeric' })}`, tx, 62, { size: 8.3, color: C.navyText })
+  c.text(date, tx, 50, { f: c.fonts.brand, size: c.fit(date, c.fonts.brand, 18, W - M - tx), color: C.white })
+  c.text(`Día ${r.dayN} de ${r.daysInMonth} del mes · ${fmt(r.day, { year: 'numeric' })}`, tx, 63, { size: 8.3, color: C.navyText })
 
-  // La pista hacia la meta: el paracaídas va donde va la caja; la raya blanca, donde iríamos vendiendo parejo.
+  // El globo: «Parasail Cartagena dice». Tan alto como su texto.
+  const by = 78
+  const says = story.lines.join(' ')
+  const bh = 46 + (Math.min(c.lines(says, c.fonts.b, 7.8, IN - 24).length, 2) - 1) * 10
   const tx0 = M + 4
   const tw = IN - 26
-  const ty = 168
+  const ty = 184
   const at = (f: number) => tx0 + clamp(f, 0, 1) * tw
-  const markW = 44
-  const markX = clamp(at(m.pct ?? 0) - markW / 2, M - 2, W - M - markW - 14)
-
-  // El globo: «Parasail Cartagena dice».
-  const by = 76
-  const bh = 56
-  const tail = clamp(markX + markW / 2, M + 26, W - M - 26)
-  c.path(`M${tail - 9} ${by + bh - 1}L${tail} ${by + bh + 9}L${tail + 9} ${by + bh - 1}Z`, { fill: C.cream })
+  const markW = 42
+  const markH = c.artHeight(MASCOTS.simbolo, markW)
+  const markX = clamp(at(m.pct ?? 0) - markW / 2, M, W - M - markW - 24)
+  if (goal) {
+    const tail = clamp(markX + markW / 2, M + 26, W - M - 26)
+    c.path(`M${tail - 8} ${by + bh - 1}L${tail} ${by + bh + 7}L${tail + 8} ${by + bh - 1}Z`, { fill: C.cream })
+  }
   c.rect(M, by, IN, bh, { fill: C.cream, r: 12 })
-  const rw = c.ribbon('PARASAIL CARTAGENA DICE', M + 12, by + 15, { fill: mood.ribbon, color: mood.ink, size: 6 })
-  c.text(story.title, M + 12 + rw + 8, by + 17, { f: c.fonts.brand, size: c.fit(story.title, c.fonts.brand, 14, IN - rw - 34), color: C.navy })
-  c.para(story.lines.join(' '), M + 12, by + 32, IN - 24, { f: c.fonts.b, size: 7.8, color: C.ink, lh: 10, maxLines: 2 })
+  const rw = c.ribbon('PARASAIL CARTAGENA DICE', M + 12, by + 19, { fill: mood.ribbon, color: mood.ink, size: 6 })
+  c.text(story.title, M + 12 + rw + 9, by + 21, { f: c.fonts.brand, size: c.fit(story.title, c.fonts.brand, 13.5, IN - rw - 34), color: C.navy })
+  c.para(says, M + 12, by + 36, IN - 24, { f: c.fonts.b, size: 7.8, color: C.ink, lh: 10, maxLines: 2 })
 
-  // Pista.
-  c.rect(tx0, ty, tw, 10, { fill: C.navy2, r: 5 })
-  if (m.pct !== null && m.pct > 0) c.rect(tx0, ty, Math.max(clamp(m.pct, 0, 1) * tw, 10), 10, { fill: mood.fill, r: 5 })
-  if (m.goal) {
+  // La pista hacia la meta: el paracaídas va donde va la caja; la raya blanca, donde iríamos vendiendo parejo.
+  if (goal) {
+    c.rect(tx0, ty, tw, 10, { fill: C.navy2, r: 5 })
+    if (m.pct !== null && m.pct > 0) c.rect(tx0, ty, Math.max(clamp(m.pct, 0, 1) * tw, 10), 10, { fill: mood.fill, r: 5 })
     // Banderín de la meta.
     const fx = tx0 + tw + 8
     c.line(fx, ty - 22, fx, ty + 12, C.white, 1.4)
-    c.path(`M${fx} ${ty - 22}L${fx + 15} ${ty - 16.5}L${fx} ${ty - 11}Z`, { fill: C.sun })
+    c.path(`M${fx} ${ty - 22}L${fx + 14} ${ty - 16.5}L${fx} ${ty - 11}Z`, { fill: C.sun })
     // Ritmo parejo.
     const px = at(m.pace)
     c.line(px, ty - 4, px, ty + 14, C.white, 1.5)
-    c.text(`Ritmo parejo ${pct(m.pace * 100)}`, clamp(px, tx0 + 34, tx0 + tw - 34), ty + 24, { f: c.fonts.b, size: 6.8, color: C.navyText, align: 'center' })
-  } else {
-    c.text('Sin meta definida para este mes', tx0 + tw / 2, ty + 24, { f: c.fonts.b, size: 6.8, color: C.navyText, align: 'center' })
+    c.text(`Ritmo parejo ${pct(m.pace * 100)}`, clamp(px, tx0 + 34, tx0 + tw - 34), ty + 23, { f: c.fonts.b, size: 6.8, color: C.navyText, align: 'center' })
+    c.art(MASCOTS.simbolo, markX, ty - 5 - markH, markW)
   }
-  c.art(MASCOTS.simbolo, markX, ty - 6 - c.artHeight(MASCOTS.simbolo, markW), markW)
 
-  // Caja del mes.
-  c.text(`CAJA DE ${monthName(r.day).toUpperCase()}`, M, 214, { f: c.fonts.k, size: 6.8, color: C.navyText, track: 1.2 })
-  c.text(money(m.revenue), M, 245, { f: c.fonts.brand, size: 30, color: C.white })
-  c.text(m.goal ? `de ${money(m.goal)} de meta` : 'vendidos en el mes', M, 259, { f: c.fonts.b, size: 9, color: C.navyText })
+  // Caja del mes (`d` = lo que sube todo cuando no hay pista).
+  const d = hero - HERO
+  c.text(`CAJA DE ${monthName(r.day).toUpperCase()}`, M, 226 + d, { f: c.fonts.k, size: 6.8, color: C.navyText, track: 1.2 })
+  c.text(money(m.revenue), M, 256 + d, { f: c.fonts.brand, size: 30, color: C.white })
+  c.text(goal ? `de ${money(goal)} de meta` : 'vendidos en el mes', M, 270 + d, { f: c.fonts.b, size: 9, color: C.navyText })
   if (m.pct !== null) {
-    c.text(pct(m.pct * 100), W - M, 245, { f: c.fonts.brand, size: 30, color: mood.fill === C.coral ? C.sun : mood.fill, align: 'right' })
-    c.text('de la meta', W - M, 259, { f: c.fonts.b, size: 9, color: C.navyText, align: 'right' })
+    c.text(pct(m.pct * 100), W - M, 256 + d, { f: c.fonts.brand, size: 30, color: story.mood === 'remar' ? C.sun : mood.fill, align: 'right' })
+    c.text('de la meta', W - M, 270 + d, { f: c.fonts.b, size: 9, color: C.navyText, align: 'right' })
   }
 
-  c.line(M, 270, W - M, 270, C.navy2, 0.8)
+  c.line(M, 281 + d, W - M, 281 + d, C.navy2, 0.8)
   const prevName = monthName(r.prevMonthFrom)
   const cols: [string, string, string | null][] = [
-    ['FALTAN', m.missing === null ? '—' : m.missing === 0 ? '¡Cumplida!' : money(m.missing), m.missing === 0 ? `${money(m.revenue - (m.goal ?? 0))} por encima` : m.neededPerDay === null ? null : `${money(m.neededPerDay)} al día`],
-    ['A ESTE RITMO CIERRA EN', m.projection === null ? '—' : money(m.projection), m.goal && m.projection !== null ? `${pct((m.projection / m.goal) * 100)} de la meta` : null],
-    [`FRENTE A ${prevName.toUpperCase()}`, m.vsPrev === null ? '—' : `${m.vsPrev >= 0 ? '+' : ''}${pct(m.vsPrev * 100)}`, m.vsPrev === null ? `sin ventas de ${prevName} a esta fecha` : 'al mismo día del mes'],
+    m.missing === null
+      ? ['META DEL MES', 'Sin definir', 'se fija en Anuncios']
+      : ['FALTAN', m.missing === 0 ? '¡Cumplida!' : money(m.missing), m.missing === 0 ? `${money(m.revenue - (goal ?? 0))} por encima` : m.neededPerDay === null ? null : `${money(m.neededPerDay)} al día`],
+    ['A ESTE RITMO CIERRA EN', m.projection === null ? '—' : money(m.projection), goal && m.projection !== null ? `${pct((m.projection / goal) * 100)} de la meta` : null],
+    [`FRENTE A ${prevName.toUpperCase()}`, m.vsPrev === null ? 'Sin ventas' : `${m.vsPrev >= 0 ? '+' : ''}${pct(m.vsPrev * 100)}`, m.vsPrev === null ? `en ${prevName} a esta fecha` : 'al mismo día del mes'],
   ]
   cols.forEach(([k, v, s], i) => {
     const x = M + i * (IN / 3)
-    c.text(k, x, 284, { f: c.fonts.k, size: 6.3, color: C.navyText, track: 0.7 })
-    c.text(v, x, 300, { f: c.fonts.brand, size: 12.5, color: C.white })
-    if (s) c.text(s, x, 310, { size: 6.8, color: C.navyText, max: IN / 3 - 6 })
+    c.text(k, x, 295 + d, { f: c.fonts.k, size: 6.3, color: C.navyText, track: 0.7 })
+    c.text(v, x, 310 + d, { f: c.fonts.brand, size: c.fit(v, c.fonts.brand, 12.5, IN / 3 - 10), color: C.white })
+    if (s) c.text(s, x, 320.5 + d, { size: 6.8, color: C.navyText, max: IN / 3 - 6 })
   })
 
   // Ayer.
-  const y0 = HERO + 10
-  c.sticker(M, y0, IN, 96, { fill: C.sun })
+  const y0 = hero + 10
+  c.sticker(M, y0, IN, 90, { fill: C.sun })
   c.text(`Ayer, ${fmt(r.day, { day: 'numeric', month: 'long' })}`, M + 12, y0 + 19, { f: c.fonts.brand, size: 12.5, color: C.navy })
   c.ribbon('RESULTADO DEL DÍA', W - M - 10, y0 + 17.5, { fill: C.navy, color: C.cream, size: 6, align: 'right' })
   const y = r.yesterday
@@ -132,24 +141,24 @@ function page1(c: Canvas, r: Report, logo: Logo): void {
   const tw5 = (IN - 20 - gap * 4) / 5
   tiles.forEach((t, i) => {
     const x = M + 10 + i * (tw5 + gap)
-    c.rect(x, y0 + 28, tw5, 59, { fill: C.white, stroke: C.navy, sw: 0.8, r: 7 })
+    c.rect(x, y0 + 28, tw5, 52, { fill: C.white, stroke: C.navy, sw: 0.8, r: 7 })
     c.text(t.k, x + 7, y0 + 41, { f: c.fonts.k, size: 6, color: C.muted, track: 0.6 })
-    c.text(t.v, x + 7, y0 + 57, { f: c.fonts.brand, size: c.fit(t.v, c.fonts.brand, 12, tw5 - 12, 8), color: C.navy })
+    c.text(t.v, x + 7, y0 + 57, { f: c.fonts.brand, size: c.fit(t.v, c.fonts.brand, 12, tw5 - 15, 8), color: C.navy })
     if (t.badge) c.badge(t.badge.t, x + 7, y0 + 73, t.badge.tone, 'left', 5.6)
     else if (t.s) c.para(t.s, x + 7, y0 + 68, tw5 - 12, { size: 6.4, color: C.muted, lh: 7.6, maxLines: 2 })
   })
 
   // Jugadas de hoy: qué escalar, qué optimizar y qué pausar.
-  const p0 = y0 + 96 + 12
+  const p0 = y0 + 90 + 12
   const ph = 42
   c.sticker(M, p0, IN, ph, { fill: C.white })
-  c.text('Jugadas', M + 11, p0 + 18, { f: c.fonts.brand, size: c.fit('Jugadas', c.fonts.brand, 11, 52), color: C.navy })
-  c.text('de hoy', M + 11, p0 + 31, { f: c.fonts.brand, size: c.fit('Jugadas', c.fonts.brand, 11, 52), color: C.deep })
+  c.text('Jugadas', M + 11, p0 + 18, { f: c.fonts.brand, size: c.fit('Jugadas', c.fonts.brand, 11, 56), color: C.navy })
+  c.text('de hoy', M + 11, p0 + 31, { f: c.fonts.brand, size: c.fit('Jugadas', c.fonts.brand, 11, 56), color: C.deep })
   const plays: [string, Tone, Play[]][] = [['ESCALAR', DECISION_TONE.escalar, r.plays.scale], ['OPTIMIZAR', DECISION_TONE.optimizar, r.plays.optimize], ['PAUSAR', DECISION_TONE.pausar, r.plays.pause]]
-  const px0 = M + 68
-  const pw = (IN - 68 - 8) / 3
+  const px0 = M + 82
+  const pw = (IN - 82 - 8) / 3
   if (r.metaError) {
-    c.para('Hoy no hay datos de Meta: sin el gasto no hay con qué decidir qué escalar o pausar.', px0, p0 + 20, IN - 80, { f: c.fonts.b, size: 7.5, color: C.muted, lh: 10 })
+    c.para('Hoy no hay datos de Meta: sin el gasto no hay con qué decidir qué escalar o pausar.', px0, p0 + 19, IN - 94, { f: c.fonts.b, size: 7.5, color: C.muted, lh: 10 })
   } else {
     plays.forEach(([label, tone, list], i) => {
       const x = px0 + i * pw
@@ -164,7 +173,7 @@ function page1(c: Canvas, r: Report, logo: Logo): void {
   // ROAS del mes · presupuesto en Meta.
   const y1 = p0 + ph + 12
   const cw = (IN - 12) / 2
-  const ch = 142
+  const ch = 145
   c.sticker(M, y1, cw, ch)
   c.sticker(M + cw + 12, y1, cw, ch)
   let x = M + 12
@@ -172,39 +181,38 @@ function page1(c: Canvas, r: Report, logo: Logo): void {
   c.text('ROAS DEL MES', x, y1 + 17, { f: c.fonts.k, size: 6.5, color: C.muted, track: 0.8 })
   const rw2 = c.text(xr(m.roas), x, y1 + 42, { f: c.fonts.brand, size: 22, color: C.navy })
   if (m.decision) c.badge(DECISION_LABEL[m.decision].toUpperCase(), x + rw2 + 8, y1 + 33, DECISION_TONE[m.decision])
-  c.para(m.roas === null ? 'Sin gasto de Meta para comparar este mes.' : `Por cada $1 invertido en Meta entraron ${xr(m.roas).replace('x', '')} pesos en ventas.`, x, y1 + 55, iw, { size: 7.2, color: C.muted, lh: 9, maxLines: 2 })
+  c.para(r.metaError ? 'Meta no respondió hoy: el ROAS sale sin datos.' : m.roas === null ? 'Sin gasto de Meta para comparar este mes.' : `Cada $1 en Meta trajo $${xr(m.roas).replace('x', '')} en ventas.`, x, y1 + 55, iw, { size: 7.2, color: C.muted, lh: 9, maxLines: 2 })
   // Termómetro: pausar · optimizar · escalar. Escala fija (hasta 1,5 veces «escalar»): un ROAS mayor se queda en el extremo derecho.
   const max = r.rules.scale * 1.5
   const bx = (v: number) => x + Math.min(v / max, 1) * iw
   const tby = y1 + 78
-  c.rect(x, tby, bx(r.rules.optimize) - x - 1, 6, { fill: C.coral, r: 3 })
+  c.rect(x, tby, bx(r.rules.optimize) - x - 1, 6, { fill: C.coralStrong, r: 3 })
   c.rect(bx(r.rules.optimize) + 1, tby, bx(r.rules.scale) - bx(r.rules.optimize) - 2, 6, { fill: C.sun, r: 3 })
   c.rect(bx(r.rules.scale) + 1, tby, x + iw - bx(r.rules.scale) - 1, 6, { fill: C.palm, r: 3 })
   if (m.roas !== null) c.circle(bx(m.roas), tby + 3, 4.6, { fill: C.navy, stroke: C.white, sw: 1.6 })
-  c.text(xRule(r.rules.optimize), bx(r.rules.optimize), tby + 16, { size: 6.3, color: C.muted, align: 'center' })
+  c.text(`Optimizar ${xRule(r.rules.optimize)}`, bx(r.rules.optimize), tby + 16, { f: c.fonts.b, size: 6.3, align: 'center' })
   c.text(`Escalar ${xRule(r.rules.scale)}`, bx(r.rules.scale), tby + 16, { f: c.fonts.b, size: 6.3, align: 'center' })
   rowKV(c, x, y1 + 107, iw, 'Ventas', int(m.sales), { line: true })
-  rowKV(c, x, y1 + 120, iw, 'Ticket promedio', m.ticket === null ? '—' : money(m.ticket), { line: true })
-  rowKV(c, x, y1 + 133, iw, `${cap(prevName)} cerró en`, xr(m.prevRoas))
+  rowKV(c, x, y1 + 121, iw, 'Ticket promedio', m.ticket === null ? '—' : money(m.ticket), { line: true })
+  rowKV(c, x, y1 + 135, iw, `${cap(prevName)} cerró en`, xr(m.prevRoas))
 
   x = M + cw + 24
   const b = r.budget
   c.text('PRESUPUESTO DIARIO EN META', x, y1 + 17, { f: c.fonts.k, size: 6.5, color: C.muted, track: 0.8 })
   c.text(b.daily === null ? '—' : money(b.daily), x, y1 + 42, { f: c.fonts.brand, size: 22, color: C.navy })
-  c.para('Lo que está activo hoy en todas las campañas.', x, y1 + 55, iw, { size: 7.2, color: C.muted, lh: 9 })
+  c.para(r.metaError ? 'Meta no respondió hoy: sale sin datos.' : 'Lo que está activo hoy en todas las campañas.', x, y1 + 55, iw, { size: 7.2, color: C.muted, lh: 9 })
   const spent = b.spent ?? 0
   const rem = b.remaining ?? 0
   c.rect(x, tby, iw, 6, { fill: C.light, r: 3 })
   if (spent + rem > 0) c.rect(x, tby, Math.max((spent / (spent + rem)) * iw, 6), 6, { fill: C.ocean, r: 3 })
   rowKV(c, x, y1 + 107, iw, 'Gastado en el mes', b.spent === null ? '—' : money(b.spent), { square: C.ocean, line: true })
-  rowKV(c, x, y1 + 120, iw, `Falta por gastar (${r.daysLeft} ${r.daysLeft === 1 ? 'día' : 'días'})`, b.remaining === null ? '—' : money(b.remaining), { square: C.light, line: true })
-  rowKV(c, x, y1 + 133, iw, 'ROAS para llegar a la meta', m.missing === 0 ? 'Cumplida' : xr(b.roasNeeded))
+  rowKV(c, x, y1 + 121, iw, `Falta por gastar (${r.daysLeft} ${r.daysLeft === 1 ? 'día' : 'días'})`, b.remaining === null ? '—' : money(b.remaining), { square: C.light, line: true })
+  rowKV(c, x, y1 + 135, iw, 'ROAS para llegar a la meta', m.missing === null ? 'Sin meta' : m.missing === 0 ? 'Cumplida' : xr(b.roasNeeded))
 
   // Caja de cada día.
   const t0 = y1 + ch + 24
   const t = sectionTitle(c, `Caja de cada día · ${cap(monthName(r.day))}`, `Promedio: ${money(m.avgPerDay)} al día${m.neededPerDay === null || m.missing === 0 ? '' : ` · para la meta: ${money(m.neededPerDay)} al día`}${r.dailyRevenue.some((d) => d.revenue > 0) ? ' · en amarillo, el mejor día' : ''}`, t0, C.sun)
-  bars(c, M, t + 16, IN, 815 - (t + 16) - 16, r.dailyRevenue.map((d) => d.revenue), r.dailyRevenue.map((d) => String(Number(d.day.slice(8, 10)))), { color: C.ocean, value: shortMoney, axis: axisMoney, empty: 'Todavía no hay ventas este mes.' })
-  if (r.metaError) c.text('Meta no respondió: inversión, ROAS y presupuesto salen sin datos hoy.', W - M, t0, { size: 6.5, color: C.warn, align: 'right' })
+  bars(c, M, t + 16, IN, 815 - (t + 16) - 16, r.dailyRevenue.map((d) => d.revenue), r.dailyRevenue.map((d) => String(Number(d.day.slice(8, 10)))), { color: C.ocean, value: axisMoney, axis: axisMoney, empty: 'Todavía no hay ventas este mes.' })
 }
 
 /* ------------------------------------------------------------------ Página 2 ------------------------------------------------------------------ */
@@ -213,6 +221,16 @@ function page2(c: Canvas, r: Report): void {
   const name = cap(monthName(r.day))
   const prevName = monthName(r.prevMonthFrom)
   header(c, '¿Cómo va el mes?', `${name}, del 1 al ${r.dayN} · ventas por fecha de venta`, MASCOTS.simbolo, 62)
+
+  // Lo que sobra de la hoja (pocos orígenes o experiencias) se reparte entre la gráfica, las filas y los espacios; con todo lleno, es 0.
+  const nRows = r.origins.length + (r.others ? 1 : 0) + 1
+  const exps = r.experiences.slice(0, 5)
+  // Con cinco experiencias y la tabla de orígenes llena, las filas van más juntas para no pisar el pie de página.
+  const step = exps.length > 4 ? 26 : 29
+  const free = Math.max(806 - (411 + nRows * 18 + Math.max(124, 24 + exps.length * step)), 0)
+  const rowH = 18 + Math.min((free * 0.15) / nRows, 6)
+  const air = Math.min(free * 0.08, 16)
+  const hasPrev = (r.prevCumulative.at(-1) ?? 0) > 0
 
   // Línea: acumulado del mes vs mes pasado vs ritmo de la meta.
   let top = sectionTitle(c, '¿Vamos mejor que el mes pasado?', null, 112, C.sea)
@@ -224,21 +242,22 @@ function page2(c: Canvas, r: Report): void {
     lx += 13 + c.text(label, lx + 13, top + 9, { size: 7.3 }) + 12
   }
   legend(C.coral, `${name}: ${money(r.month.revenue)}`)
-  legend(C.gray, `${cap(prevName)} al mismo día: ${money(prevSame)}`)
+  legend(C.gray, hasPrev ? `${cap(prevName)} al mismo día: ${money(prevSame)}` : `${cap(prevName)}: sin ventas`)
   if (r.month.goal) legend(C.navy, `Ritmo de la meta (${axisMoney(r.month.goal)})`, true)
   top += 22
-  const ch = 122
+  const ch = 122 + Math.min(free * 0.45, 110)
   const days = Math.max(r.daysInMonth, r.prevCumulative.length)
-  const maxY = Math.max(r.month.goal ?? 0, r.prevCumulative.at(-1) ?? 0, r.cumulative.at(-1) ?? 0, 1) * 1.05
+  const steps = niceSteps(Math.max(r.month.goal ?? 0, r.prevCumulative.at(-1) ?? 0, r.cumulative.at(-1) ?? 0, 1), 3)
+  const maxY = steps.at(-1)!
   const px = (d: number) => M + 26 + ((d - 1) / Math.max(days - 1, 1)) * (IN - 26)
   const py = (v: number) => top + ch - (v / maxY) * ch
-  for (const v of [0, maxY / 2, maxY]) {
+  for (const v of steps) {
     c.line(M + 26, py(v), W - M, py(v), C.line, 0.5)
     c.text(axisMoney(v), M + 22, py(v) + 2.5, { size: 6.5, color: C.muted, align: 'right' })
   }
   const poly = (vals: number[]) => vals.map((v, i) => `${i ? 'L' : 'M'}${px(i + 1).toFixed(1)} ${py(v).toFixed(1)}`).join('')
   if (r.month.goal) c.path(`M${px(1)} ${py(0)}L${px(r.daysInMonth)} ${py(r.month.goal)}`, { stroke: C.navy, sw: 0.9, dash: [2.5, 2.5] })
-  if (r.prevCumulative.length) c.path(poly(r.prevCumulative), { stroke: C.gray, sw: 1.6 })
+  if (hasPrev) c.path(poly(r.prevCumulative), { stroke: C.gray, sw: 1.6 })
   if (r.cumulative.length) {
     // Área suave bajo la línea del mes.
     c.path(`${poly(r.cumulative)}L${px(r.cumulative.length).toFixed(1)} ${py(0)}L${px(1)} ${py(0)}Z`, { fill: C.coral, opacity: 0.12 })
@@ -248,9 +267,9 @@ function page2(c: Canvas, r: Report): void {
   for (const d of [1, Math.round(days / 2), days]) c.text(`Día ${d}`, px(d), top + ch + 10, { size: 6.5, color: C.muted, align: d === 1 ? 'left' : d === days ? 'right' : 'center' })
 
   // De dónde salen las ventas.
-  top = sectionTitle(c, '¿De dónde salen las ventas?', `De mayor a menor caja. Cualif. = leads en proceso, calientes o cierre. Sin ROAS = sin gasto propio en Meta este mes. Decisión: escalar desde ${xRule(r.rules.scale)}, optimizar desde ${xRule(r.rules.optimize)}; con menos de ${money(r.rules.minSpend)} o ${r.rules.minDays} días de gasto, esperar.`, top + ch + 32, C.coral)
+  top = sectionTitle(c, '¿De dónde salen las ventas?', `De mayor a menor caja. Cualif. = leads en proceso, calientes o cierre. Sin ROAS = sin gasto propio en Meta este mes. Decisión: escalar desde ${xRule(r.rules.scale)}, optimizar desde ${xRule(r.rules.optimize)}; con menos de ${money(r.rules.minSpend)} o ${r.rules.minDays} días de gasto, esperar.`, top + ch + 32 + air, C.coral)
   top += 6
-  const col = { origin: M + 22, bar: M + 100, barW: 68, caja: M + 232, ventas: M + 264, leads: M + 296, cualif: M + 328, roas: M + 362, dec: W - M - 4 }
+  const col = { origin: M + 22, bar: M + 98, barW: 62, caja: M + 226, ventas: M + 266, leads: M + 300, cualif: M + 340, roas: M + 374, dec: W - M - 4 }
   c.rect(M, top, IN, 16, { fill: C.navy, r: 8 })
   const hd = (t: string, x: number, align: 'left' | 'right' = 'right') => c.text(t, x, top + 10.5, { f: c.fonts.k, size: 6, color: C.white, track: 0.5, align })
   hd('ORIGEN', M + 9, 'left')
@@ -265,8 +284,8 @@ function page2(c: Canvas, r: Report): void {
   const MEDAL = [C.sun, C.light, C.bubble]
   let rank = 0
   const row = (o: { label: string; revenue: number; sales: number; leads: number; qualified: number | null; roas: number | null; decision: Decision | null }, kind: 'row' | 'other' | 'total') => {
-    const rh = 18
-    const base = top + 12
+    const rh = rowH
+    const base = top + rh / 2 + 3
     const f = kind === 'total' ? c.fonts.k : c.fonts.b
     const color = kind === 'other' ? C.muted : C.ink
     // Podio: los tres orígenes que más caja traen llevan su medalla.
@@ -292,15 +311,14 @@ function page2(c: Canvas, r: Report): void {
     top += 18
   }
   r.origins.forEach((o) => row(o, 'row'))
-  if (r.others) row({ label: `Otros ${r.others.count}`, revenue: r.others.revenue, sales: r.others.sales, leads: r.others.leads, qualified: null, roas: null, decision: null }, 'other')
+  if (r.others) row({ label: r.others.count === 1 ? 'Otro origen' : `Otros ${r.others.count}`, revenue: r.others.revenue, sales: r.others.sales, leads: r.others.leads, qualified: null, roas: null, decision: null }, 'other')
   row(r.total, 'total')
-  if (r.others) top = c.para(`«Otros ${r.others.count}»: orígenes que trajeron leads pero no vendieron este mes.`, M, top + 9, IN, { size: 6.8, color: C.muted }) + 2
+  if (r.others) top = c.para(r.others.sales > 0 ? `«Otros ${r.others.count}»: los orígenes con menos caja del mes.` : r.others.count === 1 ? '«Otro origen»: trajo leads pero no vendió este mes.' : `«Otros ${r.others.count}»: orígenes que trajeron leads pero no vendieron este mes.`, M, top + 9, IN, { size: 6.8, color: C.muted }) + 2
 
   // Ventas por experiencia.
-  top = sectionTitle(c, 'Ventas por experiencia', 'Porcentaje y plata del mes. Ticket = plata ÷ ventas.', top + 28, C.palm) + 8
+  top = sectionTitle(c, 'Ventas por experiencia', 'Porcentaje y plata del mes. Ticket = plata ÷ ventas.', top + 28 + air, C.palm) + 8 + air / 2
   const cx = M + 62
   const cy = top + 62
-  const exps = r.experiences
   if (!exps.length) {
     c.text('Sin ventas este mes.', M, top + 14, { size: 8, color: C.muted })
     return
@@ -311,24 +329,22 @@ function page2(c: Canvas, r: Report): void {
     a += e.share
   })
   c.text('Caja', cx, cy - 3, { size: 7, color: C.muted, align: 'center' })
-  c.text(shortMoney(r.month.revenue), cx, cy + 10, { f: c.fonts.brand, size: 11, color: C.navy, align: 'center' })
+  c.text(axisMoney(r.month.revenue), cx, cy + 10, { f: c.fonts.brand, size: 11, color: C.navy, align: 'center' })
   let ly = top + 10
   const lx0 = M + 140
-  // Con cinco experiencias y la tabla de orígenes llena, las filas van más juntas para no pisar el pie de página.
-  const step = exps.length > 4 ? 26 : 29
-  exps.slice(0, 5).forEach((e, i) => {
+  exps.forEach((e, i) => {
     c.rect(lx0, ly - 7, 8, 8, { fill: SERIES[i % SERIES.length]!, r: 2 })
     c.text(e.name, lx0 + 13, ly, { f: c.fonts.k, size: 9 })
     c.text(money(e.revenue), W - M - 40, ly, { f: c.fonts.k, size: 9, align: 'right' })
     c.text(pct(e.share * 100), W - M, ly, { f: c.fonts.k, size: 9, align: 'right' })
-    c.text(`${int(e.sales)} ${e.sales === 1 ? 'venta' : 'ventas'} · ${int(e.people)} ${e.people === 1 ? 'persona' : 'personas'} · ticket ${e.ticket === null ? '—' : money(e.ticket)}`, lx0 + 13, ly + 11, { size: 7, color: C.muted })
+    c.text(`${plural(e.sales, 'venta', 'ventas')} · ${plural(e.people, 'persona', 'personas')} · ticket ${e.ticket === null ? '—' : money(e.ticket)}`, lx0 + 13, ly + 11, { size: 7, color: C.muted })
     c.line(lx0, ly + 16, W - M, ly + 16, C.line, 0.5)
     ly += step
   })
   c.text('Total', lx0, ly, { f: c.fonts.k, size: 9 })
   c.text(money(r.month.revenue), W - M - 40, ly, { f: c.fonts.k, size: 9, align: 'right' })
   c.text('100%', W - M, ly, { f: c.fonts.k, size: 9, align: 'right' })
-  c.text(`${int(r.month.sales)} ventas · ${int(r.month.people)} personas · ticket ${r.month.ticket === null ? '—' : money(r.month.ticket)}`, lx0, ly + 11, { size: 7, color: C.muted })
+  c.text(`${plural(r.month.sales, 'venta', 'ventas')} · ${plural(r.month.people, 'persona', 'personas')} · ticket ${r.month.ticket === null ? '—' : money(r.month.ticket)}`, lx0, ly + 11, { size: 7, color: C.muted })
 }
 
 /* ------------------------------------------------------------------ Página 3 ------------------------------------------------------------------ */
@@ -340,8 +356,8 @@ function page3(c: Canvas, r: Report): void {
   const tw = (IN - 20) / 3
   const tiles: [string, string, string, RGB][] = [
     ['LEADS DEL MES', int(l.month), `${l.perDay.toLocaleString('es-CO', { maximumFractionDigits: 0 })} al día${l.prevPerDay === null ? '' : ` · ${prevName}: ${l.prevPerDay.toLocaleString('es-CO', { maximumFractionDigits: 0 })}`}`, C.sea],
-    ['CUALIFICADOS', pct(l.qualifiedPct), `${int(l.qualified)} leads`, C.sun],
-    ['CIERRE', pct(l.closePct, 1), `${int(r.month.sales)} ventas ÷ leads`, C.palm],
+    ['CUALIFICADOS', pct(l.qualifiedPct), plural(l.qualified, 'lead', 'leads'), C.sun],
+    ['CIERRE', pct(l.closePct, 1), `${plural(r.month.sales, 'venta', 'ventas')} de ${plural(l.month, 'lead', 'leads')}`, C.palm],
   ]
   tiles.forEach(([k, v, s, fill], i) => {
     const x = M + i * (tw + 10)
@@ -351,15 +367,20 @@ function page3(c: Canvas, r: Report): void {
     c.text(s, x + 10, 146, { f: c.fonts.b, size: 6.8, color: C.navy, max: tw - 16 })
   })
 
+  // Con la franja del operador alterno la gráfica cede espacio, para que el cierre no pise el pie de página.
+  const bh = r.operatorLosses && r.alternative && r.alternative.month.count > 0 ? 110 : 126
   let top = sectionTitle(c, 'Leads por día', `Si caen de golpe, lo primero a revisar es la pauta.${l.byDay.some((d) => d.leads > 0) ? ' En amarillo, el día con más leads.' : ''}`, 182, C.sea)
-  bars(c, M, top + 16, IN, 126, l.byDay.map((d) => d.leads), l.byDay.map((d) => String(Number(d.day.slice(8, 10)))), { color: C.ocean, value: int, axis: int, empty: 'Todavía no llegan leads este mes.' })
+  bars(c, M, top + 16, IN, bh, l.byDay.map((d) => d.leads), l.byDay.map((d) => String(Number(d.day.slice(8, 10)))), { color: C.ocean, value: int, axis: int, empty: 'Todavía no llegan leads este mes.' })
 
   // Embudo.
-  top = sectionTitle(c, 'Embudo de ventas', 'Leads del mes y en qué etapa están hoy. Avanzó = de los que llegaron a esa etapa, cuántos siguieron adelante.', top + 176, C.coral)
+  const unlabeled = l.outside.find((s) => s.key === 'otros')?.month ?? 0
+  top = sectionTitle(c, 'Embudo de ventas', unlabeled > l.month / 2
+    ? `${int(unlabeled)} de ${plural(l.month, 'lead', 'leads')} siguen sin etiqueta en Superchat: pónganles la etapa para que el embudo muestre la realidad.`
+    : 'Leads del mes y en qué etapa están hoy. Avanzó = de los que llegaron a esa etapa, cuántos siguieron adelante.', top + bh + 50, C.coral)
   const fy = top + 10
   const seg = 44
   const widths = [150, 112, 76, 40, 16]
-  const colors = [C.sea, C.ocean, C.navy, C.coral]
+  const colors = [C.light, C.ocean, C.deep, C.navy]
   const fcx = M + 160
   l.funnel.forEach((s, i) => {
     const y = fy + i * (seg + 2)
@@ -369,7 +390,8 @@ function page3(c: Canvas, r: Report): void {
     c.text(s.label, M, y + 10, { f: c.fonts.k, size: 8.5 })
     c.text(int(s.month), M, y + 27, { f: c.fonts.brand, size: 15, color: C.navy })
     c.text(`${pct(s.share)} · ayer ${int(s.day)}`, M, y + 37, { size: 6.8, color: C.muted })
-    if (s.advanced !== null) {
+    // Sin nadie en la etapa, «100 % avanzó» no dice nada.
+    if (s.advanced !== null && s.month > 0) {
       c.text(pct(s.advanced), M + 252, y + seg - 1, { f: c.fonts.brand, size: 10.5, color: C.navy })
       c.text('avanzó', M + 252, y + seg + 8, { size: 6.3, color: C.muted })
     }
@@ -394,9 +416,16 @@ function page3(c: Canvas, r: Report): void {
 
   top = fy + oh + 24
   c.line(M, top - 12, W - M, top - 12, C.navy, 1.1)
-  c.text(`Total del mes: ${int(l.month)} leads`, M, top, { f: c.fonts.k, size: 9 })
+  c.text(`Total del mes: ${plural(l.month, 'lead', 'leads')}`, M, top, { f: c.fonts.k, size: 9 })
   c.text(`${int(l.inFunnel)} en el embudo + ${int(l.outFunnel)} fuera`, W - M, top, { size: 7.5, color: C.muted, align: 'right' })
-  c.para(`De las ${int(r.month.sales)} ventas del mes, ${int(r.fromMonthLeads)} son de leads que llegaron este mes; las demás, de leads de meses anteriores o de clientes que no pasaron por Superchat.`, M, top + 13, IN, { size: 7, color: C.muted })
+  const rest = r.month.sales - r.fromMonthLeads
+  const from =
+    r.month.sales === 0
+      ? 'Este mes todavía no hay ventas.'
+      : rest <= 0
+        ? r.month.sales === 1 ? 'La venta del mes es de un lead que llegó este mes.' : `Las ${int(r.month.sales)} ventas del mes son de leads que llegaron este mes.`
+        : `De ${plural(r.month.sales, 'venta', 'ventas')} del mes, ${int(r.fromMonthLeads)} ${r.fromMonthLeads === 1 ? 'es' : 'son'} de leads que llegaron este mes; ${rest === 1 ? 'la otra, de un lead de meses anteriores o de alguien que no pasó' : 'las demás, de leads de meses anteriores o de clientes que no pasaron'} por Superchat.`
+  c.para(from, M, top + 13, IN, { size: 7, color: C.muted })
 
   // Ventas perdidas por el operador: el asesor las cerró bien y se cayeron porque el operador no las reportó a tiempo (sin cupo).
   let after = top + 44
@@ -415,7 +444,7 @@ function page3(c: Canvas, r: Report): void {
       c.text(`${who}${lo.day.count > 0 ? ` · ayer ${int(lo.day.count)}` : ''}`, M + 12 + hw + 10, oy + 33, { f: c.fonts.b, size: 7.5, color: C.navy, max: IN - hw - 34 })
     }
     const team = r.month.sales + lo.month.count
-    c.text(`Cierres del equipo: ${int(team)} (${int(r.month.sales)} quedaron)`, W - M - 12, oy + 15, { f: c.fonts.k, size: 7, color: C.navy, align: 'right' })
+    c.text(`Cierres del equipo: ${int(team)} (${int(r.month.sales)} ${r.month.sales === 1 ? 'quedó' : 'quedaron'})`, W - M - 12, oy + 15, { f: c.fonts.k, size: 7, color: C.navy, align: 'right' })
     after = oy + oh2 + 8
   }
 

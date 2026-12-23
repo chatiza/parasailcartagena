@@ -122,7 +122,7 @@ export function originOf(c: SuperchatContact): { origin: string; adCode: string 
  */
 export async function setLeadOriginFromContact(c: SuperchatContact): Promise<{ origin: string; ad_code: string | null; label: string | null; updated: boolean }> {
   const o = originOf(c)
-  const [inferred, labels] = await Promise.all([hasColumn('code_inferred'), hasColumn('origin_label')])
+  const [inferred, labels, titles] = await Promise.all([hasColumn('code_inferred'), hasColumn('origin_label'), hasColumn('ad_title')])
   const rows = await db<{ contact_id: string }[]>(`superchat_leads?contact_id=eq.${encodeURIComponent(c.id)}&select=contact_id`, {
     method: 'PATCH',
     headers: { prefer: 'return=representation' },
@@ -132,6 +132,8 @@ export async function setLeadOriginFromContact(c: SuperchatContact): Promise<{ o
       reviewed_at: new Date().toISOString(),
       ...(inferred ? { code_inferred: false } : {}),
       ...(labels ? { origin_label: o.label } : {}),
+      // Lo escogió el administrador: el título de antes (quizá de un anuncio de otra marca) ya no cuenta.
+      ...(titles ? { ad_title: null } : {}),
     }),
   })
   return { origin: o.origin, ad_code: o.adCode, label: o.label, updated: (rows ?? []).length > 0 }
@@ -165,6 +167,56 @@ export function withTitleCode(
   const key = titleKey(title)
   const hit = key && best.origin === 'Otro' ? codes?.get(key) : undefined
   return hit ? { origin: hit, ad_code: hit, code_inferred: true } : { ...best, code_inferred: false }
+}
+
+/* ---------- Solo los anuncios de Parasail Cartagena ---------- */
+
+/** Los anuncios de la cuenta publicitaria de Parasail Cartagena (tabla ads_title_codes): título normalizado → código (null: lo comparten varios anuncios). */
+export type OwnAds = Map<string, string | null>
+type Fresh = ReturnType<typeof originOf>
+interface PrevAd { origin: string; ad_code: string | null; ad_title?: string | null; origin_label?: string | null }
+
+/** ¿Ese código/título es de un anuncio de la cuenta de Parasail Cartagena? Con título manda el título: las marcas repiten códigos (todas tienen un AD121). */
+export function isOwnAd(own: OwnAds, code: string | null | undefined, title: string | null | undefined): boolean {
+  const known = (c: string): boolean => c.startsWith('PC-TR') || [...own.values()].includes(c)
+  // Hay equipos que anotan el código en el lugar del título («PC-AD131»): eso no es un título.
+  if (title && !extractAdCode(title)) {
+    const key = titleKey(title)
+    return !!key && own.has(key) && (!code || known(code) || own.get(key) === null)
+  }
+  const c = code ?? extractAdCode(title)?.code
+  return !!c && known(c)
+}
+
+const withoutAdCodes = (label: string | null | undefined): string | null =>
+  (label ?? '').split(',').map((t) => t.trim()).filter((t) => t && !extractAdCode(t)).join(', ') || null
+
+/**
+ * El contacto de Superchat es UNO para todas las marcas del workspace: quien entró por un anuncio de otra marca (Volar…) y después le escribe a
+ * Parasail Cartagena trae anotado ESE anuncio. Aquí se descarta lo que no sea de la cuenta de Parasail Cartagena, tanto en lo que dice hoy el contacto como en
+ * lo ya guardado; un anuncio propio que ya se sabía se conserva. Sin la lista de anuncios (Meta sin conectar) no se descarta nada.
+ */
+export function onlyOwnAds<P extends PrevAd | undefined>(own: OwnAds | null, prev: P, fresh: Fresh): { prev: P; fresh: Fresh } {
+  if (!own?.size) return { prev, fresh }
+  let f = fresh
+  if ((fresh.adCode || fresh.adTitle) && !isOwnAd(own, fresh.adCode, fresh.adTitle)) {
+    const titled = !!fresh.adTitle && isOwnAd(own, null, fresh.adTitle)
+    const label = withoutAdCodes(fresh.label)
+    f = { origin: /\bweb\b/i.test(label ?? '') ? 'Web' : 'Otro', adCode: null, adTitle: titled ? fresh.adTitle : null, label }
+  }
+  return { prev: (prev ? { ...prev, ...ownPrev(own, prev) } : prev) as P, fresh: f }
+}
+
+/** Lo guardado, sin el anuncio de otra marca (`{}` si no hay nada que quitar). */
+function ownPrev(own: OwnAds, prev: PrevAd): Partial<PrevAd> {
+  if ((!prev.ad_code && !prev.ad_title) || isOwnAd(own, prev.ad_code, prev.ad_title)) return {}
+  const label = withoutAdCodes(prev.origin_label)
+  return {
+    ad_code: null,
+    origin: /\bweb\b/i.test(label ?? '') ? 'Web' : 'Otro',
+    ...('ad_title' in prev ? { ad_title: null } : {}),
+    ...('origin_label' in prev ? { origin_label: label } : {}),
+  }
 }
 
 /* ---------- Acceso a la base (llave de servicio; solo este servidor escribe estas tablas) ---------- */
@@ -231,6 +283,8 @@ interface Caps {
   /** ¿La base ya guarda el «Origen del Lead» tal cual (origin_label, migración 20270207)? */
   labels: boolean
   codes: Map<string, string> | null
+  /** Todos los anuncios de la cuenta de Parasail Cartagena (con los títulos compartidos); null si no se sabe. */
+  own: OwnAds | null
 }
 const cols = (c: Caps): string =>
   `contact_id,arrived_at,origin,ad_code,phone10,reviewed_at,conversation_id${c.titles ? ',ad_title' : ''}${c.stages ? ',stage' : ''}${c.inferred ? ',code_inferred' : ''}${c.labels ? ',origin_label' : ''}`
@@ -247,16 +301,18 @@ async function hasColumn(column: string): Promise<boolean> {
  * «Título normalizado → código» que dejó `admin/ad-titles.ts`. Si la tabla aún no existe (falta la migración) devuelve null y no se deduce nada;
  * cualquier otro fallo sí se propaga.
  */
-async function loadTitleCodes(): Promise<Map<string, string> | null> {
-  const res = await serviceFetch('/rest/v1/ads_title_codes?select=title_key,code&code=not.is.null&limit=2000')
-  if (res.ok) return new Map(((await res.json()) as { title_key: string; code: string }[]).map((r) => [r.title_key, r.code]))
+async function loadTitleCodes(): Promise<OwnAds | null> {
+  const res = await serviceFetch('/rest/v1/ads_title_codes?select=title_key,code&limit=2000')
+  if (res.ok) return new Map(((await res.json()) as { title_key: string; code: string | null }[]).map((r) => [r.title_key, r.code]))
   const body = (await res.json().catch(() => null)) as PgError | null
   if (res.status === 404 || body?.code === 'PGRST205' || body?.code === '42P01') return null
   throw mapPgError(res.status, body)
 }
 async function capabilities(): Promise<Caps> {
   const inferred = await hasColumn('code_inferred')
-  return { titles: await hasColumn('ad_title'), stages: await hasColumn('stage'), inferred, labels: await hasColumn('origin_label'), codes: inferred ? await loadTitleCodes() : null }
+  const own = inferred ? await loadTitleCodes() : null
+  const codes = own && new Map([...own].filter((e): e is [string, string] => !!e[1]))
+  return { own, codes, titles: await hasColumn('ad_title'), stages: await hasColumn('stage'), inferred, labels: await hasColumn('origin_label') }
 }
 
 /** Primer mensaje del cliente (entrante); si no hay, el más viejo de cualquier lado. La API no garantiza el orden. */
@@ -285,8 +341,7 @@ async function saveConversations(convs: SuperchatConversation[], channel: string
   const rows = new Map<string, Record<string, unknown>>()
   const now = new Date().toISOString()
   for (const r of read) {
-    const prev = rows.get(r.contact.id) ?? (stored.get(r.contact.id) as Stored | undefined)
-    const fresh = originOf(r.contact)
+    const { prev, fresh } = onlyOwnAds(caps.own, (rows.get(r.contact.id) as Stored | undefined) ?? stored.get(r.contact.id), originOf(r.contact))
     const improved = improveOrigin({ origin: (prev?.origin as string | undefined) ?? 'Otro', ad_code: (prev?.ad_code as string | null | undefined) ?? null }, fresh)
     // Sin código anotado pero con el título del anuncio, el código se deduce del título (solo si la base ya lo permite).
     const title = fresh.adTitle ?? (prev?.ad_title as string | null | undefined) ?? null
@@ -345,6 +400,16 @@ async function applyTitleCodes(caps: Caps, summary: SyncSummary): Promise<void> 
   }
 }
 
+/** Quita de los clientes ya guardados los anuncios de otras marcas. Solo la base: el panel queda bien de una vez, sin esperar al repaso. */
+async function dropForeignAds(caps: Caps): Promise<void> {
+  if (!caps.own?.size || !caps.titles) return
+  const rows = await db<Stored[]>(`superchat_leads?or=(ad_code.not.is.null,ad_title.not.is.null)&select=${cols(caps)}&limit=2000`)
+  await inParallel(rows, PARALLEL, async (l) => {
+    const patch = ownPrev(caps.own!, l)
+    if (Object.keys(patch).length) await db(`superchat_leads?contact_id=eq.${encodeURIComponent(l.contact_id)}`, { method: 'PATCH', body: JSON.stringify({ ...patch, code_inferred: false }) })
+  })
+}
+
 /* ---------- Repaso ---------- */
 
 /** Celulares (últimos 10 dígitos) de las ventas por WhatsApp o llamada de los últimos 60 días. Las de la web ya se registran como «web»: no se atribuyen a anuncios. */
@@ -389,10 +454,10 @@ async function review(budgetMs: number, max: number, summary: SyncSummary, caps:
         return
       }
       const c = need(contact)
-      const fresh = originOf(c)
-      const improved = improveOrigin({ origin: lead.origin, ad_code: lead.ad_code }, fresh)
+      const { prev: known, fresh } = onlyOwnAds(caps.own, lead, originOf(c))
+      const improved = improveOrigin({ origin: known.origin, ad_code: known.ad_code }, fresh)
       // Sin código anotado pero con el título del anuncio, el código se deduce del título (solo si la base ya lo permite).
-      const best = caps.inferred ? withTitleCode(improved, fresh, lead.code_inferred === true, fresh.adTitle ?? lead.ad_title ?? null, caps.codes) : { ...improved, code_inferred: false }
+      const best = caps.inferred ? withTitleCode(improved, fresh, lead.code_inferred === true, fresh.adTitle ?? known.ad_title ?? null, caps.codes) : { ...improved, code_inferred: false }
       const phone = phone10Of(c)
       const changes: Record<string, unknown> = { reviewed_at: stamp }
       if (best.origin !== lead.origin || best.ad_code !== lead.ad_code) Object.assign(changes, { origin: best.origin, ad_code: best.ad_code })
@@ -400,10 +465,12 @@ async function review(budgetMs: number, max: number, summary: SyncSummary, caps:
         changes.code_inferred = best.code_inferred
         if (best.code_inferred) summary.titled++
       }
-      // El título del anuncio: el que se lee hoy (nunca se borra uno ya guardado).
-      if (caps.titles && fresh.adTitle && fresh.adTitle !== lead.ad_title) changes.ad_title = fresh.adTitle
-      // El «Origen del Lead» tal cual (nunca se borra uno ya guardado).
-      if (caps.labels && fresh.label && fresh.label !== lead.origin_label) changes.origin_label = fresh.label
+      // El título del anuncio: el que se lee hoy (uno ya guardado solo se borra si era de otra marca).
+      const title = fresh.adTitle ?? known.ad_title ?? null
+      if (caps.titles && title !== (lead.ad_title ?? null)) changes.ad_title = title
+      // El «Origen del Lead» tal cual (igual: solo se borra el código de otra marca).
+      const label = fresh.label ?? known.origin_label ?? null
+      if (caps.labels && label !== (lead.origin_label ?? null)) changes.origin_label = label
       // Una conversación que ya no existe no se puede leer: se conserva la etapa que había.
       if (caps.stages && conversation && !gone(conversation)) {
         const stage = stageOfLabels((need(conversation).labels ?? []).map((l) => l.name))
@@ -448,6 +515,7 @@ export async function syncLeads(opts: { budgetMs?: number; maxReview?: number; p
   try {
     const caps = await capabilities()
     // Primero la retrocarga del código por título (solo base de datos, rápida): los clientes ya guardados quedan asignados de una vez.
+    await dropForeignAds(caps)
     await applyTitleCodes(caps, summary)
     let cursor: string | null = await getState(CURSOR)
     const start = firstConversation()

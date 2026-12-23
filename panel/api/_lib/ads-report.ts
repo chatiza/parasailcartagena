@@ -471,7 +471,7 @@ export function reportStory(r: Report): Story {
   }
   if (m.goal !== null && m.missing !== null) {
     if (m.missing === 0) lines.push(`Ya van ${cop(m.revenue - m.goal)} por encima de la meta.`)
-    else if (m.neededPerDay !== null) lines.push(`Para la meta toca vender ${cop(m.neededPerDay)} al día en los ${count(r.daysLeft, 'día', 'días')} que quedan.`)
+    else if (m.neededPerDay !== null) lines.push(`Para la meta toca vender ${cop(m.neededPerDay)} ${r.daysLeft === 1 ? 'en el día que queda' : `al día en los ${r.daysLeft} días que quedan`}.`)
     else lines.push(`Faltaron ${cop(m.missing)} para la meta.`)
   }
   return { mood, title, lines }

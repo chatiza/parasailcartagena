@@ -102,7 +102,7 @@ function upcoming(v: CustomView): Item {
     hd('FECHA', col.date, 'left')
     hd('HORA', col.turn, 'left')
     if (!v.single) hd('PRODUCTO', col.product, 'left')
-    hd('PASAJEROS PARASAIL CARTAGENA', col.people)
+    hd('NUESTROS PASAJEROS', col.people)
     if (occ) {
       hd('ALIADOS', col.partner)
       hd('LIBRES', col.free)

@@ -34,7 +34,7 @@ function lines(f: PDFFont, t: string, width: number, size: number): number {
   let cur = ''
   for (const w of safe(t).split(/\s+/)) {
     const next = cur ? `${cur} ${w}` : w
-    if (cur && f.widthOfTextAtSize(next, size) > width) {
+    if (cur && f.widthOfTextAtSize(next.replace(/ +· +/g, '  ·  '), size) > width) {
       n++
       cur = w
     } else cur = next

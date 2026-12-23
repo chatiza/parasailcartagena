@@ -362,6 +362,10 @@ describe('lo que dice el reporte', () => {
       expect(story({ sales: none, goal_cop: null })).toMatchObject({ title: 'Ayer no hubo ventas', lines: ['Llegaron 27 leads. Este mes no tiene meta: fíjala en Anuncios para ver el ritmo.'] })
     })
 
+    it('con un solo día por delante lo dice en singular', () => {
+      expect(story({ day: '2026-11-29', day_n: 29 }).lines[1]).toMatch(/^Para la meta toca vender \$[\d.]+ en el día que queda\.$/)
+    })
+
     it('el último día del mes, sin días por delante, dice cuánto faltó', () => {
       expect(story({ day: '2026-11-30', day_n: 30 }).lines[1]).toBe('Faltaron $45.280.000 para la meta.')
     })

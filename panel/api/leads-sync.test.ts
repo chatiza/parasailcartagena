@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { syncLeads, improveOrigin, originOf, originLabelOf, phone10Of, withTitleCode } from './_lib/leads-sync.js'
+import { syncLeads, improveOrigin, onlyOwnAds, originOf, originLabelOf, phone10Of, withTitleCode } from './_lib/leads-sync.js'
 import { titleKey } from '../src/lib/adTitles'
 
 /* Sincronización de clientes de Superchat: con un Superchat y una base (PostgREST) simulados en memoria. */
@@ -128,7 +128,7 @@ beforeEach(() => {
     if (table === 'bookings') return json(tables.bookings)
     if (table === 'ads_title_codes') {
       if (noInferredColumn) return json({ code: 'PGRST205', message: "Could not find the table 'public.ads_title_codes' in the schema cache" }, 404)
-      return json(titleCodes.filter((r) => r.code !== null))
+      return json(titleCodes)
     }
     if (table === 'superchat_leads') {
       for (const [missing, column] of [[noTitleColumn, 'ad_title'], [noStageColumn, 'stage'], [noInferredColumn, 'code_inferred'], [noLabelColumn, 'origin_label']] as const) {
@@ -458,7 +458,8 @@ describe('código por título: si el flujo no escribió el código, se deduce de
   const SOBRE_EL_MAR = '🌅 Vuela sobre el mar · Cartagena $130.000'
   const CODES = new Map([[titleKey(ATARDECER)!, 'PC-AD132'], [titleKey(SOBRE_EL_MAR)!, 'PC-AD112']])
   beforeEach(() => {
-    titleCodes = [{ title_key: titleKey(ATARDECER)!, code: 'PC-AD132' }, { title_key: titleKey(SOBRE_EL_MAR)!, code: 'PC-AD112' }, { title_key: 'repetido entre dos anuncios', code: null }]
+    titleCodes = [{ title_key: titleKey(ATARDECER)!, code: 'PC-AD132' }, { title_key: titleKey(SOBRE_EL_MAR)!, code: 'PC-AD112' }, { title_key: 'repetido entre dos anuncios', code: null },
+      ...['111', '121', '131'].map((n) => ({ title_key: `parasail anuncio ${n}`, code: `PC-AD${n}` }))]
   })
 
   describe('la regla', () => {
@@ -482,6 +483,39 @@ describe('código por título: si el flujo no escribió el código, se deduce de
     it('título desconocido, repetido entre anuncios, vacío o sin mapa: nada', () => {
       for (const [title, codes] of [['⛵ Parasail doble · Cartagena $150.000', CODES], [null, CODES], ['', CODES], [ATARDECER, null], [ATARDECER, new Map<string, string>()]] as const)
         expect(withTitleCode(none, { adCode: null }, false, title, codes), String(title)).toEqual({ origin: 'Otro', ad_code: null, code_inferred: false })
+    })
+  })
+
+  describe('solo los anuncios de la cuenta de Parasail Cartagena (el contacto de Superchat es uno para todas las marcas)', () => {
+    const VOLAR = 'Reserva antes de que se agoten 🚨🚁'
+    it('con el título de otra marca no cuenta, aunque su código (AD121) exista también en Parasail', async () => {
+      contacts.ct_2 = contact('ct_2', '+57 300 111 0002', ['AD121'], VOLAR)
+      contacts.ct_3 = contact('ct_3', '(300) 111-0003', ['AD613', 'Web'])
+      contacts.ct_4 = contact('ct_4', '3001110004', [], '🎉 Cartagena: tu celebración, en el aire')
+      await run()
+      expect(lead('ct_2')).toMatchObject({ origin: 'Otro', ad_code: null, ad_title: null, origin_label: null })
+      expect(lead('ct_3')).toMatchObject({ origin: 'Web', ad_code: null, origin_label: 'Web' })
+      expect(lead('ct_4')).toMatchObject({ origin: 'Otro', ad_code: null, ad_title: null })
+      expect(lead('ct_1')).toMatchObject({ ad_code: 'PC-AD111' }) // el propio sigue
+    })
+    it('limpia a los que ya estaban guardados, sin esperar al repaso', async () => {
+      const base = { conversation_id: 'cv_Z', channel_id: MINE, phone10: '3009990000', arrived_at: iso(600), code_inferred: false, reviewed_at: iso(1) }
+      tables.leads.set('ct_v', { ...base, contact_id: 'ct_v', origin: 'PC-AD121', ad_code: 'PC-AD121', ad_title: VOLAR, origin_label: 'AD121' })
+      tables.leads.set('ct_m', { ...base, contact_id: 'ct_m', origin: 'PC-AD121', ad_code: 'PC-AD121', ad_title: null, origin_label: 'AD121' })
+      await run()
+      expect(lead('ct_v')).toMatchObject({ origin: 'Otro', ad_code: null, ad_title: null, origin_label: null })
+      expect(lead('ct_m')).toMatchObject({ ad_code: 'PC-AD121' }) // el que escogió el administrador no se toca
+    })
+    it('un anuncio propio que ya se sabía se conserva si después el contacto entra por el de otra marca', () => {
+      const own = new Map<string, string | null>([[titleKey(ATARDECER)!, 'PC-AD132']])
+      const prev = { origin: 'PC-AD132', ad_code: 'PC-AD132', ad_title: ATARDECER, origin_label: 'AD132' }
+      const r = onlyOwnAds(own, prev, originOf(contact('c', null, ['AD121'], VOLAR)))
+      expect(r.prev).toEqual(prev)
+      expect(r.fresh).toEqual({ origin: 'Otro', adCode: null, adTitle: null, label: null })
+    })
+    it('sin la lista de anuncios (Meta sin conectar) no se descarta nada', () => {
+      const f = originOf(contact('c', null, ['AD121'], VOLAR))
+      expect(onlyOwnAds(new Map(), undefined, f).fresh).toBe(f)
     })
   })
 

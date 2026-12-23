@@ -109,6 +109,9 @@ function roundedPath(x: number, y: number, w: number, h: number, r: number) {
   ]
 }
 
+/** El sol del símbolo, en fracciones del ancho de la imagen. */
+const SUN = { cx: 0.8365, cy: 0.5565, r: 0.1575, bottom: 0.714 }
+
 export class Canvas {
   constructor(
     readonly page: PDFPage,
@@ -116,8 +119,14 @@ export class Canvas {
     readonly marks?: Marks,
   ) {}
 
+  /** Lo que se dibuja: en Instrument Sans el «·» no trae aire a los lados, así que se le dobla el espacio. */
+  private clean(t: string, f: PDFFont): string {
+    return f === this.fonts.brand ? safe(t) : safe(t).replace(/ +· +/g, '  ·  ')
+  }
+
   width(t: string, f: PDFFont, size: number, track = 0): number {
-    return f.widthOfTextAtSize(safe(t), size) + track * Math.max(safe(t).length - 1, 0)
+    const s = this.clean(t, f)
+    return f.widthOfTextAtSize(s, size) + track * Math.max(s.length - 1, 0)
   }
 
   /** Texto con la línea base a `top` puntos del borde superior. */
@@ -125,7 +134,7 @@ export class Canvas {
     const f = o.f ?? this.fonts.r
     const size = o.size ?? 9
     const track = o.track ?? 0
-    let s = safe(t)
+    let s = this.clean(t, f)
     if (o.max && this.width(s, f, size, track) > o.max) {
       while (s.length > 1 && this.width(`${s}…`, f, size, track) > o.max) s = s.slice(0, -1)
       s = `${s}…`
@@ -151,20 +160,26 @@ export class Canvas {
     return s
   }
 
-  /** Párrafo con salto de línea; devuelve el `top` de la última línea. */
-  para(t: string, x: number, top: number, width: number, o: TextOpts & { lh?: number; maxLines?: number } = {}): number {
-    const f = o.f ?? this.fonts.r
-    const size = o.size ?? 8
+  /** El texto repartido en renglones que caben en `width`. */
+  lines(t: string, f: PDFFont, size: number, width: number): string[] {
     const lines: string[] = []
     let cur = ''
     for (const word of safe(t).split(/\s+/)) {
       const next = cur ? `${cur} ${word}` : word
-      if (cur && f.widthOfTextAtSize(next, size) > width) {
+      if (cur && this.width(next, f, size) > width) {
         lines.push(cur)
         cur = word
       } else cur = next
     }
     if (cur) lines.push(cur)
+    return lines
+  }
+
+  /** Párrafo con salto de línea; devuelve el `top` de la última línea. */
+  para(t: string, x: number, top: number, width: number, o: TextOpts & { lh?: number; maxLines?: number } = {}): number {
+    const f = o.f ?? this.fonts.r
+    const size = o.size ?? 8
+    const lines = this.lines(t, f, size, width)
     const shown = o.maxLines ? lines.slice(0, o.maxLines) : lines
     const lh = o.lh ?? size * 1.3
     shown.forEach((l, i) => this.text(l, x, top + i * lh, { ...o, f, size, max: i === shown.length - 1 && o.maxLines && lines.length > shown.length ? width : undefined }))
@@ -215,6 +230,11 @@ export class Canvas {
   arc(cx: number, cy: number, r: number, a0: number, a1: number, color: RGB, sw: number, cap = LineCapStyle.Butt): void {
     const span = Math.min(Math.max(a1 - a0, 0), 0.9999)
     if (span <= 0) return
+    // La vuelta completa es un anillo cerrado (como arco le quedaría una rendija).
+    if (span > 0.999) {
+      this.circle(cx, cy, r, { stroke: color, sw })
+      return this.arc(cx, cy, r, 0.7, 0.8, color, sw)
+    }
     const pt = (a: number) => [cx + r * Math.sin(a * 2 * Math.PI), cy - r * Math.cos(a * 2 * Math.PI)] as const
     const [x0, y0] = pt(a0)
     const [x1, y1] = pt(a0 + span)
@@ -232,6 +252,7 @@ export class Canvas {
   /** Alto de un adorno de `w` puntos de ancho. */
   artHeight(a: Art, w: number): number {
     if (a === 'sol') return w / 2
+    if (a === 'simbolo') return SUN.bottom * w
     const img = this.marks?.[a]
     return img ? (img.height / img.width) * w : 0
   }
@@ -248,7 +269,10 @@ export class Canvas {
     if (!img) return 0
     const h = (img.height / img.width) * w
     this.page.drawImage(img, { x, y: H - top - h, width: w, height: h })
-    return h
+    if (a !== 'simbolo') return h
+    // El sol del símbolo viene mordido (ahí va la palabra «Parasail» en el logo completo): sin la palabra, se dibuja entero.
+    this.circle(x + SUN.cx * w, top + SUN.cy * w, SUN.r * w, { fill: C.sun })
+    return SUN.bottom * w
   }
 
   /** Lo que dibuje `draw` solo se ve dentro del rectángulo (con `r`, de esquinas redondeadas). */
@@ -261,7 +285,7 @@ export class Canvas {
   /** Banda del encabezado: azul profundo con un halo turquesa arriba a la derecha y un filo turquesa abajo (el horizonte). */
   band(h: number, o: { fill?: RGB; wave?: RGB; shift?: number } = {}): void {
     this.rect(0, 0, W, h, { fill: o.fill ?? C.band })
-    this.clipped(0, 0, W, h, () => {
+    this.clipped(0, 0, W, h - 4, () => {
       this.circle(W - 40, -30, 170, { fill: o.wave ?? C.ocean })
       this.rect(0, 0, W, h, { fill: o.fill ?? C.band, opacity: 0.86 })
     })
@@ -307,9 +331,9 @@ export function brandHeader(c: Canvas, logo: Logo, o: { code: string; title: str
 
 /** Pie de página: el logo (si no va ya arriba), la etiqueta del reporte y, si hay varias páginas, en cuál vamos. */
 export function footer(c: Canvas, logo: Logo | null, label: string, n: number, of: number): void {
-  const lh = 15
+  const lh = 20
   const lw = logo ? (logo.width / logo.height) * lh : 0
-  if (logo) c.page.drawImage(logo, { x: M, y: H - 841, width: lw, height: lh })
+  if (logo) c.page.drawImage(logo, { x: M, y: H - 843.5, width: lw, height: lh })
   c.text(label, logo ? M + lw + 5 : M, 836, { f: c.fonts.b, size: 7, color: C.muted, max: IN - lw - 80 })
   if (of < 2) return
   // Los puntos de página: el de la página actual, en azul.
@@ -356,13 +380,14 @@ export function bars(c: Canvas, x: number, top: number, w: number, h: number, va
   const n = values.length
   const slot = plotW / Math.max(n, 1)
   const bw = Math.min(slot * 0.82, 44)
-  const showValues = n <= 16
+  // Con muchos días solo caben todos los valores si casi no hay barras; si no, va el del mejor día.
+  const showValues = n <= 16 || values.filter((v) => v > 0).length <= 8
   const every = n <= 16 ? 1 : n <= 31 ? 2 : 5
   const best = values.some((v) => v > 0) ? values.indexOf(Math.max(...values)) : -1
   values.forEach((v, i) => {
     const bx = plotX + i * slot + (slot - bw) / 2
     if (v > 0) c.rect(bx, y(v), bw, top + h - y(v), { fill: i === best ? C.sun : o.color, r: Math.min(3, bw / 3) })
-    if (showValues && v > 0) c.text(o.value(v), bx + bw / 2, y(v) - 3, { f: i === best ? c.fonts.k : c.fonts.b, size: n > 10 ? 6 : 7, align: 'center', color: i === best ? C.navy : C.ink })
+    if ((showValues || i === best) && v > 0) c.text(o.value(v), bx + bw / 2, y(v) - 3, { f: i === best ? c.fonts.k : c.fonts.b, size: n > 10 ? 6 : 7, align: 'center', color: i === best ? C.navy : C.ink })
     if (i % every === 0 || i === n - 1) c.text(labels[i] ?? '', bx + bw / 2, top + h + 10, { f: i === best ? c.fonts.k : c.fonts.r, size: 6.5, color: i === best ? C.navy : C.muted, align: 'center' })
   })
 }
