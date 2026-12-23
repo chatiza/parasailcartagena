@@ -90,8 +90,8 @@ function AccountModal({ account, nextPosition, onClose, onDone }: { account: Acc
     setError(null)
     let jpg: Blob
     try {
-      // Un QR tiene que verse nítido: lado mayor de 1600 px y buena calidad (cabe de sobra en el tope de 2 MB).
-      jpg = await toJpeg(file, 1600, 0.92)
+      // Para el chat de WhatsApp: pequeña y liviana (lado mayor de 1000 px), con buena calidad para que el QR se lea.
+      jpg = await toJpeg(file, 1000, 0.9)
     } catch {
       setError(ERRORS.invalid_photo!)
       return

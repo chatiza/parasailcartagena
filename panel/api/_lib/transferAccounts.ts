@@ -1,6 +1,7 @@
 import { DEFAULT_TRANSFER_CLOSING, DEFAULT_TRANSFER_INTRO, sortAccounts, type TransferAccount } from '../../src/lib/transferAccounts.js'
 import { uploadedPublicUrl } from './admin/product-photos.js'
 import { serviceFetch } from './admin/supabase.js'
+import { env } from './env.js'
 import { uploadFile } from './superchat.js'
 
 /**
@@ -58,7 +59,10 @@ export async function accountFileId(a: Pick<StoredTransferAccount, 'id' | 'bank'
   const url = a.image_path ? uploadedPublicUrl(a.image_path) : null
   if (!url) return null
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(15_000) })
+    let res = await fetch(url, { signal: AbortSignal.timeout(15_000) })
+    // La imagen de pago de la marca no está en Storage: viene con el sitio (public/fotos/).
+    const site = env.siteUrl()
+    if (!res.ok && site) res = await fetch(`${site}${a.image_path}`, { signal: AbortSignal.timeout(15_000) })
     if (!res.ok) return null
     const up = await uploadFile({ bytes: new Uint8Array(await res.arrayBuffer()), filename: accountImageName(a.bank), mimeType: 'image/jpeg' })
     if (!up.ok) return null
