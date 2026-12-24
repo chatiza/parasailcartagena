@@ -27,6 +27,8 @@ async function assertSeats(items: ItemInput[]): Promise<void> {
  */
 export function POST(request: Request): Promise<Response> {
   return handle(async () => {
+    // Apagado salvo WEB_CHECKOUT=on (ver env.webCheckout): antes de leer nada, para que no cree reservas ni links.
+    if (!env.webCheckout()) throw new ApiError(404, 'web_checkout_disabled')
     assertSameOrigin(request)
     const body = await readJsonBody(request)
     const input = validateCheckout(body)

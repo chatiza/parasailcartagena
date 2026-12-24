@@ -12,6 +12,12 @@ export const env = {
   boldSecretKey: () => read('BOLD_SECRET_KEY'),
   boldMode: () => (read('BOLD_MODE') === 'test' ? 'test' : 'live'),
   /**
+   * Pago desde la web (`/api/checkout`): APAGADO salvo WEB_CHECKOUT=on. La web de Parasail no tiene botón de pago (todo va a WhatsApp) y,
+   * por decisión de Jaider (14-dic-2026), Bold cobra solo los links de las cotizaciones del panel. Apagado, nadie puede crear reservas
+   * con link de pago llamando a la función directamente. Las cotizaciones (`/api/quote`, `/pagar/…`) no dependen de esta variable.
+   */
+  webCheckout: () => read('WEB_CHECKOUT') === 'on',
+  /**
    * Wompi (Bancolombia). Llaves del panel de Wompi → Desarrolladores: pública (pub_…), privada (prv_…), secreto de Eventos (…events_…)
    * y secreto de Integridad (…integrity_…). El ambiente sale de la llave pública: pub_test_ = pruebas (sandbox), pub_prod_ = producción.
    */

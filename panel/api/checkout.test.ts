@@ -40,6 +40,7 @@ beforeEach(() => {
     SUPABASE_URL: 'https://x.supabase.co',
     SUPABASE_SERVICE_ROLE_KEY: 'k',
     BOLD_API_KEY: 'bold',
+    WEB_CHECKOUT: 'on',
     RATE_LIMIT_SALT: 'sal',
   }))
     vi.stubEnv(k, v)
@@ -62,6 +63,17 @@ afterEach(() => {
 })
 
 describe('POST /api/checkout', () => {
+  it('sin WEB_CHECKOUT=on está apagado: 404 y no crea reserva ni link de Bold', async () => {
+    for (const off of [undefined, '', 'off', 'true']) {
+      vi.stubEnv('WEB_CHECKOUT', off as string)
+      calls = []
+      const res = await POST(request())
+      expect(res.status).toBe(404)
+      expect(await res.json()).toEqual({ error: 'web_checkout_disabled' })
+      expect(calls).toEqual([])
+    }
+  })
+
   it('crea la reserva con huella anónima y un link de Bold SIN enviar el correo del cliente a Bold', async () => {
     const res = await POST(request())
     expect(res.status).toBe(200)
